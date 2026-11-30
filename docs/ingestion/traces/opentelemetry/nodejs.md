@@ -1,7 +1,7 @@
 ---
 title: Node.js
 metaTitle: "Node.js Distributed Tracing with OpenTelemetry - OpenObserve"
-description: Instrument Node.js applications on Red Hat Enterprise Linux and Windows Server to send distributed traces to OpenObserve using OpenTelemetry auto-instrumentation.
+description: Instrument Node.js applications on RHEL and Windows Server to send distributed traces to OpenObserve using OpenTelemetry auto-instrumentation.
 ---
 # OpenObserve Node.js Tracing Guide
 

@@ -1,7 +1,7 @@
 ---
 title: Python
 metaTitle: "Python Distributed Tracing with OpenTelemetry - OpenObserve"
-description: Instrument Python applications on Red Hat Enterprise Linux and Windows Server to send distributed traces to OpenObserve using OpenTelemetry auto-instrumentation.
+description: Instrument Python applications on RHEL and Windows Server to send distributed traces to OpenObserve using OpenTelemetry auto-instrumentation.
 ---
 # OpenObserve Python Tracing Guide
 
