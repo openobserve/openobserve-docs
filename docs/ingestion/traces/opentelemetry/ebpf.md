@@ -1,7 +1,7 @@
 ---
 title: eBPF
 metaTitle: "eBPF Zero-Code Tracing with OpenTelemetry - OpenObserve"
-description: Send distributed traces from any application on Red Hat Enterprise Linux to OpenObserve using eBPF auto-instrumentation via the OpenTelemetry eBPF Instrumentation (OBI).
+description: Send distributed traces from any application on RHEL to OpenObserve using eBPF auto-instrumentation with no code changes required.
 ---
 # OpenObserve eBPF Tracing Guide
 

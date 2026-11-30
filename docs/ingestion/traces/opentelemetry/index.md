@@ -1,7 +1,7 @@
 ---
 title: OpenTelemetry
 metaTitle: "OpenTelemetry Tracing - Distributed Tracing Setup"
-description: OpenTelemetry tracing guides for instrumenting applications with OpenTelemetry SDKs and agents on Red Hat Enterprise Linux and Windows Server for distributed tracing and APM.
+description: OpenTelemetry tracing guides for .NET, eBPF, Java, Node.js, PHP, and Python on RHEL and Windows Server for distributed tracing and APM.
 ---
 
 # OpenTelemetry Distributed Tracing

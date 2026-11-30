@@ -1,7 +1,7 @@
 ---
 title: PHP
 metaTitle: "PHP Distributed Tracing with OpenTelemetry - OpenObserve"
-description: Instrument PHP applications on Red Hat Enterprise Linux and Windows Server to send distributed traces to OpenObserve using the OpenTelemetry PHP extension and Composer packages.
+description: Instrument PHP applications on RHEL and Windows Server to send distributed traces to OpenObserve using the OpenTelemetry PHP extension and Composer packages.
 ---
 # OpenObserve PHP Tracing Guide
 
