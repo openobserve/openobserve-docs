@@ -97,7 +97,7 @@ A typical move off Datadog runs in three steps:
 
 1. **Stand up an OTel Collector** alongside the existing Datadog Agent fleet. Configure it with the `statsd`, `datadog`, and (optionally) log receivers so it accepts the same wire formats Datadog uses.
 2. **Run dual-write.** Point apps (or the Datadog Agent itself) at both Datadog and the Collector for a validation window. Compare metrics, traces, and logs side by side.
-3. **Cut over.** Migrate dashboards and monitors to OpenObserve, where the AI Assistant (Enterprise) can help translate Datadog queries into SQL or PromQL. Then decommission the Datadog Agent.
+3. **Cut over.** Migrate dashboards and monitors to OpenObserve, where Autobot (Enterprise) can help translate Datadog queries into SQL or PromQL. Then decommission the Datadog Agent.
 
 Teams already on OpenTelemetry can start ingesting into OpenObserve within hours. A full Datadog Agent-based fleet usually completes the move in days to a few weeks.
 

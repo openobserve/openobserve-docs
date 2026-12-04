@@ -1,8 +1,8 @@
 ---
 title: SRE Agent Setup
 metaTitle: O2 SRE Agent Setup Guide
-description: Set up and configure the O2 SRE Agent for OpenObserve. Enable AI Assistant, incident management, and RCA features with Helm or manual deployment methods.
-keywords: openobserve, sre agent, ai assistant, setup, configuration, incidents, rca
+description: Set up and configure the O2 SRE Agent for OpenObserve. Enable Autobot, incident management, and RCA features with Helm or manual deployment methods.
+keywords: openobserve, sre agent, autobot, setup, configuration, incidents, rca
 ---
 
 # O2 SRE Agent Setup
@@ -14,7 +14,7 @@ The O2 SRE Agent is a background service that powers AI-driven features in OpenO
 
 ## Features Enabled by SRE Agent
 
-### AI Assistant
+### Autobot
 - Natural language querying of logs, metrics, and traces
 - Automated SQL/PromQL/VRL query generation
 - Resource creation (dashboards, alerts) via chat
@@ -448,13 +448,13 @@ O2_MCP_USERNAME: "root@example.com"
 O2_MCP_PASSWORD: "SecurePassword123"
 ```
 
-## Using the AI Assistant
+## Using Autobot
 
 ### Access
 
 1. Log into OpenObserve
-2. Click the **AI Assistant** icon in the top bar and ask a question about your data
-![AI Assistant panel answering a question about a log stream](../images/ai-assistant-in-o2-v3.png)
+2. Click the **Autobot** icon in the top bar and ask a question about your data
+![Autobot panel answering a question about a log stream](../images/ai-assistant-in-o2-v3.png)
 
 
 3. Navigate to **Reliability > Incidents** in the OpenObserve side menu
@@ -490,7 +490,7 @@ Why is the database connection pool exhausted?
 
 ## Persistent chat history and sharing
 
-With chat persistence enabled, OpenObserve stores AI Assistant conversations on the server. A chat survives a browser refresh, can be reopened from any device, and keeps running on the server if you close the tab mid-answer. Persisted chats can also be shared with teammates or, optionally, through public links.
+With chat persistence enabled, OpenObserve stores Autobot conversations on the server. A chat survives a browser refresh, can be reopened from any device, and keeps running on the server if you close the tab mid-answer. Persisted chats can also be shared with teammates or, optionally, through public links.
 
 ### Enable chat persistence
 
@@ -498,21 +498,21 @@ Chat persistence is off by default. To turn it on, set these variables on OpenOb
 
 | Environment Variable | Required value | Description |
 |----------------------|----------------|-------------|
-| O2_AI_CHAT_PERSISTENCE_ENABLED | `false` | Turns on server-side chat persistence. Takes effect only when the AI Assistant is enabled and an SRE Agent URL is configured. |
+| O2_AI_CHAT_PERSISTENCE_ENABLED | `false` | Turns on server-side chat persistence. Takes effect only when Autobot is enabled and an SRE Agent URL is configured. |
 | O2_AI_INTERNAL_SECRET | a shared secret | Sent to the SRE Agent on persisted chat turns and restores. It must equal the agent's `O2_INTERNAL_API_SECRET`; without it, persisted turns fail with `internal_secret_required`. |
 
 Conversation events are stored in the `_o2_ai_chat_events` stream of each organization.
 
 ### Browse and reopen chats
 
-- In the AI Assistant panel, open the chat history dropdown to search your previous chats, reopen one, share it, or delete it.
+- In the Autobot panel, open the chat history dropdown to search your previous chats, reopen one, share it, or delete it.
 - On the home page, the **Chats** panel lists the same history.
 
 When you reopen a chat, its transcript is restored from storage. If a turn was still running when you left, it continues on the server and the reply is there when you come back.
 
 ### Share a chat
 
-1. Open the chat and click **Share** in the AI Assistant header, or click **Share** next to the chat in the history list.
+1. Open the chat and click **Share** in the Autobot header, or click **Share** next to the chat in the history list.
 2. In the **Share chat** dialog, choose:
     - **Mode**: **Snapshot** freezes the chat at the latest finished message (use **Refresh snapshot** to update it later). **Live** always shows the latest finished messages.
     - **Who can view**: **Organization** limits the link to signed-in members of the organization who have access to shared chats. **Public link** lets anyone with the link read the chat without signing in; it appears only when public links are enabled (see [Public links](#public-links)).
@@ -610,7 +610,7 @@ These optional variables tune persistence. The defaults suit most deployments.
     kubectl exec -n openobserve deployment/openobserve-o2ai -- env | grep O2_
     ```
 
-2. **AI Assistant Not Responding**
+2. **Autobot Not Responding**
 
     Check connectivity:
 

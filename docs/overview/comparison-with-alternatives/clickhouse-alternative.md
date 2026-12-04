@@ -96,7 +96,7 @@ ClickHouse remains a good choice when telemetry is one workload inside a broader
 A typical move runs in three steps:
 
 1. **Stand up OpenObserve in parallel.** Add it as a second output on your existing OTel Collector, Vector, or Fluent Bit pipeline. No application changes.
-2. **Rebuild dashboards and alerts.** Translate ClickHouse SQL panels to OpenObserve SQL and move Prometheus-style alerting to OpenObserve's native PromQL alerts. The OpenObserve AI Assistant (Enterprise) can help translate ClickHouse SQL into OpenObserve SQL or PromQL.
+2. **Rebuild dashboards and alerts.** Translate ClickHouse SQL panels to OpenObserve SQL and move Prometheus-style alerting to OpenObserve's native PromQL alerts. The OpenObserve Autobot (Enterprise) can help translate ClickHouse SQL into OpenObserve SQL or PromQL.
 3. **Cut over.** Validate query results and retention side by side, shift alert routing, then decommission the ClickHouse observability tables or cluster.
 
 Teams already on OpenTelemetry can start ingesting into OpenObserve within hours; the parallel-run window is driven by dashboard and alert count.
