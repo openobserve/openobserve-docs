@@ -11,7 +11,7 @@ description: "Migrate Datadog dashboards and monitors to OpenObserve with the Da
 Dashboards and monitors are the main thing that makes Datadog feel sticky: they encode your team's knowledge of what "healthy" looks like, in Datadog's proprietary query DSL. There are two ways to move them to OpenObserve:
 
 1. **Automated** — the [OpenObserve Dashboard Migrator](https://migration.openobserve.ai/) converts Datadog dashboards and monitors into OpenObserve dashboards and alerts, translating queries, thresholds, layout, and variables automatically.
-2. **Manual** — recreate each dashboard and monitor by hand, translating Datadog query syntax to PromQL or SQL yourself (or with the AI Assistant, *Enterprise*).
+2. **Manual** — recreate each dashboard and monitor by hand, translating Datadog query syntax to PromQL or SQL yourself (or with Autobot, *Enterprise*).
 
 For most teams the automated path handles the bulk of the work. The manual path is a fallback for the pieces the migrator flags for review, and a way to understand exactly what changed under the hood.
 
@@ -103,8 +103,8 @@ Datadog log search to SQL examples for log panels:
 | `service:payments @duration:>500` | `SELECT * FROM default WHERE service = 'payments' AND duration > 500` |
 | `service:api status:error \| count by status_code` | `SELECT status_code, count(*) FROM default WHERE service = 'api' AND level = 'error' GROUP BY status_code` |
 
-:::tip[Use the AI Assistant]
-Instead of translating queries by hand, use the **AI Assistant** in the OpenObserve UI (Enterprise; it appears when AI is enabled). Paste a Datadog query and ask: *"Convert this Datadog query to OpenObserve PromQL"* (for metrics) or *"...to OpenObserve SQL"* (for logs). It handles tag-name normalization, function mapping, and aggregation syntax in one shot — especially useful for complex multi-condition queries.
+:::tip[Use Autobot]
+Instead of translating queries by hand, use **Autobot** in the OpenObserve UI (Enterprise; it appears when AI is enabled). Paste a Datadog query and ask: *"Convert this Datadog query to OpenObserve PromQL"* (for metrics) or *"...to OpenObserve SQL"* (for logs). It handles tag-name normalization, function mapping, and aggregation syntax in one shot — especially useful for complex multi-condition queries.
 :::
 
 ### Recreate in OpenObserve
@@ -181,8 +181,8 @@ A Datadog monitor with `group by` fires separately for each tag value. In OpenOb
 
 Where a Datadog monitor defines a `warning` threshold below its `critical` threshold, keep the same split in OpenObserve: Warning is the "heads-up" severity, Critical is the page.
 
-:::tip[Use the AI Assistant]
-The same AI Assistant that converts dashboard queries works here. Paste a Datadog monitor query and threshold and ask it to produce the OpenObserve PromQL or SQL equivalent. This is faster and less error-prone than translating complex multi-condition queries by hand.
+:::tip[Use Autobot]
+The same Autobot that converts dashboard queries works here. Paste a Datadog monitor query and threshold and ask it to produce the OpenObserve PromQL or SQL equivalent. This is faster and less error-prone than translating complex multi-condition queries by hand.
 :::
 
 ### Step 4: Verify alerts

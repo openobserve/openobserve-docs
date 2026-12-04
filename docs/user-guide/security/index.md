@@ -48,7 +48,7 @@ The Security rail has these pages:
 ## Prerequisites
 
 - **Cases** are built on [Incident Management](../analytics/incidents/index.md). They need the Incidents license feature and incident correlation, which is controlled by `O2_INCIDENTS_ENABLED` and defaults to `true`. If it is off, the Overview shows **Case management is not available on this deployment** and detections still fire into **Alerts**.
-- The **Analysis** tab on a case uses incident AI analysis, which needs `O2_INCIDENTS_RCA_ENABLED=true` (the default), AI enabled with an agent configured, and the AI Assistant license feature.
+- The **Analysis** tab on a case uses incident AI analysis, which needs `O2_INCIDENTS_RCA_ENABLED=true` (the default), AI enabled with an agent configured, and the Autobot license feature.
 - The **Change log** on the Overview reads the audit trail, so it needs `O2_AUDIT_ENABLED=true` (the default).
 - Notifications are optional. A detection with no destination still records its firings and opens cases.
 

@@ -38,7 +38,7 @@ Installing needs the **Manage Slack** permission, which organization Admins have
     - `O2_MASTER_ENCRYPTION_KEY` is set and active.
     - **Delegation key**: derived from the master key, or set with `ZO_DELEGATION_SIGNING_KEY`.
     - `ZO_WEB_URL` is a public HTTPS URL, which Slack needs for OAuth redirects and account links. An `http://` or `localhost` URL shows a warning.
-    - `O2_AGENT_URL`: the AI assistant answers, and `O2_AI_INTERNAL_SECRET` is set.
+    - `O2_AGENT_URL`: Autobot answers, and `O2_AI_INTERNAL_SECRET` is set.
 
     ![Step 0 server prerequisites checklist in the Slack setup wizard](images/slack-app-prerequisites.png)
 
@@ -115,8 +115,8 @@ Access to the Slack settings uses the same role-based access control as the rest
 
 ## Deploy order
 
-Because Slack depends on both OpenObserve and the AI assistant, deploy in this order:
+Because Slack depends on both OpenObserve and Autobot, deploy in this order:
 
 1. Deploy OpenObserve and OpenObserve Enterprise with Slack off.
-2. Deploy the AI assistant, with `O2_INTERNAL_API_SECRET` equal to `O2_AI_INTERNAL_SECRET`.
+2. Deploy Autobot, with `O2_INTERNAL_API_SECRET` equal to `O2_AI_INTERNAL_SECRET`.
 3. Turn Slack on only after both are deployed. On Cloud, enable it only in the region the Slack app's Request URLs point at.

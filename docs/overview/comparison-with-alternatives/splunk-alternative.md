@@ -83,7 +83,7 @@ Migrating off Splunk does not mean re-instrumenting your applications:
 A typical move off Splunk runs in three phases:
 
 1. **Stand up OpenObserve in parallel.** Configure your collectors to fan out to both Splunk and OpenObserve so you can compare side by side. No code changes in your applications.
-2. **Translate SPL to SQL/PromQL.** Rebuild dashboards and alerts in OpenObserve. The OpenObserve AI Assistant (Enterprise) can help translate SPL searches into SQL, especially straightforward `search ... | stats ... by` patterns.
+2. **Translate SPL to SQL/PromQL.** Rebuild dashboards and alerts in OpenObserve. The OpenObserve Autobot (Enterprise) can help translate SPL searches into SQL, especially straightforward `search ... | stats ... by` patterns.
 3. **Cut over.** Shift non-critical workloads first, validate retention and query latency, then complete the move and decommission Splunk indexers.
 
 Rough sizing of a parallel-run window:

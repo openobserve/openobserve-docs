@@ -5,7 +5,7 @@ description: "Extend the OpenObserve AI agent with organization-scoped custom to
 
 # Custom AI Toolsets
 
-Custom AI Toolsets let you define organization-scoped tools and skills that the OpenObserve AI agent loads into its set of available capabilities, so the SRE Agent and AI Assistant can act on systems and knowledge specific to your environment.
+Custom AI Toolsets let you define organization-scoped tools and skills that the OpenObserve AI agent loads into its set of available capabilities, so the SRE Agent and Autobot can act on systems and knowledge specific to your environment.
 
 > **Enterprise feature.** Self-hosted Enterprise edition only; not available in OpenObserve Cloud or the open-source edition.
 

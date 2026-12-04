@@ -12,7 +12,7 @@ description: "What the OpenObserve Home page shows: alert and data health, top s
 
 | Tab | What it shows | Availability |
 |-----|---------------|--------------|
-| **O2 Assistant** | AI chat about your data | Enterprise and Cloud, when the AI assistant is enabled |
+| **Autobot** | AI chat about your data | Enterprise and Cloud, when Autobot is enabled |
 | **Overview** | Current alert, data health and storage state, plus incidents, services, anomalies and recent events | All editions |
 | **Usage** | Streams, events and ingested size for the organization | All editions |
 | Pinned dashboard | A dashboard pinned with **Pin to home page**, shown to everyone in the organization. Close its tab to **Remove home dashboard**. | All editions |
@@ -68,7 +68,7 @@ The **Data health** card answers "Is data arriving, intact and delivered?". Each
 
 ## Ask AI
 
-On Enterprise and Cloud with the AI assistant enabled, items that show a problem get an **Ask AI** button. It opens a new chat in the **O2 Assistant** tab with the item's counts and time range attached, and sends nothing until you do.
+On Enterprise and Cloud with Autobot enabled, items that show a problem get an **Ask AI** button. It opens a new chat in the **Autobot** tab with the item's counts and time range attached, and sends nothing until you do.
 
 ## Access
 

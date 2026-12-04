@@ -114,7 +114,7 @@ const DESCRIPTIONS = {
   'docs/migration/migrate-from-datadog-to-openobserve/architecture.md':
     'How Datadog Agent, DogStatsD, and APM components map to OpenObserve: architecture comparison, terminology, and protocol compatibility.',
   'docs/migration/migrate-from-datadog-to-openobserve/dashboards-and-alerts.md':
-    'Migrate Datadog dashboards and monitors to OpenObserve. Translate queries to PromQL and SQL, set up notification channels, and use the AI Assistant.',
+    'Migrate Datadog dashboards and monitors to OpenObserve. Translate queries to PromQL and SQL, set up notification channels, and use Autobot.',
   'docs/migration/migrate-from-datadog-to-openobserve/index.md':
     'Migrate metrics, traces, logs, dashboards, and monitors from Datadog to OpenObserve using the OpenTelemetry Collector, without rewriting applications.',
   'docs/migration/migrate-from-datadog-to-openobserve/logs.md':
