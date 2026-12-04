@@ -297,8 +297,10 @@ In high-load environments, alerts or reports can run large, resource-intensive q
 | ZO_HTTP_TLS_ENABLED            | false         | Enables TLS for HTTP.                                                                             |
 | ZO_HTTP_TLS_CERT_PATH         | -             | Path to the TLS certificate file for HTTP.                                                        |
 | ZO_HTTP_TLS_KEY_PATH          | -             | Path to the TLS key file for HTTP.                                                                |
-| ZO_HTTP_TLS_MIN_VERSION       | -             | Minimum TLS version for HTTP. Supported values are 1.2 or 1.3. Empty uses all supported versions. |
 | ZO_HTTP_TLS_ROOT_CERTIFICATES | webpki        | Root certificate store to use. Supported values are webpki and native.                            |
+| ZO_HTTP_TLS_SKIP_VERIFY       | false         | If true, internal HTTP clients (such as the node heartbeat) skip certificate verification when calling other nodes. Set on all nodes. |
+| ZO_HTTP_TLS_CERT_DOMAIN       | -             | Optional name internal HTTP clients verify peer certificates against instead of the peer address. Leave empty to verify the address. Must be a valid DNS name or IP address, or the node fails to start. |
+| ZO_TLS_POST_QUANTUM_ENABLED   | true          | Offer hybrid post-quantum key exchange (X25519MLKEM768) in outbound and inbound TLS. If false, only classical groups are offered. Takes effect on restart only. |
 
 ## gRPC TLS and Authentication
 | Environment Variable               | Default Value | Description                                |
@@ -481,6 +483,8 @@ When set to false, nodes rely on slower failure detection mechanisms and continu
 | ZO_TRACING_ENABLED             | false  | enable it to send traces to remote trace server.          |
 | ZO_TRACING_HEADER_KEY          | Authorization| Remote trace server endpoint authentication header key.   |
 | ZO_TRACING_HEADER_VALUE        | - / e.g. Basic gjdsgfksgkfjgdskfgsdlfglsjdg | remote trace server endpoint authentication header value. |
+| ZO_TRACING_TLS_SKIP_VERIFY     | false | Skip certificate verification when exporting traces to an https OTLP endpoint. For testing only. |
+| ZO_TRACING_TLS_CA_BUNDLE_PATH  | -     | Path to a PEM file of extra CA certificates trusted when exporting traces to an https OTLP endpoint. |
 | OTEL_OTLP_HTTP_ENDPOINT        | - / e.g. https://api.openobserve.ai/api/default  | Remote trace server endpoint.                             |
 
 ## Tokio Console
