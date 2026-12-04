@@ -299,7 +299,7 @@ In high-load environments, alerts or reports can run large, resource-intensive q
 | ZO_HTTP_TLS_KEY_PATH          | -             | Path to the TLS key file for HTTP.                                                                |
 | ZO_HTTP_TLS_ROOT_CERTIFICATES | webpki        | Root certificate store to use. Supported values are webpki and native.                            |
 | ZO_HTTP_TLS_SKIP_VERIFY       | false         | If true, internal HTTP clients (such as the node heartbeat) skip certificate verification when calling other nodes. Set on all nodes. |
-| ZO_HTTP_TLS_CERT_DOMAIN       | -             | Optional name internal HTTP clients verify peer certificates against instead of the peer address. Leave empty to verify the address. Must be a valid DNS name or IP address, or the node fails to start. |
+| ZO_HTTP_TLS_CERT_DOMAIN       | -             | Optional name internal HTTP clients verify peer certificates against instead of the peer address. Leave empty to verify the address. Applies only when ZO_HTTP_TLS_ENABLED is true. Must be a valid DNS name or IP address, or the node fails to start. |
 | ZO_TLS_POST_QUANTUM_ENABLED   | true          | Offer hybrid post-quantum key exchange (X25519MLKEM768) on outbound connections and the node's own TLS listeners. If false, only classical groups are offered. Takes effect on restart only. Does not apply to Postgres or AWS SDK connections. |
 
 ## gRPC TLS and Authentication
