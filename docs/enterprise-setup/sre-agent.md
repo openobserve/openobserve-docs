@@ -2,7 +2,7 @@
 title: SRE Agent Setup
 metaTitle: O2 SRE Agent Setup Guide
 description: Set up and configure the O2 SRE Agent for OpenObserve. Enable Autobot, incident management, and RCA features with Helm or manual deployment methods.
-keywords: openobserve, sre agent, autobot, ai assistant, setup, configuration, incidents, rca
+keywords: openobserve, sre agent, autobot, setup, configuration, incidents, rca
 ---
 
 # O2 SRE Agent Setup
