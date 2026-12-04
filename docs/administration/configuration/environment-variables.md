@@ -300,7 +300,7 @@ In high-load environments, alerts or reports can run large, resource-intensive q
 | ZO_HTTP_TLS_ROOT_CERTIFICATES | webpki        | Root certificate store to use. Supported values are webpki and native.                            |
 | ZO_HTTP_TLS_SKIP_VERIFY       | false         | If true, internal HTTP clients (such as the node heartbeat) skip certificate verification when calling other nodes. Set on all nodes. |
 | ZO_HTTP_TLS_CERT_DOMAIN       | -             | Optional name internal HTTP clients verify peer certificates against instead of the peer address. Leave empty to verify the address. Must be a valid DNS name or IP address, or the node fails to start. |
-| ZO_TLS_POST_QUANTUM_ENABLED   | true          | Offer hybrid post-quantum key exchange (X25519MLKEM768) in outbound and inbound TLS. If false, only classical groups are offered. Takes effect on restart only. |
+| ZO_TLS_POST_QUANTUM_ENABLED   | true          | Offer hybrid post-quantum key exchange (X25519MLKEM768) on outbound connections and the node's own TLS listeners. If false, only classical groups are offered. Takes effect on restart only. Does not apply to Postgres or AWS SDK connections. |
 
 ## gRPC TLS and Authentication
 | Environment Variable               | Default Value | Description                                |
@@ -484,7 +484,7 @@ When set to false, nodes rely on slower failure detection mechanisms and continu
 | ZO_TRACING_HEADER_KEY          | Authorization| Remote trace server endpoint authentication header key.   |
 | ZO_TRACING_HEADER_VALUE        | - / e.g. Basic gjdsgfksgkfjgdskfgsdlfglsjdg | remote trace server endpoint authentication header value. |
 | ZO_TRACING_TLS_SKIP_VERIFY     | false | Skip certificate verification when exporting traces to an https OTLP endpoint. For testing only. |
-| ZO_TRACING_TLS_CA_BUNDLE_PATH  | -     | Path to a PEM file of extra CA certificates trusted when exporting traces to an https OTLP endpoint. |
+| ZO_TRACING_TLS_CA_BUNDLE_PATH  | -     | Path to a PEM file of extra CA certificates trusted when exporting traces to an https OTLP endpoint. A missing or invalid file stops startup. |
 | OTEL_OTLP_HTTP_ENDPOINT        | - / e.g. https://api.openobserve.ai/api/default  | Remote trace server endpoint.                             |
 
 ## Tokio Console
