@@ -484,7 +484,7 @@ When set to false, nodes rely on slower failure detection mechanisms and continu
 | ZO_TRACING_HEADER_KEY          | Authorization| Remote trace server endpoint authentication header key.   |
 | ZO_TRACING_HEADER_VALUE        | - / e.g. Basic gjdsgfksgkfjgdskfgsdlfglsjdg | remote trace server endpoint authentication header value. |
 | ZO_TRACING_TLS_SKIP_VERIFY     | false | Skip certificate verification when exporting traces to an https OTLP endpoint. For testing only. |
-| ZO_TRACING_TLS_CA_BUNDLE_PATH  | -     | Path to a PEM file of extra CA certificates trusted when exporting traces to an https OTLP endpoint. A missing or invalid file stops startup. |
+| ZO_TRACING_TLS_CA_BUNDLE_PATH  | -     | Path to a PEM file of extra CA certificates trusted when exporting traces to an https OTLP endpoint. A missing or invalid file stops startup on nodes that export traces: ingesters and queriers with ZO_TRACING_ENABLED=true (other roles turn it off), every role with ZO_TRACING_SEARCH_ENABLED=true. |
 | OTEL_OTLP_HTTP_ENDPOINT        | - / e.g. https://api.openobserve.ai/api/default  | Remote trace server endpoint.                             |
 
 ## Tokio Console
