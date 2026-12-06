@@ -60,7 +60,7 @@ To register your own app:
 3. Select the `mcp` scope and nothing else, and clear **Confidential**, as GitLab's MCP server documentation directs for a pre-registered application. Click **Save application**.
 4. Copy the **Application ID** and **Secret** into the OpenObserve form and click **Connect**.
 
-Connect as the dedicated machine user. The fine-grained limits above apply to personal access tokens; for an OAuth connection, the machine user's role in each project is the limit, so give it a role that cannot merge (**Reporter**) unless you want the agent to merge. The `mcp` scope allows access to the MCP server, which exposes the same issue, merge request and pipeline tools as Option 1.
+Connect as the dedicated machine user. The fine-grained limits above apply to personal access tokens; for an OAuth connection, the machine user's role in each project is the limit, so give it a role that cannot merge (**Reporter**) unless you want the agent to merge. If the application declares fine-grained permissions (group-owned or instance-wide apps), the user also needs **MCP tool > Execute**. The `mcp` scope allows access to the MCP server, which exposes the same issue, merge request and pipeline tools as Option 1.
 
 ### Refresh and reconnecting
 

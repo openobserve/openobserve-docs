@@ -9,7 +9,7 @@ The PagerDuty prebuilt toolset connects the OpenObserve AI agent to PagerDuty's 
 
 There are two ways to get that app:
 
-- **Shared app:** if your administrator has set up a PagerDuty app for this installation, select **Use this installation's app** in the form and click **Connect**. Skip the registration below. EU accounts may need their own app, because PagerDuty's EU service region can require an app registered there; ask your administrator whether the shared app covers EU accounts. See [Shared OAuth apps](shared-oauth-apps.md).
+- **Shared app:** if your administrator has set up a PagerDuty app for this installation, select **Use this installation's app** in the form and click **Connect** as a dedicated user whose role allows acknowledging and resolving incidents; the agent acts as that user for the whole org. Skip the registration below. EU accounts use their own app: choosing the EU MCP host changes the preset's default URL, and a shared app works only with the default URL. See [Shared OAuth apps](shared-oauth-apps.md).
 - **Your own app:** register it in your PagerDuty account, as below. It is the default, and the only option when the installation has no shared PagerDuty app.
 
 ## Register your own OAuth app

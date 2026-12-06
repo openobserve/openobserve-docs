@@ -31,9 +31,9 @@ An organization owner may need to approve the token under the organization's **S
 
 ## Option 2: OAuth
 
-Choose **OAuth** in the toolset form's authentication method instead of pasting a token. OpenObserve then signs in as the machine user and renews the access token on its own, so no long-lived token is stored.
+Choose **OAuth** in the toolset form's authentication method instead of pasting a token. OpenObserve then signs in as the machine user and renews the access token on its own, so no personal access token is stored. OpenObserve keeps the refresh token (encrypted) to renew the short-lived access token.
 
-If your administrator has set up a shared GitHub app for this installation, the form offers **Use this installation's app**. Select it and click **Connect**; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
+If your administrator has set up a shared GitHub app for this installation, the form offers **Use this installation's app**. Select it, then have a GitHub admin install the app on your organization with **Only select repositories** and the same repositories as in Option 1, and click **Connect** as the machine user. Skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
 
 Otherwise register your own app in the machine user's organization:
 

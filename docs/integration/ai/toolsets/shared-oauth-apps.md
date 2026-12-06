@@ -16,7 +16,7 @@ A toolset can share an app when its vendor has one fixed sign-in URL for every c
 | Toolset | Shared app | Notes |
 |---|---|---|
 | Slack | Yes | Slack only lets Marketplace-listed or workspace-internal apps use its MCP server. See [Slack](#slack). |
-| PagerDuty | Yes | EU accounts may need a separate app. |
+| PagerDuty | Yes | EU accounts (EU MCP host) use their own app. A shared app also needs PagerDuty to allow it in other PagerDuty accounts. |
 | GitHub | Yes | Only for the OAuth method. A personal access token is always per org. |
 | GitLab | Yes, for gitlab.com | Self-managed GitLab always needs the org's own app. |
 | Linear | Yes | Only for the OAuth method. An API key is always per org. |
@@ -49,7 +49,7 @@ Slack states that unlisted apps are prohibited from using its MCP server: only M
 3. Add every region's callback URL as a redirect URL (PagerDuty accepts several `https://` URLs) and click **Save**.
 4. Copy the client ID and secret.
 
-PagerDuty's EU service region may need an app registered for EU accounts. If EU orgs fail to connect with the shared app, tell them to use their own.
+EU accounts use their own app, because choosing the EU MCP host changes the toolset's URL away from the default. An app registered in one PagerDuty account may not be usable from other accounts; check PagerDuty's [Scoped OAuth apps](https://docs.pagerduty.com/integrations/apps/scoped-oauth-apps) documentation for what cross-account use requires, and test with an account other than the owner.
 
 ### GitHub
 
@@ -58,7 +58,7 @@ PagerDuty's EU service region may need an app registered for EU accounts. If EU 
 3. Grant the repository permissions listed in the [GitHub guide](github.md), and click **Create GitHub App**.
 4. Generate a client secret, and copy it with the **Client ID**.
 
-Each org admin installs the app on their own GitHub organization when they connect.
+To be usable from other GitHub accounts, the app must be visible to **Any account**. Each org then has a GitHub admin install it on their own organization with **Only select repositories** before clicking **Connect** as a dedicated machine user.
 
 ### GitLab
 
@@ -72,7 +72,7 @@ Each org admin installs the app on their own GitHub organization when they conne
 2. Add every region's callback URL, and create the app. Linear's documentation does not state how many callback URLs it accepts, so confirm that all are saved.
 3. Copy the **Client ID** and **Client secret**.
 
-OpenObserve requests the `read,write` scopes from Linear.
+OpenObserve requests the `read,write` scopes from Linear. For other workspaces to install the app, it must be set up for public distribution; confirm this in the app's settings.
 
 ## Save the app in `_meta`
 
@@ -86,7 +86,7 @@ The secret is encrypted at rest and shown afterwards only as `***`. Saving with 
 
 The **Allow orgs to use their own app** switch is on by default. Orgs can then choose either the shared app or an app of their own, for example to sign in with a different vendor tenant.
 
-Turn it off to require the shared app wherever one is saved. After that, saving a toolset with its own app fails with the code `override_disabled` for any toolset that has a shared app. Toolsets already saved with their own app keep working, and presets without a shared app are unaffected.
+Turn it off to require the shared app wherever one is saved. Leave it on if orgs need their own app for a custom URL or the PagerDuty EU host; with it off, those toolsets cannot be saved in either mode. After that, saving a toolset with its own app fails with the code `override_disabled` for any toolset that has a shared app. Toolsets already saved with their own app keep working, and presets without a shared app are unaffected.
 
 ## Rotate the client secret
 
@@ -95,4 +95,4 @@ Turn it off to require the shared app wherever one is saved. After that, saving 
 
 Existing connections are not affected by the new secret as long as the client ID is unchanged and the vendor keeps old tokens valid. Access tokens renew with the new secret from then on. Do not delete the app in between: a deleted app, or a changed client ID, makes every org's connection show **Reconnect required**, and each org admin must click **Reconnect**. Revoking the old secret on the vendor before saving the new one breaks token renewal for every org at once. Rotate in a quiet period.
 
-One leaked shared secret affects every org on the installation, and all orgs share the app's vendor rate limits. Treat it like any other installation secret.
+One leaked shared secret affects every org on the installation, and orgs may share the app's vendor rate limits, depending on the vendor. Treat it like any other installation secret.
