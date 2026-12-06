@@ -19,9 +19,9 @@ Linear has no CLI or API for creating keys, so this is a console procedure.
 
 OpenObserve signs in as the dedicated user and renews the access token on its own.
 
-In the toolset form, choose the **OAuth (sign in with Linear)** method instead of **Token**. If an administrator has set up this installation's Linear app, the form says the toolset connects through it and there is nothing to register: save the toolset, open it again and click **Connect** as the dedicated user. If the form says "An administrator must set up the Linear app for this installation.", no shared app exists yet. Click **Use our own app** and register one below, unless the administrator has turned off own apps, which blocks them only at the vendor's default address (see [Shared OAuth apps](shared-oauth-apps.md)).
+In the toolset form, choose the **OAuth (sign in with Linear)** method instead of **Token**. Linear also offers an API key, so OAuth always uses an app that you register; there is no installation-wide Linear app.
 
-To register your own app (click **Use our own app** in the form first):
+To register the app:
 
 1. Open **Settings > Administration > API > OAuth applications > New** (or go to `linear.app/settings/api/applications/new`). Register it in the workspace that will connect: a new app is private to the workspace that created it. Every admin in that workspace can see it.
 2. Enter a name, then add the redirect URI shown in the OpenObserve toolset form as a callback URL. Each OpenObserve region has its own redirect URI; Linear's documentation does not state how many callback URLs an app may have, so add one for every region that will connect and check that the form saves them.

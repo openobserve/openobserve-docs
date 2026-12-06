@@ -51,9 +51,9 @@ Copy the token to your clipboard with `printf %s "$TOKEN" | pbcopy` (Linux: `xcl
 
 OpenObserve signs in as the connecting user and renews the access token on its own.
 
-**GitLab.com:** in the toolset form, choose the **OAuth (sign in with GitLab)** method instead of **Token**. If an administrator has set up this installation's GitLab app, the form says the toolset connects through it and there is nothing to register: save the toolset, open it again and click **Connect** as the dedicated machine user. If the form says "An administrator must set up the GitLab app for this installation.", no shared app exists yet. Click **Use our own app** and register one below, unless the administrator has turned off own apps, which blocks them only at the vendor's default address (see [Shared OAuth apps](shared-oauth-apps.md)). **Self-managed GitLab always needs its own app**, because every installation has its own GitLab host and an app is registered on that host. The same applies when you point the preset at a self-managed host: also set the form's authorize and token URLs to `https://<gitlab-host>/oauth/authorize` and `https://<gitlab-host>/oauth/token`, so the app's client ID is not sent to gitlab.com.
+In the toolset form, choose the **OAuth (sign in with GitLab)** method instead of **Token**. GitLab also offers a token, so OAuth always uses an application that you register; there is no installation-wide GitLab app. On self-managed GitLab the application lives on your GitLab host, so also set the form's authorize and token URLs to `https://<gitlab-host>/oauth/authorize` and `https://<gitlab-host>/oauth/token`, so the app's client ID is not sent to gitlab.com.
 
-To register your own app (click **Use our own app** in the form first):
+To register the application:
 
 1. Open **Settings > Applications** in the group (or **Avatar > Edit profile > Access > Applications** for a user-owned app, or **Admin > Applications > New application** for an instance-wide app on self-managed GitLab) and add a new application.
 2. Enter a **Name** and set the **Redirect URI** to the redirect URI shown in the OpenObserve toolset form. List one URI per line for each OpenObserve region that will connect; the redirect URI must match exactly.

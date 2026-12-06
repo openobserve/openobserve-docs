@@ -59,7 +59,7 @@ The **AI Toolsets** form includes presets for common systems. Each preset needs 
 - [PagerDuty](toolsets/pagerduty.md)
 - [ServiceNow](toolsets/servicenow.md)
 
-On a self-hosted installation, administrators of the `_meta` org can register the OAuth apps once for every org: see [Shared OAuth apps](toolsets/shared-oauth-apps.md).
+On a self-hosted installation, administrators of the `_meta` org can register the Slack and PagerDuty OAuth apps once for every org: see [Shared OAuth apps](toolsets/shared-oauth-apps.md).
 
 ## Managing toolsets
 

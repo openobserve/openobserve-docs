@@ -33,9 +33,7 @@ An organization owner may need to approve the token under the organization's **S
 
 With OAuth, OpenObserve signs in as the machine user and renews the access token on its own, so no personal access token is stored. OpenObserve keeps the refresh token (encrypted) to renew the short-lived access token.
 
-In the toolset form, choose the **OAuth (sign in with GitHub)** method instead of **Token**. If an administrator has set up this installation's GitHub app, the form says the toolset connects through it and there is nothing to register: save the toolset, open it again and click **Connect** as the machine user. If the form says "An administrator must set up the GitHub app for this installation.", no shared app exists yet. Click **Use our own app** and register one below, unless the administrator has turned off own apps, which blocks them only at the vendor's default address (see [Shared OAuth apps](shared-oauth-apps.md)). On a shared app, a GitHub admin must also install the app on your organization with **Only select repositories** and the same repositories as in Option 1, before you connect.
-
-To use your own app, click **Use our own app** and register it in the machine user's organization:
+In the toolset form, choose the **OAuth (sign in with GitHub)** method instead of **Token**. GitHub also offers a token, so OAuth always uses an app that your organization registers; there is no installation-wide GitHub app. Register one in the machine user's organization:
 
 1. Open **Settings > Developer settings > GitHub Apps > New GitHub App**.
 2. Enter a **GitHub App name** and a **Homepage URL**.
