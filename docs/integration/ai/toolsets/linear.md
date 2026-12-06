@@ -17,18 +17,18 @@ Linear has no CLI or API for creating keys, so this is a console procedure.
 
 ## Option 2: OAuth
 
-Choose **OAuth** in the toolset form's authentication method instead of pasting a key. OpenObserve signs in as the dedicated user and renews the access token on its own.
+OpenObserve signs in as the dedicated user and renews the access token on its own.
 
-If your administrator has set up a shared Linear app for this installation, the form offers **Use this installation's app**. Select it, save the toolset, then open it again and click **Connect** as the dedicated user; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
+In the toolset form, choose the **OAuth (sign in with Linear)** method instead of **Token**. If an administrator has set up this installation's Linear app, the form says the toolset connects through it and there is nothing to register: save the toolset, open it again and click **Connect** as the dedicated user. If the form says "An administrator must set up the Linear app for this installation.", no shared app exists yet. Click **Use our own app** and register one below, unless the administrator has turned off own apps (see [Shared OAuth apps](shared-oauth-apps.md)). See [Shared OAuth apps](shared-oauth-apps.md).
 
-To register your own app:
+To register your own app (click **Use our own app** in the form first):
 
 1. Open **Settings > Administration > API > OAuth applications > New** (or go to `linear.app/settings/api/applications/new`). Register it in the workspace that will connect: a new app is private to the workspace that created it. Every admin in that workspace can see it.
 2. Enter a name, then add the redirect URI shown in the OpenObserve toolset form as a callback URL. Each OpenObserve region has its own redirect URI; Linear's documentation does not state how many callback URLs an app may have, so add one for every region that will connect and check that the form saves them.
 3. Create the app and copy the **Client ID** and **Client secret**.
 4. Paste them into the OpenObserve form and save the toolset. Then open it again and click **Connect**, signing in as the dedicated user.
 
-OpenObserve requests the `read,write` scopes. `write` covers creating and updating issues and comments; do not add `admin`. A token that carries only `read` is read-only.
+OpenObserve requests the `read,write` scopes when it connects. `write` covers creating and updating issues and comments; do not add `admin`. A token that carries only `read` is read-only.
 
 ### Refresh and reconnecting
 

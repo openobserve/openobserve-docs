@@ -31,11 +31,11 @@ An organization owner may need to approve the token under the organization's **S
 
 ## Option 2: OAuth
 
-Choose **OAuth** in the toolset form's authentication method instead of pasting a token. OpenObserve then signs in as the machine user and renews the access token on its own, so no personal access token is stored. OpenObserve keeps the refresh token (encrypted) to renew the short-lived access token.
+With OAuth, OpenObserve signs in as the machine user and renews the access token on its own, so no personal access token is stored. OpenObserve keeps the refresh token (encrypted) to renew the short-lived access token.
 
-If your administrator has set up a shared GitHub app for this installation, the form offers **Use this installation's app**. Select it, then have a GitHub admin install the app on your organization with **Only select repositories** and the same repositories as in Option 1, and click **Connect** as the machine user. Connect is available only after you save the toolset and have no unsaved changes, so save first, then open the toolset again. Skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
+In the toolset form, choose the **OAuth (sign in with GitHub)** method instead of **Token**. If an administrator has set up this installation's GitHub app, the form says the toolset connects through it and there is nothing to register: save the toolset, open it again and click **Connect** as the machine user. If the form says "An administrator must set up the GitHub app for this installation.", no shared app exists yet. Click **Use our own app** and register one below, unless the administrator has turned off own apps (see [Shared OAuth apps](shared-oauth-apps.md)). On a shared app, a GitHub admin must also install the app on your organization with **Only select repositories** and the same repositories as in Option 1, before you connect.
 
-Otherwise register your own app in the machine user's organization:
+To use your own app, click **Use our own app** and register it in the machine user's organization:
 
 1. Open **Settings > Developer settings > GitHub Apps > New GitHub App**.
 2. Enter a **GitHub App name** and a **Homepage URL**.
@@ -47,7 +47,7 @@ Otherwise register your own app in the machine user's organization:
 8. Open **Install App**, install it on your organization, choose **Only select repositories** and pick the same repositories as in Option 1.
 9. Paste the client ID and client secret into the OpenObserve form and save the toolset. Then open it again and click **Connect**, signing in as the machine user.
 
-A GitHub App has permissions, not scopes, so leave the form's **Scope** field at its default.
+OpenObserve requests the `repo` scope when it connects. A GitHub App ignores scopes and uses the permissions you granted above, which are narrower than `repo`; this is why the guide recommends a GitHub App. If you register an OAuth App instead, the connection gets the full `repo` access.
 
 ### Refresh and reconnecting
 

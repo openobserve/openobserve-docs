@@ -11,8 +11,8 @@ The app must be internal to your workspace (or listed in the Slack Marketplace).
 
 There are two ways to get that app:
 
-- **Shared app:** if your administrator has set up a Slack app for this installation, select **Use this installation's app** in the form, save the toolset, then open it again and click **Connect** as a dedicated, least-privileged workspace user, not an admin; the agent acts as that user for the whole org. A workspace admin may first need to approve the app for your workspace. Skip "Create your own app". This works only when the installation's operator has a Slack app that Slack allows to use its MCP server, which means a Marketplace-listed one; see [Shared OAuth apps](shared-oauth-apps.md).
-- **Your own app:** create an internal app in your workspace, as below. It is the default, and the only option when the installation has no shared Slack app.
+- **Shared app:** Slack has no token method, so the form goes straight to OAuth. If an administrator has set up this installation's Slack app, the form says the toolset connects through it and there is nothing to register: save the toolset, open it again and click **Connect** as a dedicated, least-privileged workspace user, not an admin. If the form says "An administrator must set up the Slack app for this installation.", no shared app exists yet. Click **Use our own app** and register one below, unless the administrator has turned off own apps (see [Shared OAuth apps](shared-oauth-apps.md)). The agent acts as that user for the whole org. A workspace admin may first need to approve the app for your workspace. Skip "Create your own app". This works only when the installation's operator has a Slack app that Slack allows to use its MCP server, which means a Marketplace-listed one; see [Shared OAuth apps](shared-oauth-apps.md).
+- **Your own app:** click **Use our own app**, and create an internal app in your workspace, as below. OpenObserve requests the six user scopes in the manifest when it connects.
 
 ## Create your own app
 

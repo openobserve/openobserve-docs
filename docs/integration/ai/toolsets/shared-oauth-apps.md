@@ -5,7 +5,7 @@ description: "Register a vendor OAuth app once for a self-hosted installation, s
 
 # Shared OAuth apps
 
-By default, each organization that connects an OAuth toolset registers its own app with the vendor and pastes the client ID and secret into the **AI Toolsets** form. On a self-hosted installation, an administrator of the `_meta` organization can register the app once instead. Org admins then select **Use this installation's app** and click **Connect**.
+By default, each organization that connects an OAuth toolset registers its own app with the vendor and pastes the client ID and secret into the **AI Toolsets** form. On a self-hosted installation, an administrator of the `_meta` organization can register the app once instead. Org admins then choose **OAuth** in the toolset form, which uses the installation's app by default, and click **Connect**.
 
 Only the app registration is shared. Each org still connects on its own, signs in to its own vendor account or workspace, and keeps its tokens in its own org. No org can reach another org's data through the shared app. On OpenObserve Cloud, OpenObserve registers these apps, so this page applies to self-hosted installations only.
 
@@ -22,7 +22,7 @@ A toolset can share an app when its vendor has one fixed sign-in URL for every c
 | Linear | Yes | Only for the OAuth method. An API key is always per org. |
 | ServiceNow | Never | Each customer has its own instance URL, so the app lives on that instance. |
 
-A toolset uses the shared app only while its MCP URL is the preset's default. An org that points the toolset at a custom URL, such as a self-managed GitLab host, must use its own app; saving fails with "use your own app for a custom URL". Atlassian, Argo CD and custom toolsets use static or client-credentials secrets that belong to the org, so they have nothing to share.
+A toolset uses the shared app only while its MCP URL is the preset's default. An org that points the toolset at a custom URL, such as a self-managed GitLab host or the PagerDuty EU host, must use its own app; saving a shared-app toolset there fails with "use your own app for a custom URL". Atlassian, Argo CD and custom toolsets use static or client-credentials secrets that belong to the org, so they have nothing to share.
 
 ## Before you start
 
@@ -32,7 +32,7 @@ Shared apps are stored per region and never replicated. If your installation run
 
 ## Register the vendor app
 
-Open **Settings > AI > Shared OAuth apps** in the `_meta` organization. The page shows the callback URL of the region you are in. Copy it rather than typing it, because it includes any base path your installation uses. Register the callback URL of every region on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
+Open **Settings > AI Toolsets**, switch the organization selector to `_meta`, and open the second tab, **Shared OAuth apps**. The page shows the callback URL of the region you are in. Copy it rather than typing it, because it includes any base path your installation uses. Register the callback URL of every region on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
 
 ### Slack
 
@@ -57,7 +57,7 @@ EU accounts use their own app, because choosing the EU MCP host changes the tool
 
 1. In the organization that will own the app, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
 2. Enter a **GitHub App name** and **Homepage URL**. Add every region's callback URL under **Callback URL** (GitHub allows up to 10), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
-3. Grant the repository permissions listed in the [GitHub guide](github.md), and, under **Where can this GitHub App be installed?**, keep **Only on this account** if every org connects to your own GitHub organization. Choose **Any account** only if orgs on other GitHub accounts must install it; if that is outside your policy, those orgs use their own app. Click **Create GitHub App**.
+3. Grant the repository permissions listed in the [GitHub guide](github.md) (OpenObserve requests the `repo` scope, which a GitHub App ignores in favour of these permissions), and, under **Where can this GitHub App be installed?**, keep **Only on this account** if every org connects to your own GitHub organization. Choose **Any account** only if orgs on other GitHub accounts must install it; if that is outside your policy, those orgs use their own app. Click **Create GitHub App**.
 4. Generate a client secret, and copy it with the **Client ID**.
 
 Each org then has a GitHub admin install it on their own organization with **Only select repositories** before clicking **Connect** as a dedicated machine user.
@@ -78,17 +78,17 @@ OpenObserve requests the `read,write` scopes from Linear. For other workspaces t
 
 ## Save the app in `_meta`
 
-1. In the `_meta` organization, open **Settings > AI > Shared OAuth apps**.
-2. On the toolset's row, enter the **Client ID** and **Client secret**, and click **Save**.
+1. Open **Settings > AI Toolsets**, switch the organization selector to `_meta`, and open the **Shared OAuth apps** tab. Only `_meta` admins see it.
+2. On the vendor's row, click **Set up** (or **Edit**), enter the **Client ID** and **Client secret**, and save. **Delete** is on the same row.
 3. Repeat in every region.
 
-The secret is encrypted at rest and shown afterwards only as `***`. Saving with `***` keeps the stored secret. Orgs see the toolset as available as soon as the app is saved; with no shared app saved, an org that chooses it gets "not set up on this installation". **Delete** removes the app, and every org connected through it then shows **Reconnect required**.
+The secret is encrypted at rest and shown afterwards only as `***`. Saving with `***` keeps the stored secret. Orgs see the toolset as available as soon as the app is saved; with no shared app saved, the org form says "An administrator must set up the <Vendor> app for this installation." **Delete** removes the app, and every org connected through it then shows **Reconnect required**.
 
 ## Let orgs use their own app
 
-The **Allow orgs to use their own app** switch is on by default. Orgs can then choose either the shared app or an app of their own, for example to sign in with a different vendor tenant.
+The **Allow orgs to use their own app** switch on the **Shared OAuth apps** tab is on by default. Orgs can then click **Use our own app** and register an app of their own, for example to sign in with a different vendor tenant; **Use this installation's app** switches back.
 
-Turn it off to require the shared app wherever one is saved. Leave it on if orgs need their own app for a custom URL or the PagerDuty EU host; with it off, those toolsets cannot be saved in either mode. After that, saving a toolset with its own app fails with the code `override_disabled` for any toolset that has a shared app. Toolsets already saved with their own app keep working, and presets without a shared app are unaffected.
+Turn it off and an org cannot save a toolset with its own app for any vendor on the list above at its default address. This holds whether or not that vendor's shared app is set up yet; the org sees "This installation does not allow its own <Vendor> app at the default URL, so saving is refused. Use this installation's app." and the API returns `override_disabled`. A custom address (a self-managed GitLab host, the PagerDuty EU host) may still use its own app, and toolsets that are already connected keep working.
 
 ## Rotate the client secret
 
