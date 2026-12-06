@@ -32,7 +32,7 @@ Shared apps are stored per region and never replicated. If your installation run
 
 ## Register the vendor app
 
-Open **Settings > AI > Shared OAuth apps** in the `_meta` organization. The page shows the callback URL of the region you are in, in the form `https://<your-openobserve-host>/web/ai/toolsets/oauth/callback`. Register the callback URL of every region on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
+Open **Settings > AI > Shared OAuth apps** in the `_meta` organization. The page shows the callback URL of the region you are in. Copy it rather than typing it, because it includes any base path your installation uses. Register the callback URL of every region on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
 
 ### Slack
 

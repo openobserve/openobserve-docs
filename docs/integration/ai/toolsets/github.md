@@ -47,7 +47,7 @@ Otherwise register your own app in the machine user's organization:
 8. Open **Install App**, install it on your organization, choose **Only select repositories** and pick the same repositories as in Option 1.
 9. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the machine user.
 
-A GitHub App has permissions, not scopes, so leave the form's **Scope** field at its default. If you register an OAuth App instead, GitHub's only scope that covers private repositories, issues and pull requests is `repo`, which also grants write access to code. Prefer the GitHub App.
+A GitHub App has permissions, not scopes, so leave the form's **Scope** field at its default.
 
 ### Refresh and reconnecting
 
