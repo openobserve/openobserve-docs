@@ -102,4 +102,4 @@ argocd account can-i sync applications "$PROJ/<app>"    # expect: no, unless you
 
 The first request only proves the listener token and the server are reachable; it does not call Argo CD, so a wrong Argo CD token still returns 200. The `argocd` commands and **Test** are what check the Argo CD token.
 
-Then save the toolset on the **AI Toolsets** page and click **Test** on its row.
+If the cross-project check returns `yes`, stop: do not save the toolset until your Argo CD administrator has narrowed `policy.default`, because the agent could then read other teams' applications. Otherwise, save the toolset on the **AI Toolsets** page and click **Test** on its row.

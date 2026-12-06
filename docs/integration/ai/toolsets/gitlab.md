@@ -45,7 +45,7 @@ TOKEN=$(printf 'PRIVATE-TOKEN: %s\n' "$BOOTSTRAP_TOKEN" | \
 [ -n "$TOKEN" ] && [ "$TOKEN" != null ] || { echo "token creation failed" >&2; false; }
 ```
 
-Copy the token to your clipboard with `printf %s "$TOKEN" | pbcopy` (Linux: `xclip -selection clipboard`) and paste it into OpenObserve. An administrator can create it for a machine user with `POST /api/v4/users/$USER_ID/personal_access_tokens` (GitLab 19.6 or later).
+Copy the token to your clipboard with `printf %s "$TOKEN" | pbcopy` (Linux: `xclip -selection clipboard`) and paste it into OpenObserve.
 
 ## Option 2: OAuth application
 
@@ -53,7 +53,7 @@ Copy the token to your clipboard with `printf %s "$TOKEN" | pbcopy` (Linux: `xcl
 2. Set the **Redirect URI** to the redirect URI shown in the OpenObserve toolset form, and select the `mcp` scope.
 3. Paste the application ID and secret into the OpenObserve form and click **Connect**.
 
-Connect as the dedicated machine user. If your GitLab applies fine-grained permissions to OAuth tokens, that user also needs **MCP tool > Execute**.
+Connect as the dedicated machine user. The fine-grained limits above apply to personal access tokens; for an OAuth connection, the machine user's role in each project is the limit, so give it a role that cannot merge (**Reporter**) unless you want the agent to merge. If your GitLab applies fine-grained permissions to OAuth tokens, that user also needs **MCP tool > Execute**.
 
 ## Verify
 

@@ -53,8 +53,11 @@ cat > manifest.json <<JSON
 }
 JSON
 printf 'Authorization: Bearer %s\n' "$SLACK_CONFIG_TOKEN" \
-  | curl -fsS https://slack.com/api/apps.manifest.create -H @- --data-urlencode manifest@manifest.json
+  | curl -fsS https://slack.com/api/apps.manifest.create -H @- --data-urlencode manifest@manifest.json | jq '{ok, app_id, error}'
+rm manifest.json
 ```
+
+The raw response contains the app's client secret and signing secret, so the command prints only the result and app ID. Copy the client secret from **Basic Information** in the Slack UI.
 
 Then turn on the MCP server (step 2) in the Slack UI and continue from step 3.
 
