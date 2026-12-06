@@ -10,7 +10,7 @@ The PagerDuty prebuilt toolset connects the OpenObserve AI agent to PagerDuty's 
 There are two ways to get that app:
 
 - **Shared app:** PagerDuty has no token method, so the form goes straight to OAuth. If an administrator has set up this installation's PagerDuty app, the form says the toolset connects through it and there is nothing to register: save the toolset, open it again and click **Connect** as a dedicated user whose role allows acknowledging and resolving incidents. If the form says "An administrator must set up the PagerDuty app for this installation.", no shared app exists yet. Click **Use our own app** and register one below, unless the administrator has turned off own apps, which blocks them only at the vendor's default address, so EU accounts can still use their own app (see [Shared OAuth apps](shared-oauth-apps.md)). The agent acts as that user for the whole org. Your PagerDuty admin must first install the shared app in your PagerDuty account. Skip the registration below. EU accounts use their own app: choosing the EU MCP host changes the preset's default URL, and a shared app works only at the default address.
-- **Your own app:** click **Use our own app** and register it in your PagerDuty account, as below. OpenObserve requests the nine scopes listed in step 2 when it connects.
+- **Your own app:** for an EU account, first select the EU MCP host (`mcp.eu.pagerduty.com`); at that address your own app is allowed even when the administrator has turned off own apps at the default address. Then click **Use our own app** and register it in your PagerDuty account, as below. OpenObserve requests the nine scopes listed in step 2 when it connects.
 
 ## Register your own OAuth app
 

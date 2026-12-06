@@ -5,7 +5,7 @@ description: "Register a Slack or PagerDuty OAuth app once for a self-hosted ins
 
 # Shared OAuth apps
 
-Without a shared app, each organization that connects Slack or PagerDuty registers its own app with the vendor and pastes the client ID and secret into the **AI Toolsets** form. On a self-hosted installation, an administrator of the `_meta` organization can register the app once instead. At the default address, the form starts on the installation's app: org admins click **Connect**. Registering an app of their own is an explicit choice (**Use our own app**), where the installation allows it.
+Without a shared app, each organization that connects Slack or PagerDuty registers its own app with the vendor and pastes the client ID and secret into the **AI Toolsets** form. On a self-hosted installation, an administrator of the `_meta` organization can register the app once instead. At the default address an org admin sees one of three things: the installation's app is set up, so they just click **Connect**; no app is set up, and they can choose **Use our own app** if the installation allows it; or no app is set up and own apps are off, in which case the form says "An administrator must set up the <Vendor> app for this installation." and only you can fix it by saving the app.
 
 Only the app registration is shared. Each org still connects on its own, signs in to its own vendor account or workspace, and keeps its tokens in its own org. No org can reach another org's data through the shared app. On OpenObserve Cloud, OpenObserve registers these apps, so this page applies to self-hosted installations only.
 
@@ -63,7 +63,7 @@ The secret is encrypted at rest and shown afterwards only as `***`. Saving with 
 
 The **Allow orgs to use their own app** switch on the **Shared OAuth apps** tab is on by default. Orgs can then, for Slack and PagerDuty, click **Use our own app** and register an app of their own, for example to sign in with a different vendor tenant; **Use this installation's app** switches back.
 
-Turn it off and an org cannot save a toolset with its own app for Slack, or for PagerDuty at its default address. This holds whether or not that vendor's shared app is set up yet; the org sees "This installation does not allow its own <Vendor> app at the default URL, so saving is refused. Use this installation's app." and the API returns `override_disabled`. The PagerDuty EU host may still use its own app, and toolsets that are already connected keep working. The switch does not affect GitHub, GitLab or Linear, which always use the org's own app.
+Turn it off and an org cannot save a toolset with its own app for Slack, or for PagerDuty at its default address. This holds whether or not that vendor's shared app is set up yet. When the shared app is set up, an attempt to save with an own app shows "This installation does not allow its own <Vendor> app at the default URL, so saving is refused. Use this installation's app." and the API returns `override_disabled`. When it is not set up, the org sees "An administrator must set up the <Vendor> app for this installation." until you save it. The PagerDuty EU host may still use its own app, and toolsets that are already connected keep working. The switch does not affect GitHub, GitLab or Linear, which always use the org's own app.
 
 ## Rotate the client secret
 
