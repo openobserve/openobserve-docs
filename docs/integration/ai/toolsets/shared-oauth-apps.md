@@ -56,8 +56,8 @@ EU accounts use their own app, because choosing the EU MCP host changes the tool
 ### GitHub
 
 1. In the organization that will own the app, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
-2. Enter a **GitHub App name** and **Homepage URL**. Add every region's callback URL under **Callback URL** (GitHub allows up to 10; for more regions, register a second app for the extra regions and save it in those regions), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
-3. Grant the repository permissions listed in the [GitHub guide](github.md), and, under **Where can this GitHub App be installed?**, choose **Any account** so other organizations can install it. Click **Create GitHub App**.
+2. Enter a **GitHub App name** and **Homepage URL**. Add every region's callback URL under **Callback URL** (GitHub allows up to 10), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
+3. Grant the repository permissions listed in the [GitHub guide](github.md), and, under **Where can this GitHub App be installed?**, keep **Only on this account** if every org connects to your own GitHub organization. Choose **Any account** only if orgs on other GitHub accounts must install it; if that is outside your policy, those orgs use their own app. Click **Create GitHub App**.
 4. Generate a client secret, and copy it with the **Client ID**.
 
 Each org then has a GitHub admin install it on their own organization with **Only select repositories** before clicking **Connect** as a dedicated machine user.
@@ -74,7 +74,7 @@ Each org then has a GitHub admin install it on their own organization with **Onl
 2. Add every region's callback URL, and create the app. Linear's documentation does not state how many callback URLs it accepts, so confirm that all are saved.
 3. Copy the **Client ID** and **Client secret**.
 
-OpenObserve requests the `read,write` scopes from Linear. For other workspaces to install the app, it must be made public in the app's settings, because a new app is private to the workspace that created it.
+OpenObserve requests the `read,write` scopes from Linear. For other workspaces to install the app, keep it private if every org connects to that one workspace. Make it public only if orgs on other Linear workspaces must install it; if that is outside your policy, those orgs use their own app.
 
 ## Save the app in `_meta`
 
@@ -94,10 +94,10 @@ Turn it off to require the shared app wherever one is saved. Leave it on if orgs
 
 Every org reads the same app, so order matters. First check how the vendor retires the old secret:
 
-- **Overlap (the old secret keeps working for a while, as Slack does unless you revoke it manually, and Linear keeps existing grants):** generate the new secret, save it in **Shared OAuth apps** in every region, check that **Test** passes on one org per region, then revoke the old secret.
-- **Immediate cutover (GitLab invalidates the old secret when you renew it):** line up the operator of every region first. Until each region saves the new secret, exchanges and refreshes fail for every org in that region.
+- **Overlap (the old secret keeps working for a while, as Slack's does unless you revoke it manually):** generate the new secret, save it in **Shared OAuth apps** in every region, check that **Test** passes on one org per region, then revoke the old secret. A passing **Test** can use a cached access token, so it does not prove the new secret works; confirm after the next token refresh.
+- **Immediate cutover (GitLab invalidates the old secret when you renew it; Linear keeps existing grants but needs the current secret to refresh them):** line up the operator of every region first. Until each region saves the new secret, exchanges and refreshes fail for every org in that region.
 - **New client (PagerDuty's recovery path for a compromised secret is to recreate the app's OAuth functionality; any change of client ID):** every org's connection shows **Reconnect required**, and each org admin must open the toolset and click **Reconnect**. Revoke outstanding tokens at the vendor first where the vendor requires it, and schedule the reconnects.
 
 Regions that use the same vendor app share its fate even though each stores its own copy. Deleting the app in **Shared OAuth apps** has the same effect as a new client. Rotate in a quiet period.
 
-One leaked shared secret affects every org on the installation. Rate limits are applied by the vendor to whatever it keys them on, for example a workspace for Slack or the connecting user for GitHub, so registering another app does not necessarily relieve throttling; check the vendor's rate-limit documentation before splitting apps. Treat the secret like any other installation secret.
+One leaked shared secret affects every org on the installation. Orgs may also share the app's vendor rate limits, depending on how the vendor keys them. Treat the secret like any other installation secret.

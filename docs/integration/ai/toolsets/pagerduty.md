@@ -27,7 +27,7 @@ The incident write tool (`manage_incidents`) can also create incidents, add resp
 
 ## Keeping the connection alive
 
-OpenObserve renews the token only when the toolset is used. PagerDuty refresh tokens eventually expire if nothing refreshes them, so a connection used only during incidents can need **Reconnect** (open the toolset and click it) after a long quiet period. Use **Test** now and then to confirm the connection before you rely on it in an incident.
+OpenObserve renews the token only when the toolset is used. As PagerDuty documents, a refresh token expires after about 30 idle days, and an authorization also has an overall lifetime of about a year even with regular use (see PagerDuty's token lifetimes page). A connection that has expired is marked **Reconnect required**: open the toolset and click **Reconnect**. Click **Test** to confirm the connection before incident duty and after any long quiet period.
 
 ## CLI
 
