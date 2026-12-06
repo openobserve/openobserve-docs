@@ -18,7 +18,7 @@ The GitLab prebuilt toolset connects the OpenObserve AI agent to the MCP server 
 1. Create a dedicated machine user that is a member only of the groups or projects the agent should use, at the **Developer** role (**Reporter** if it never touches merge requests).
 2. Sign in as that user and open **Avatar > Edit profile > Access > Personal access tokens > Generate token > Fine-grained token**.
 3. On the **User** tab, grant **MCP tool > Execute**.
-4. On the **Group and project** tab, select the groups or projects, then grant Read on Work Item (issues are work items), Merge Request, Repository, Deployment, and Pipeline, plus Create and Update on Work Item and Merge Request.
+4. On the **Group and project** tab, select the groups or projects, then grant Read on Work Item (issues are work items), Merge Request, Repository, Deployment, Pipeline, and Job, plus Create and Update on Work Item and Merge Request.
 5. Click **Generate token** and copy it.
 
 :::warning
@@ -27,7 +27,7 @@ Keep the machine user's group and project memberships narrow: they bound what th
 
 ### CLI
 
-GitLab's REST API can create the token. The request below creates a token for the caller, so `BOOTSTRAP_TOKEN` must belong to the machine user and be allowed to create personal access tokens. Set `RESOURCE_SCOPES` to the `granular_scopes` entries for your groups or projects, as described in the [GitLab personal access tokens API](https://docs.gitlab.com/api/personal_access_tokens/).
+GitLab's REST API can create the token (this API may not be available on every GitLab offering; use the console steps if the request is rejected). The request below creates a token for the caller, so `BOOTSTRAP_TOKEN` must belong to the machine user and be allowed to create personal access tokens. Set `RESOURCE_SCOPES` to the `granular_scopes` entries for your groups or projects, as described in the [GitLab personal access tokens API](https://docs.gitlab.com/api/personal_access_tokens/).
 
 ```bash
 export GITLAB_HOST="gitlab.example.com"
@@ -67,6 +67,6 @@ printf 'Authorization: %s\n' "Bearer $TOKEN" \
   | curl -sS -X POST "https://$GITLAB_HOST/api/v4/mcp" -H @- "${H[@]}" -d "$INIT"
 ```
 
-HTTP 200 with a JSON-RPC `result` means the token works. A 401 means the token is wrong; a 403 means a scope or permission is missing.
+HTTP 200 with a JSON-RPC `result` means the token works. A 401 means the token is wrong; a 403 means a scope or permission is missing, or MCP access is disabled for the group.
 
 Then save the toolset on the **AI Toolsets** page and click **Test** on its row. For OAuth connections, **Test** is the only check.

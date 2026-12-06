@@ -18,7 +18,7 @@ ServiceNow has no CLI for this, so it is a console procedure.
 1. Open **All > MCP Server Console > Configuration > Servers > Create server**. This needs the `sn_mcp_server.admin` role.
     - Enter a **Name**. It becomes part of the URL.
     - Select the tools to expose: the read tools, plus incident and change create and update and work notes. Do not expose delete tools.
-    - Click **Create**. You can also use the default server, `sn_mcp_server_default`.
+    - Click **Create**, and confirm the server is **Active** (activate it if it is not). You can also use the default server, `sn_mcp_server_default`.
 2. Open **All > Machine Identity Console > Inbound integrations > New integration > OAuth - Authorization code grant**.
     - Set the **Redirect URL** to the redirect URI shown in the OpenObserve form.
     - Leave **Allow access only to APIs in selected scope** cleared. ServiceNow's MCP setup requires this.

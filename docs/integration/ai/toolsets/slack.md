@@ -30,10 +30,10 @@ The app must be internal to your workspace (or listed in the Slack Marketplace).
       token_rotation_enabled: false
     ```
 
-    Add `search:read.private` and `groups:history` for private channels, or the `im` and `mpim` scopes for direct messages, only if the agent should read those.
+    Add `search:read.private` and `groups:history` for private channels, or `search:read.im`, `search:read.mpim`, `im:history` and `mpim:history` for direct messages, only if the agent should read those.
 2. In the app settings, open **Agents > Slack Model Context Protocol (MCP) Server** and turn it **On**. This step is only available in the Slack UI.
 3. Click **Install to Workspace**. A workspace admin approves the installation.
-4. Under **Basic Information**, copy the **Client ID** and **Client Secret** into the OpenObserve form, then click **Connect** as the user the agent should act as.
+4. Under **Basic Information**, copy the **Client ID** and **Client Secret** into the OpenObserve form, then click **Connect** as a dedicated, least-privileged workspace user, not the admin who approved the installation. The agent acts with that user's channel memberships.
 
 If the app has an IP allowlist, add OpenObserve's egress IP addresses.
 

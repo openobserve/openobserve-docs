@@ -32,7 +32,7 @@ argocd proj role add-policy "$PROJ" openobserve-agent -a get -p allow -o '*' -r 
 export ARGOCD_API_TOKEN=$(argocd proj role create-token "$PROJ" openobserve-agent -e 8760h -t)
 ```
 
-Keep `policy.default` in the `argocd-rbac-cm` ConfigMap empty. A default such as `role:readonly` is granted to every authenticated token, so it would give this token read access to all projects.
+The token also inherits `policy.default` from the `argocd-rbac-cm` ConfigMap. A default such as `role:readonly` is granted to every authenticated token, so it would give this token read access to all projects. The verification below checks this; if it does, ask your Argo CD administrator to change the default rather than doing it for this integration alone.
 
 :::warning
 **Sync is opt-in.** The sync tool takes a caller-chosen `revision`, sync options, and `prune`, so a sync can deploy any commit in the application's repository or delete resources, under Argo CD's own identity. Grant `sync` only for applications whose repository you trust that much:
@@ -81,19 +81,21 @@ In the OpenObserve form, set the URL to `https://$MCP_HOST/mcp`. The preset send
 ## Verify
 
 ```bash
-# Set PROJ and ARGOCD_API_TOKEN to your project and the JWT token if you used the console.
+# If you used the console, set PROJ and ARGOCD_API_TOKEN (the JWT token) first.
+# As an admin, check the role's policies: get, restart, logs (+ sync if opted in).
+argocd proj role get "$PROJ" openobserve-agent
+
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
 printf 'Authorization: Bearer %s\nx-argocd-api-token: %s\n' "$MCP_AUTH_TOKEN" "$ARGOCD_API_TOKEN" \
   | curl -sS -X POST "https://$MCP_HOST/mcp" -H @- "${H[@]}" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"o2-verify","version":"0"}}}'
 
-argocd proj role get "$PROJ" openobserve-agent   # policies: get, restart, logs (+ sync if opted in)
-
 # The CLI reads these variables, which keeps the token out of argv.
 export ARGOCD_AUTH_TOKEN="$ARGOCD_API_TOKEN" ARGOCD_SERVER="$ARGOCD_HOST"
 # Use one real application; add its namespace first (<project>/<namespace>/<app>) if it is outside the Argo CD namespace.
 argocd account can-i get applications "$PROJ/<app>"     # expect: yes
+argocd account can-i get applications "<other-project>/<app>"  # expect: no; yes means policy.default is too broad
 argocd account can-i delete applications "$PROJ/<app>"  # expect: no
 argocd account can-i sync applications "$PROJ/<app>"    # expect: no, unless you opted in for <app>
 ```
