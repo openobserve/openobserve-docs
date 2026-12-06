@@ -21,9 +21,9 @@ ServiceNow has no CLI for this, so it is a console procedure.
     - Click **Create**. You can also use the default server, `sn_mcp_server_default`.
 2. Open **All > Machine Identity Console > Inbound integrations > New integration > OAuth - Authorization code grant**.
     - Set the **Redirect URL** to the redirect URI shown in the OpenObserve form.
-    - Select **Allow access only to APIs in selected scope** and limit it to the `mcp_server` scope. If the connection or tool listing then fails, clear this option and rely on narrow roles for the connecting user.
+    - Leave **Allow access only to APIs in selected scope** cleared. ServiceNow's MCP setup requires this.
     - Under **Advanced options**, set **Token Format** to **JWT**.
-    - Click **Save** and copy the client ID and client secret.
+    - Click **Save**, then **Skip for now** on the scope prompt, and copy the client ID and client secret.
 3. In the OpenObserve form, enter your instance, the server name, the client ID, and the client secret. Use these values:
     - Authorization URL: `https://<instance>.service-now.com/oauth_auth.do`
     - Token URL: `https://<instance>.service-now.com/oauth_token.do`
@@ -31,7 +31,7 @@ ServiceNow has no CLI for this, so it is a console procedure.
 4. Click **Connect**, signing in as a dedicated user that has the roles and ACLs the exposed tools need.
 
 :::warning
-If you clear **Allow access only to APIs in selected scope**, the token can reach any REST API that the connecting user's roles allow. Give the dedicated user only the roles the MCP tools need.
+With **Allow access only to APIs in selected scope** cleared, the token can reach any REST API that the connecting user's roles allow. Give the dedicated user only the roles the MCP tools need.
 :::
 
 ## Verify

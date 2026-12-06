@@ -34,7 +34,7 @@ An organization owner may need to approve the token under the organization's **S
 1. In your organization, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
 2. Set the **Callback URL** to the redirect URI shown in the OpenObserve toolset form. Keep **Expire user authorization tokens** on and turn **Webhook > Active** off.
 3. Grant the same permissions as in Option 1, choose **Only on this account**, and click **Create GitHub App**.
-4. Generate a client secret and install the app on your organization.
+4. Generate a client secret and install the app on your organization, choosing **Only select repositories** and the same repositories as in Option 1.
 5. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the machine user.
 
 ## CLI

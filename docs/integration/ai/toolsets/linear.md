@@ -18,7 +18,7 @@ Linear has no CLI or API for creating keys, so this is a console procedure.
 ## Option 2: OAuth application
 
 1. Open **Settings > Administration > API > OAuth applications > New**.
-2. Set the callback URL to the redirect URI shown in the OpenObserve toolset form, and the scopes to `read,write`.
+2. Set the callback URL to the redirect URI shown in the OpenObserve toolset form. OpenObserve requests the `read,write` scopes when you connect.
 3. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the dedicated user.
 
 ## CLI

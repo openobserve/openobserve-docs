@@ -18,7 +18,7 @@ The GitLab prebuilt toolset connects the OpenObserve AI agent to the MCP server 
 1. Create a dedicated machine user that is a member only of the groups or projects the agent should use, at the **Developer** role (**Reporter** if it never touches merge requests).
 2. Sign in as that user and open **Avatar > Edit profile > Access > Personal access tokens > Generate token > Fine-grained token**.
 3. On the **User** tab, grant **MCP tool > Execute**.
-4. On the **Group and project** tab, select the groups or projects, then grant Read on Issues, Merge requests, Repository, Deployments, and Pipelines, plus Create and Update on Issues and Merge requests.
+4. On the **Group and project** tab, select the groups or projects, then grant Read on Work Item (issues are work items), Merge Request, Repository, Deployment, and Pipeline, plus Create and Update on Work Item and Merge Request.
 5. Click **Generate token** and copy it.
 
 :::warning
@@ -27,9 +27,10 @@ Keep the machine user's group and project memberships narrow: they bound what th
 
 ### CLI
 
-GitLab's REST API can create the token. This needs an existing token that is allowed to create personal access tokens (`BOOTSTRAP_TOKEN`). Set `RESOURCE_SCOPES` to the `granular_scopes` entries for your groups or projects, as described in the [GitLab personal access tokens API](https://docs.gitlab.com/api/personal_access_tokens/).
+GitLab's REST API can create the token. The request below creates a token for the caller, so `BOOTSTRAP_TOKEN` must belong to the machine user and be allowed to create personal access tokens. Set `RESOURCE_SCOPES` to the `granular_scopes` entries for your groups or projects, as described in the [GitLab personal access tokens API](https://docs.gitlab.com/api/personal_access_tokens/).
 
 ```bash
+export GITLAB_HOST="gitlab.example.com"
 EXPIRES=$(date -u -v+90d +%F)   # on Linux: date -u -d '+90 days' +%F
 RESOURCE_SCOPES='<granular_scopes entries for your groups or projects>'
 
@@ -52,7 +53,7 @@ Copy the token to your clipboard with `printf %s "$TOKEN" | pbcopy` (Linux: `xcl
 2. Set the **Redirect URI** to the redirect URI shown in the OpenObserve toolset form, and select the `mcp` scope.
 3. Paste the application ID and secret into the OpenObserve form and click **Connect**.
 
-The user who connects still needs **MCP tool > Execute**.
+Connect as the dedicated machine user. If your GitLab applies fine-grained permissions to OAuth tokens, that user also needs **MCP tool > Execute**.
 
 ## Verify
 

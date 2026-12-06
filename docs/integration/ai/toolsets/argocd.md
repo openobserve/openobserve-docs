@@ -92,8 +92,10 @@ argocd proj role get "$PROJ" openobserve-agent   # policies: get, restart, logs 
 
 # The CLI reads these variables, which keeps the token out of argv.
 export ARGOCD_AUTH_TOKEN="$ARGOCD_API_TOKEN" ARGOCD_SERVER="$ARGOCD_HOST"
-argocd account can-i delete applications "$PROJ/*"   # expect: no
-argocd account can-i sync applications "$PROJ/<app>"  # expect: no, unless you opted in for <app>
+# Use one real application; add its namespace first (<project>/<namespace>/<app>) if it is outside the Argo CD namespace.
+argocd account can-i get applications "$PROJ/<app>"     # expect: yes
+argocd account can-i delete applications "$PROJ/<app>"  # expect: no
+argocd account can-i sync applications "$PROJ/<app>"    # expect: no, unless you opted in for <app>
 ```
 
 The first request only proves the listener token and the server are reachable; it does not call Argo CD, so a wrong Argo CD token still returns 200. The `argocd` commands and **Test** are what check the Argo CD token.

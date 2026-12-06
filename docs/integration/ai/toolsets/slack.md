@@ -39,7 +39,24 @@ If the app has an IP allowlist, add OpenObserve's egress IP addresses.
 
 ## CLI
 
-The Slack API's `apps.manifest.create` method creates the app from the same manifest, using an app configuration token. Turning on the MCP server (step 2) stays in the UI.
+The Slack API's `apps.manifest.create` method creates the app from the same manifest, which it takes as JSON. It needs an app configuration token (`SLACK_CONFIG_TOKEN`) and the redirect URI from the OpenObserve form (`REDIRECT_URI`).
+
+```bash
+cat > manifest.json <<JSON
+{
+  "display_information": { "name": "OpenObserve Autobot" },
+  "oauth_config": {
+    "redirect_urls": ["$REDIRECT_URI"],
+    "scopes": { "user": ["search:read.public", "channels:history", "channels:read", "users:read", "chat:write"] }
+  },
+  "settings": { "token_rotation_enabled": false }
+}
+JSON
+printf 'Authorization: Bearer %s\n' "$SLACK_CONFIG_TOKEN" \
+  | curl -fsS https://slack.com/api/apps.manifest.create -H @- --data-urlencode manifest@manifest.json
+```
+
+Then turn on the MCP server (step 2) in the Slack UI and continue from step 3.
 
 ## Verify
 
