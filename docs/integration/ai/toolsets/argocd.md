@@ -43,6 +43,7 @@ Every sync still needs approval in OpenObserve, and the approval shows those arg
 ## Run the MCP server
 
 ```bash
+export ARGOCD_HOST=argocd.example.com   # your Argo CD host
 export MCP_HOST=argocd-mcp.example.com
 export MCP_AUTH_TOKEN=$(openssl rand -hex 32)
 kubectl create namespace argocd-mcp
@@ -80,6 +81,7 @@ In the OpenObserve form, set the URL to `https://$MCP_HOST/mcp`. The preset send
 ## Verify
 
 ```bash
+# Set PROJ and ARGOCD_API_TOKEN to your project and the JWT token if you used the console.
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
 printf 'Authorization: Bearer %s\nx-argocd-api-token: %s\n' "$MCP_AUTH_TOKEN" "$ARGOCD_API_TOKEN" \
