@@ -5,7 +5,7 @@ description: "Register a vendor OAuth app once for a self-hosted installation, s
 
 # Shared OAuth apps
 
-By default, each organization that connects an OAuth toolset registers its own app with the vendor and pastes the client ID and secret into the **AI Toolsets** form. On a self-hosted installation, an administrator of the `_meta` organization can register the app once instead. Org admins then choose **OAuth** in the toolset form, which uses the installation's app by default, and click **Connect**.
+Without a shared app, each organization that connects an OAuth toolset registers its own app with the vendor and pastes the client ID and secret into the **AI Toolsets** form. On a self-hosted installation, an administrator of the `_meta` organization can register the app once instead. For these toolsets at their default address, the form starts on the installation's app: org admins choose **OAuth** and click **Connect**. Registering an app of their own is an explicit choice (**Use our own app**), where the installation allows it.
 
 Only the app registration is shared. Each org still connects on its own, signs in to its own vendor account or workspace, and keeps its tokens in its own org. No org can reach another org's data through the shared app. On OpenObserve Cloud, OpenObserve registers these apps, so this page applies to self-hosted installations only.
 
