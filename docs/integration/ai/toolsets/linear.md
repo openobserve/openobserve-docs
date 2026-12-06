@@ -32,7 +32,7 @@ OpenObserve requests the `read,write` scopes. `write` covers creating and updati
 
 ### Refresh and reconnecting
 
-A Linear access token lasts 24 hours. Its refresh token expires 30 days after it is issued (Linear's MCP page cites a 25-day window), and every refresh issues a new one, so the connection stays active only while a refresh succeeds before the current refresh token expires. If the refresh token expires or is revoked, the toolset is marked **Reconnect required**. Open it, click **Reconnect** and sign in again. Connect and Disconnect act on the current region only.
+A Linear access token lasts 24 hours. Its refresh token expires 30 days after it is issued, and every refresh issues a new one, so, because OpenObserve refreshes only when the toolset is used, the connection stays active only while a refresh succeeds before the current refresh token expires. If the refresh token expires or is revoked, the toolset is marked **Reconnect required**. Open it, click **Reconnect** and sign in again. Connect and Disconnect act on the current region only.
 
 ## CLI
 

@@ -25,6 +25,10 @@ Creating an app needs the Manager, Global Admin, or Account Owner role. PagerDut
 The incident write tool (`manage_incidents`) can also create incidents, add responders, and start incident workflows, not just acknowledge, resolve, and add notes. Each call waits for approval in OpenObserve.
 :::
 
+## Keeping the connection alive
+
+OpenObserve renews the token only when the toolset is used. PagerDuty refresh tokens eventually expire if nothing refreshes them, so a connection used only during incidents can need **Reconnect** (open the toolset and click it) after a long quiet period. Use **Test** now and then to confirm the connection before you rely on it in an incident.
+
 ## CLI
 
 PagerDuty has no command-line way to create OAuth apps. Use the console steps above.

@@ -28,13 +28,15 @@ A toolset uses the shared app only while its MCP URL is the preset's default. An
 
 You need to be root or an admin of the `_meta` organization.
 
-Shared apps are stored per region and never replicated. If your installation runs several regions, register each region's callback URL on the vendor app, and repeat the **Save** step in each region.
+Shared apps are stored per region and never replicated. If your installation runs several regions, register the callback URL of each region that will use the toolset on the vendor app, and repeat the **Save** step in each region.
 
 ## Register the vendor app
 
 Open **Settings > AI > Shared OAuth apps** in the `_meta` organization. The page shows the callback URL of the region you are in. Copy it rather than typing it, because it includes any base path your installation uses. Register the callback URL of every region on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
 
 ### Slack
+
+For a single workspace, skip the shared app and let that workspace use its own internal app. Slack requires a Marketplace listing before an app can serve other workspaces through its MCP server, and the listing process has prerequisites of its own (see Slack's Marketplace documentation), so set up the shared app only once the app is listed.
 
 1. Create the app at [api.slack.com/apps](https://api.slack.com/apps) from the manifest in the [Slack guide](slack.md), with every region's callback URL under `redirect_urls` (Slack allows several).
 2. Turn on **Agents > Slack Model Context Protocol (MCP) Server**.
@@ -54,7 +56,7 @@ EU accounts use their own app, because choosing the EU MCP host changes the tool
 ### GitHub
 
 1. In the organization that will own the app, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
-2. Enter a **GitHub App name** and **Homepage URL**. Add every region's callback URL under **Callback URL** (GitHub allows up to 10), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
+2. Enter a **GitHub App name** and **Homepage URL**. Add every region's callback URL under **Callback URL** (GitHub allows up to 10; for more regions, register a second app for the extra regions and save it in those regions), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
 3. Grant the repository permissions listed in the [GitHub guide](github.md), and, under **Where can this GitHub App be installed?**, choose **Any account** so other organizations can install it. Click **Create GitHub App**.
 4. Generate a client secret, and copy it with the **Client ID**.
 
@@ -62,7 +64,7 @@ Each org then has a GitHub admin install it on their own organization with **Onl
 
 ### GitLab
 
-1. On gitlab.com, register the app where its users can reach it: a user-owned app is for its owner's account, and a group-owned app is for that group's members. For org admins outside the owning account or group, verify authorization works before offering the shared app; otherwise they use their own. Open **Avatar > Edit profile > Access > Applications > Add new application**, or use a group's **Settings > Applications**.
+1. On gitlab.com, use a user-owned or a group-owned application (ownership decides who manages it; each person still authorizes with their own account). Before offering it, test a connection from an account that does not own the app. Open **Avatar > Edit profile > Access > Applications > Add new application**, or use a group's **Settings > Applications**.
 2. Enter a name, add every region's callback URL on its own line as the **Redirect URI**, and select only the `mcp` scope. Keep **Confidential** selected, because OpenObserve authenticates with the application secret.
 3. Click **Save application**, then copy the **Application ID** and **Secret**.
 
@@ -90,9 +92,12 @@ Turn it off to require the shared app wherever one is saved. Leave it on if orgs
 
 ## Rotate the client secret
 
-1. Generate a new secret on the vendor app.
-2. In **Shared OAuth apps**, enter the new secret and click **Save**. Repeat in every region.
+Every org reads the same app, so order matters. First check how the vendor retires the old secret:
 
-Existing connections are not affected by the new secret as long as the client ID is unchanged and the vendor keeps old tokens valid. Access tokens renew with the new secret from then on. Do not delete the app in between: a deleted app, or a changed client ID, makes every org's connection show **Reconnect required**, and each org admin must click **Reconnect**. Revoking the old secret on the vendor before saving the new one breaks token renewal for every org at once. Rotate in a quiet period.
+- **Overlap (the old secret keeps working for a while, as Slack does unless you revoke it manually, and Linear keeps existing grants):** generate the new secret, save it in **Shared OAuth apps** in every region, check that **Test** passes on one org per region, then revoke the old secret.
+- **Immediate cutover (GitLab invalidates the old secret when you renew it):** line up the operator of every region first. Until each region saves the new secret, exchanges and refreshes fail for every org in that region.
+- **New client (PagerDuty's recovery path for a compromised secret is to recreate the app's OAuth functionality; any change of client ID):** every org's connection shows **Reconnect required**, and each org admin must open the toolset and click **Reconnect**. Revoke outstanding tokens at the vendor first where the vendor requires it, and schedule the reconnects.
 
-One leaked shared secret affects every org on the installation, and orgs may share the app's vendor rate limits, depending on the vendor. Treat it like any other installation secret.
+Regions that use the same vendor app share its fate even though each stores its own copy. Deleting the app in **Shared OAuth apps** has the same effect as a new client. Rotate in a quiet period.
+
+One leaked shared secret affects every org on the installation. Rate limits are applied by the vendor to whatever it keys them on, for example a workspace for Slack or the connecting user for GitHub, so registering another app does not necessarily relieve throttling; check the vendor's rate-limit documentation before splitting apps. Treat the secret like any other installation secret.
