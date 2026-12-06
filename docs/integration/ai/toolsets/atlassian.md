@@ -50,7 +50,7 @@ read -rs -p "API token: " TOKEN; echo   # zsh: read -s "TOKEN?API token: "
 export TOKEN
 
 printf 'Authorization: %s\n' "Bearer $TOKEN" \
-  | curl -sS -X POST "https://mcp.atlassian.com/v2/mcp?tools=all" -H @- "${H[@]}" -d "$INIT"
+  | curl -sS --max-time 15 -X POST "https://mcp.atlassian.com/v2/mcp?tools=all" -H @- "${H[@]}" -d "$INIT"
 ```
 
 If you created an OAuth credential instead, exchange it for a token first and use that as `TOKEN`:

@@ -51,7 +51,7 @@ INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
 printf 'Authorization: %s\n' "Bearer $TOKEN" \
-  | curl -sS -X POST https://api.githubcopilot.com/mcp/ -H @- "${H[@]}" -d "$INIT"
+  | curl -sS --max-time 15 -X POST https://api.githubcopilot.com/mcp/ -H @- "${H[@]}" -d "$INIT"
 ```
 
 HTTP 200 with a JSON-RPC `result` means the token works. A 401 means the token is wrong; a 403 means a permission is missing.

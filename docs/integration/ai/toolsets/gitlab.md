@@ -64,7 +64,7 @@ INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
 printf 'Authorization: %s\n' "Bearer $TOKEN" \
-  | curl -sS -X POST "https://$GITLAB_HOST/api/v4/mcp" -H @- "${H[@]}" -d "$INIT"
+  | curl -sS --max-time 15 -X POST "https://$GITLAB_HOST/api/v4/mcp" -H @- "${H[@]}" -d "$INIT"
 ```
 
 HTTP 200 with a JSON-RPC `result` means the token works. A 401 means the token is wrong; a 403 means a scope or permission is missing, or MCP access is disabled for the group.

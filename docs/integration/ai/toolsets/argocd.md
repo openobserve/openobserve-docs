@@ -88,7 +88,7 @@ argocd proj role get "$PROJ" openobserve-agent
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
 printf 'Authorization: Bearer %s\nx-argocd-api-token: %s\n' "$MCP_AUTH_TOKEN" "$ARGOCD_API_TOKEN" \
-  | curl -sS -X POST "https://$MCP_HOST/mcp" -H @- "${H[@]}" \
+  | curl -sS --max-time 15 -X POST "https://$MCP_HOST/mcp" -H @- "${H[@]}" \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"o2-verify","version":"0"}}}'
 
 # The CLI reads these variables, which keeps the token out of argv.

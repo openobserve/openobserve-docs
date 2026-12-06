@@ -33,7 +33,7 @@ INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
 printf 'Authorization: %s\n' "Bearer $LINEAR_API_KEY" \
-  | curl -sS -X POST https://mcp.linear.app/mcp -H @- "${H[@]}" -d "$INIT"
+  | curl -sS --max-time 15 -X POST https://mcp.linear.app/mcp -H @- "${H[@]}" -d "$INIT"
 ```
 
 HTTP 200 with a JSON-RPC `result` means the key works. A 401 means the key is wrong.
