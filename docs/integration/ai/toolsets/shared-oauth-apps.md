@@ -1,0 +1,98 @@
+---
+title: Shared OAuth apps
+description: "Register a vendor OAuth app once for a self-hosted installation, so org admins connect Slack, PagerDuty, GitHub, GitLab, and Linear in one click."
+---
+
+# Shared OAuth apps
+
+By default, each organization that connects an OAuth toolset registers its own app with the vendor and pastes the client ID and secret into the **AI Toolsets** form. On a self-hosted installation, an administrator of the `_meta` organization can register the app once instead. Org admins then select **Use this installation's app** and click **Connect**.
+
+Only the app registration is shared. Each org still connects on its own, signs in to its own vendor account or workspace, and keeps its tokens in its own org. No org can reach another org's data through the shared app. On OpenObserve Cloud, OpenObserve registers these apps, so this page applies to self-hosted installations only.
+
+## Which toolsets can share an app
+
+A toolset can share an app when its vendor has one fixed sign-in URL for every customer.
+
+| Toolset | Shared app | Notes |
+|---|---|---|
+| Slack | Yes | Slack only lets Marketplace-listed or workspace-internal apps use its MCP server. See [Slack](#slack). |
+| PagerDuty | Yes | EU accounts may need a separate app. |
+| GitHub | Yes | Only for the OAuth method. A personal access token is always per org. |
+| GitLab | Yes, for gitlab.com | Self-managed GitLab always needs the org's own app. |
+| Linear | Yes | Only for the OAuth method. An API key is always per org. |
+| ServiceNow | Never | Each customer has its own instance URL, so the app lives on that instance. |
+
+A toolset uses the shared app only while its MCP URL is the preset's default. An org that points the toolset at a custom URL, such as a self-managed GitLab host, must use its own app; saving fails with "use your own app for a custom URL". Atlassian, Argo CD, Kubernetes and custom toolsets use static or client-credentials secrets that belong to the org, so they have nothing to share.
+
+## Before you start
+
+You need to be root or an admin of the `_meta` organization.
+
+Shared apps are stored per region and never replicated. If your installation runs several regions, register each region's callback URL on the vendor app, and repeat the **Save** step in each region.
+
+## Register the vendor app
+
+Open **Settings > AI > Shared OAuth apps** in the `_meta` organization. The page shows each region's callback URL, in the form `https://<your-openobserve-host>/web/ai/toolsets/oauth/callback`. Register that URL, for every region, on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
+
+### Slack
+
+1. Create the app at [api.slack.com/apps](https://api.slack.com/apps) from the manifest in the [Slack guide](slack.md), with every region's callback URL under `redirect_urls` (Slack allows several).
+2. Turn on **Agents > Slack Model Context Protocol (MCP) Server**.
+3. Copy the **Client ID** and **Client Secret** from **Basic Information**.
+
+Slack states that unlisted apps are prohibited from using its MCP server: only Marketplace-published apps and apps internal to one workspace can. A shared app is used from many customers' workspaces, so it works only once the app is distributed and listed in the Slack Marketplace. An internal app only works for the workspace that owns it; in that case, keep Slack per org.
+
+### PagerDuty
+
+1. In PagerDuty, open **Integrations > Developer Tools > App Registration > New App**. This needs the Manager, Global Admin, or Account Owner role.
+2. Under **Functionality > OAuth > Add**, choose **Scoped OAuth**, keep **Confidential client** selected, and select exactly the scopes in the [PagerDuty guide](pagerduty.md).
+3. Add every region's callback URL as a redirect URL (PagerDuty accepts several `https://` URLs) and click **Save**.
+4. Copy the client ID and secret.
+
+PagerDuty's EU service region may need an app registered for EU accounts. If EU orgs fail to connect with the shared app, tell them to use their own.
+
+### GitHub
+
+1. In the organization that will own the app, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
+2. Add every region's callback URL under **Callback URL** (GitHub allows up to 10), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
+3. Grant the repository permissions listed in the [GitHub guide](github.md), and click **Create GitHub App**.
+4. Generate a client secret, and copy it with the **Client ID**.
+
+Each org admin installs the app on their own GitHub organization when they connect.
+
+### GitLab
+
+1. On gitlab.com, open **Avatar > Edit profile > Access > Applications > Add new application**, or use a group's **Settings > Applications**.
+2. Enter a name, add every region's callback URL on its own line as the **Redirect URI**, and select only the `mcp` scope. Clear **Confidential**, as GitLab's MCP server documentation directs for a pre-registered application.
+3. Click **Save application**, then copy the **Application ID** and **Secret**.
+
+### Linear
+
+1. Open **Settings > Administration > API > OAuth applications > New** in a workspace used only for managing the app.
+2. Add every region's callback URL, and create the app. Linear's documentation does not state how many callback URLs it accepts, so confirm that all are saved.
+3. Copy the **Client ID** and **Client secret**.
+
+OpenObserve requests the `read,write` scopes from Linear.
+
+## Save the app in `_meta`
+
+1. In the `_meta` organization, open **Settings > AI > Shared OAuth apps**.
+2. On the toolset's row, enter the **Client ID** and **Client secret**, and click **Save**.
+3. Repeat in every region.
+
+The secret is encrypted at rest and shown afterwards only as `***`. Saving with `***` keeps the stored secret. Orgs see the toolset as available as soon as the app is saved; with no shared app saved, an org that chooses it gets "not set up on this installation". **Delete** removes the app.
+
+## Let orgs use their own app
+
+The **Allow orgs to use their own app** switch is on by default. Orgs can then choose either the shared app or an app of their own, for example to sign in with a different vendor tenant.
+
+Turn it off to require the shared app wherever one is saved. After that, saving a toolset with its own app fails with the code `override_disabled` for any toolset that has a shared app. Toolsets already saved with their own app keep working, and presets without a shared app are unaffected.
+
+## Rotate the client secret
+
+1. Generate a new secret on the vendor app.
+2. In **Shared OAuth apps**, enter the new secret and click **Save**. Repeat in every region.
+
+Existing connections are not affected by the new secret as long as the client ID is unchanged and the vendor keeps old tokens valid. Access tokens renew with the new secret from then on. Do not delete the app in between: a deleted app, or a changed client ID, makes every org's connection show **Reconnect required**, and each org admin must click **Reconnect**. Revoking the old secret on the vendor before saving the new one breaks token renewal for every org at once. Rotate in a quiet period.
+
+One leaked shared secret affects every org on the installation, and all orgs share the app's vendor rate limits. Treat it like any other installation secret.

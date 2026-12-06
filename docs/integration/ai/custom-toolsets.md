@@ -59,6 +59,8 @@ The **AI Toolsets** form includes presets for common systems. Each preset needs 
 - [PagerDuty](toolsets/pagerduty.md)
 - [ServiceNow](toolsets/servicenow.md)
 
+On a self-hosted installation, administrators of the `_meta` org can register the OAuth apps once for every org: see [Shared OAuth apps](toolsets/shared-oauth-apps.md).
+
 ## Managing toolsets
 
 Manage toolsets from the **AI Toolsets** page in the OpenObserve UI. The page has no entry in the **Settings** menu; open it at `https://<your-openobserve-host>/web/settings/ai_toolsets?org_identifier=<your-org>`.

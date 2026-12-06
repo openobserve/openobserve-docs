@@ -9,7 +9,12 @@ The Slack prebuilt toolset connects the OpenObserve AI agent to Slack's hosted M
 
 The app must be internal to your workspace (or listed in the Slack Marketplace). All scopes are user scopes, so the agent acts as the user who connects.
 
-## Create the app
+There are two ways to get that app:
+
+- **Shared app:** if your administrator has set up a Slack app for this installation, select **Use this installation's app** in the form and click **Connect**. Skip "Create the app". This works only when the installation's operator has a Slack app that Slack allows to use its MCP server, which means a Marketplace-listed one; see [Shared OAuth apps](shared-oauth-apps.md).
+- **Your own app:** create an internal app in your workspace, as below. It is the default, and the only option when the installation has no shared Slack app.
+
+## Create your own app
 
 1. Open [api.slack.com/apps](https://api.slack.com/apps), choose **Create New App > From a manifest**, pick your workspace, and paste:
 

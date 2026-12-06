@@ -7,7 +7,12 @@ description: "Register a scoped OAuth app in PagerDuty so the OpenObserve AI age
 
 The PagerDuty prebuilt toolset connects the OpenObserve AI agent to PagerDuty's hosted MCP server at `https://mcp.pagerduty.com/mcp`. It uses an OAuth app that you register in PagerDuty and connect from the **AI Toolsets** form. See [Custom AI Toolsets](../custom-toolsets.md) for how toolsets work.
 
-## Register the OAuth app
+There are two ways to get that app:
+
+- **Shared app:** if your administrator has set up a PagerDuty app for this installation, select **Use this installation's app** in the form and click **Connect**. Skip the registration below. EU accounts may need their own app, because PagerDuty's EU service region can require an app registered there; ask your administrator whether the shared app covers EU accounts. See [Shared OAuth apps](shared-oauth-apps.md).
+- **Your own app:** register it in your PagerDuty account, as below. It is the default, and the only option when the installation has no shared PagerDuty app.
+
+## Register your own OAuth app
 
 Creating an app needs the Manager, Global Admin, or Account Owner role. PagerDuty has no CLI for creating apps, so this is a console procedure.
 

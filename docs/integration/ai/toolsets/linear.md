@@ -15,11 +15,24 @@ Linear has no CLI or API for creating keys, so this is a console procedure.
 2. Sign in as a dedicated Linear user and open **Settings > Account > Security & access > API keys**, then create a key.
 3. Grant **Read** and **Write** permissions, not **Admin**, and restrict the key to the teams the agent should touch.
 
-## Option 2: OAuth application
+## Option 2: OAuth
 
-1. Open **Settings > Administration > API > OAuth applications > New**.
-2. Set the callback URL to the redirect URI shown in the OpenObserve toolset form. OpenObserve requests the `read,write` scopes when you connect.
-3. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the dedicated user.
+Choose **OAuth** in the toolset form's authentication method instead of pasting a key. OpenObserve signs in as the dedicated user and renews the access token on its own.
+
+If your administrator has set up a shared Linear app for this installation, the form offers **Use this installation's app**. Select it and click **Connect**; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
+
+To register your own app:
+
+1. Open **Settings > Administration > API > OAuth applications > New** (or go to `linear.app/settings/api/applications/new`). Linear recommends a dedicated workspace for managing the application, because every admin in that workspace can see it.
+2. Enter a name, then add the redirect URI shown in the OpenObserve toolset form as a callback URL. Each OpenObserve region has its own redirect URI; Linear's documentation does not state how many callback URLs an app may have, so add one for every region that will connect and check that the form saves them.
+3. Create the app and copy the **Client ID** and **Client secret**.
+4. Paste them into the OpenObserve form and click **Connect**, signing in as the dedicated user.
+
+OpenObserve requests the `read,write` scopes. `write` covers creating and updating issues and comments; do not add `admin`. A token that carries only `read` is read-only.
+
+### Refresh and reconnecting
+
+A Linear access token lasts 24 hours. Its refresh token expires 30 days after it is issued (Linear's MCP page cites a 25-day window), and every refresh issues a new one, so an agent used at least monthly stays connected. If the refresh token expires or is revoked, the toolset row shows **Reconnect required**. Click **Reconnect** and sign in again. Connect and Disconnect act on the current region only.
 
 ## CLI
 

@@ -7,6 +7,8 @@ description: "Create a ServiceNow MCP server and an OAuth inbound integration so
 
 The ServiceNow prebuilt toolset connects the OpenObserve AI agent to the MCP server on your ServiceNow instance. You create the server and an OAuth integration in ServiceNow, then connect from the **AI Toolsets** form. See [Custom AI Toolsets](../custom-toolsets.md) for how toolsets work.
 
+ServiceNow always uses an app you register yourself. Every ServiceNow customer has its own instance URL, and the OAuth integration lives on that instance, so no installation-wide shared app exists for it.
+
 ## Requirements
 
 ServiceNow Zurich or later, with Now Assist activated (the `sn_mcp_server` plugin).

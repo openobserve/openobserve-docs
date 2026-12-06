@@ -29,13 +29,29 @@ GitHub has no CLI or API for creating personal access tokens, so this is a conso
 
 An organization owner may need to approve the token under the organization's **Settings > Personal access tokens > Pending requests**. Until it is approved, the token reads only public repositories. If your organization uses Copilot Business or Enterprise, also enable the **MCP servers in Copilot** policy.
 
-## Option 2: GitHub App (OAuth)
+## Option 2: OAuth
 
-1. In your organization, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
-2. Set the **Callback URL** to the redirect URI shown in the OpenObserve toolset form. Keep **Expire user authorization tokens** on and turn **Webhook > Active** off.
-3. Grant the same permissions as in Option 1, choose **Only on this account**, and click **Create GitHub App**.
-4. Generate a client secret and install the app on your organization, choosing **Only select repositories** and the same repositories as in Option 1.
-5. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the machine user.
+Choose **OAuth** in the toolset form's authentication method instead of pasting a token. OpenObserve then signs in as the machine user and renews the access token on its own, so no long-lived token is stored.
+
+If your administrator has set up a shared GitHub app for this installation, the form offers **Use this installation's app**. Select it and click **Connect**; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
+
+Otherwise register your own app in the machine user's organization:
+
+1. Open **Settings > Developer settings > GitHub Apps > New GitHub App**.
+2. Enter a **GitHub App name** and a **Homepage URL**.
+3. Under **Callback URL**, add the redirect URI shown in the OpenObserve toolset form. Each OpenObserve region has its own redirect URI; add one for every region that will connect (GitHub allows up to 10).
+4. Keep **Expire user authorization tokens** on and turn **Webhook > Active** off.
+5. Under **Permissions > Repository permissions**, grant the same permissions as in Option 1: **Contents**, **Deployments** and **Actions** as Read, **Issues** and **Pull requests** as Read and write.
+6. Under **Where can this GitHub App be installed?**, choose **Only on this account**, then click **Create GitHub App**.
+7. Under **Client secrets**, click **Generate a new client secret** and copy it with the **Client ID**.
+8. Open **Install App**, install it on your organization, choose **Only select repositories** and pick the same repositories as in Option 1.
+9. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the machine user.
+
+A GitHub App has permissions, not scopes, so the form's **Scope** field can stay empty. If you register an OAuth App instead, GitHub's only scope that covers private repositories, issues and pull requests is `repo`, which also grants write access to code. Prefer the GitHub App.
+
+### Refresh and reconnecting
+
+A GitHub user access token lasts 8 hours and its refresh token 6 months; each refresh issues a new refresh token and extends the window. If the refresh token expires, is revoked, or the app's client secret is regenerated, the toolset row shows **Reconnect required**. Click **Reconnect** and sign in again; nothing else changes. Connect and Disconnect act on the current region only.
 
 ## CLI
 
