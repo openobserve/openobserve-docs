@@ -17,10 +17,6 @@ Linear has no CLI or API for creating keys, so this is a console procedure.
 
 ## Option 2: OAuth application
 
-:::note
-This option is available once the OAuth connection method ships in OpenObserve. Until then, use an API key.
-:::
-
 1. Open **Settings > Administration > API > OAuth applications > New**.
 2. Set the callback URL to the redirect URI shown in the OpenObserve toolset form, and the scopes to `read,write`.
 3. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the dedicated user.
@@ -32,7 +28,7 @@ Linear has no command-line way to create either credential. Use the console step
 ## Verify
 
 ```bash
-export LINEAR_API_KEY="<your key>"
+read -rs -p "API key: " LINEAR_API_KEY; echo; export LINEAR_API_KEY   # zsh: read -s "LINEAR_API_KEY?API key: "
 INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"o2-verify","version":"0"}}}'
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
@@ -42,4 +38,4 @@ printf 'Authorization: %s\n' "Bearer $LINEAR_API_KEY" \
 
 HTTP 200 with a JSON-RPC `result` means the key works. A 401 means the key is wrong.
 
-Then save the toolset on the **AI Toolsets** page and click **Test**. For OAuth connections, **Test** is the only check.
+Then save the toolset on the **AI Toolsets** page and click **Test** on its row. For OAuth connections, **Test** is the only check.

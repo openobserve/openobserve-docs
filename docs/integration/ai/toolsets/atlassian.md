@@ -46,7 +46,7 @@ INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
 # With an API token:
-TOKEN="<your API token>"
+read -rs -p "API token: " TOKEN; echo   # zsh: read -s "TOKEN?API token: "
 # Or exchange an OAuth client credential for a token:
 # TOKEN=$(curl -sS -X POST https://auth.atlassian.com/oauth/token \
 #   -d grant_type=client_credentials -d client_id="$CLIENT_ID" \
@@ -58,4 +58,4 @@ printf 'Authorization: %s\n' "Bearer $TOKEN" \
 
 HTTP 200 with a JSON-RPC `result` means the credential works. A 401 means the token is wrong; a 403 means a scope is missing. The server needs `read:account` alongside `read:me` to find the account's sites.
 
-Then save the toolset on the **AI Toolsets** page and click **Test**.
+Then save the toolset on the **AI Toolsets** page and click **Test** on its row.

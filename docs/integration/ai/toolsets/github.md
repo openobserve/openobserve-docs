@@ -31,10 +31,6 @@ An organization owner may need to approve the token under the organization's **S
 
 ## Option 2: GitHub App (OAuth)
 
-:::note
-This option is available once the OAuth connection method ships in OpenObserve. Until then, use a personal access token.
-:::
-
 1. In your organization, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
 2. Set the **Callback URL** to the redirect URI shown in the OpenObserve toolset form. Keep **Expire user authorization tokens** on and turn **Webhook > Active** off.
 3. Grant the same permissions as in Option 1, choose **Only on this account**, and click **Create GitHub App**.
@@ -50,7 +46,7 @@ GitHub has no command-line way to create either credential. Use the console step
 Set the variables, then send an MCP `initialize` request with the token. The `printf` pipe keeps the token out of the process list; run it with shell tracing off.
 
 ```bash
-export TOKEN="<your token>"
+read -rs -p "Token: " TOKEN; echo; export TOKEN   # zsh: read -s "TOKEN?Token: "
 INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"o2-verify","version":"0"}}}'
 H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
 
@@ -60,4 +56,4 @@ printf 'Authorization: %s\n' "Bearer $TOKEN" \
 
 HTTP 200 with a JSON-RPC `result` means the token works. A 401 means the token is wrong; a 403 means a permission is missing.
 
-Then save the toolset on the **AI Toolsets** page and click **Test**. For OAuth connections, **Test** is the only check, because only OpenObserve holds the token.
+Then save the toolset on the **AI Toolsets** page and click **Test** on its row. For OAuth connections, **Test** is the only check, because only OpenObserve holds the token.
