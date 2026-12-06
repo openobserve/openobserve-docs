@@ -22,7 +22,7 @@ A toolset can share an app when its vendor has one fixed sign-in URL for every c
 | Linear | Yes | Only for the OAuth method. An API key is always per org. |
 | ServiceNow | Never | Each customer has its own instance URL, so the app lives on that instance. |
 
-A toolset uses the shared app only while its MCP URL is the preset's default. An org that points the toolset at a custom URL, such as a self-managed GitLab host, must use its own app; saving fails with "use your own app for a custom URL". Atlassian, Argo CD, Kubernetes and custom toolsets use static or client-credentials secrets that belong to the org, so they have nothing to share.
+A toolset uses the shared app only while its MCP URL is the preset's default. An org that points the toolset at a custom URL, such as a self-managed GitLab host, must use its own app; saving fails with "use your own app for a custom URL". Atlassian, Argo CD and custom toolsets use static or client-credentials secrets that belong to the org, so they have nothing to share.
 
 ## Before you start
 
@@ -32,7 +32,7 @@ Shared apps are stored per region and never replicated. If your installation run
 
 ## Register the vendor app
 
-Open **Settings > AI > Shared OAuth apps** in the `_meta` organization. The page shows each region's callback URL, in the form `https://<your-openobserve-host>/web/ai/toolsets/oauth/callback`. Register that URL, for every region, on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
+Open **Settings > AI > Shared OAuth apps** in the `_meta` organization. The page shows the callback URL of the region you are in, in the form `https://<your-openobserve-host>/web/ai/toolsets/oauth/callback`. Register the callback URL of every region on the vendor app, using the vendor steps below, and select only the scopes listed. The page pre-fills the authorize URL, token URL, and scope for each toolset; change them only if the vendor tells you to.
 
 ### Slack
 
@@ -80,7 +80,7 @@ OpenObserve requests the `read,write` scopes from Linear. For other workspaces t
 2. On the toolset's row, enter the **Client ID** and **Client secret**, and click **Save**.
 3. Repeat in every region.
 
-The secret is encrypted at rest and shown afterwards only as `***`. Saving with `***` keeps the stored secret. Orgs see the toolset as available as soon as the app is saved; with no shared app saved, an org that chooses it gets "not set up on this installation". **Delete** removes the app.
+The secret is encrypted at rest and shown afterwards only as `***`. Saving with `***` keeps the stored secret. Orgs see the toolset as available as soon as the app is saved; with no shared app saved, an org that chooses it gets "not set up on this installation". **Delete** removes the app, and every org connected through it then shows **Reconnect required**.
 
 ## Let orgs use their own app
 
