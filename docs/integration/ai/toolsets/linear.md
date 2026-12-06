@@ -15,8 +15,6 @@ Linear has no CLI or API for creating keys, so this is a console procedure.
 2. Sign in as a dedicated Linear user and open **Settings > Account > Security & access > API keys**, then create a key.
 3. Grant **Read** and **Write** permissions, not **Admin**, and restrict the key to the teams the agent should touch.
 
-If you use a read-only key for investigation and a separate key for changes, put the Read key in the toolset's `headers` and the Read and Write key in `write_headers`.
-
 ## Option 2: OAuth application
 
 :::note

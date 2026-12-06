@@ -22,7 +22,7 @@ The app must be internal to your workspace (or listed in the Slack Marketplace).
       name: OpenObserve Autobot
     oauth_config:
       redirect_urls:
-        - https://o2.example.com/web/ai/toolsets/oauth/callback   # the redirect URI shown in the OpenObserve form
+        - <redirect URI shown in the OpenObserve form>
       scopes:
         user:
           - search:read.public
