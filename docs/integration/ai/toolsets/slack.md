@@ -11,7 +11,7 @@ The app must be internal to your workspace (or listed in the Slack Marketplace).
 
 There are two ways to get that app:
 
-- **Shared app:** if your administrator has set up a Slack app for this installation, select **Use this installation's app** in the form and click **Connect** as a dedicated, least-privileged workspace user, not an admin; the agent acts as that user for the whole org. Skip "Create the app". This works only when the installation's operator has a Slack app that Slack allows to use its MCP server, which means a Marketplace-listed one; see [Shared OAuth apps](shared-oauth-apps.md).
+- **Shared app:** if your administrator has set up a Slack app for this installation, select **Use this installation's app** in the form and click **Connect** as a dedicated, least-privileged workspace user, not an admin; the agent acts as that user for the whole org. Skip "Create your own app". This works only when the installation's operator has a Slack app that Slack allows to use its MCP server, which means a Marketplace-listed one; see [Shared OAuth apps](shared-oauth-apps.md).
 - **Your own app:** create an internal app in your workspace, as below. It is the default, and the only option when the installation has no shared Slack app.
 
 ## Create your own app

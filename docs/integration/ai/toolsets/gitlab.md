@@ -51,7 +51,7 @@ Copy the token to your clipboard with `printf %s "$TOKEN" | pbcopy` (Linux: `xcl
 
 Choose **OAuth** in the toolset form's authentication method instead of pasting a token. OpenObserve signs in as the connecting user and renews the access token on its own.
 
-**GitLab.com:** if your administrator has set up a shared GitLab app for this installation, the form offers **Use this installation's app**. Select it and click **Connect**; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md). **Self-managed GitLab always needs its own app**, because every installation has its own GitLab host and an app is registered on that host. The same applies when you point the preset at a self-managed host.
+**GitLab.com:** if your administrator has set up a shared GitLab app for this installation, the form offers **Use this installation's app**. Select it and click **Connect** as the dedicated machine user; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md). **Self-managed GitLab always needs its own app**, because every installation has its own GitLab host and an app is registered on that host. The same applies when you point the preset at a self-managed host.
 
 To register your own app:
 

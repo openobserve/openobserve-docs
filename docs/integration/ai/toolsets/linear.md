@@ -19,7 +19,7 @@ Linear has no CLI or API for creating keys, so this is a console procedure.
 
 Choose **OAuth** in the toolset form's authentication method instead of pasting a key. OpenObserve signs in as the dedicated user and renews the access token on its own.
 
-If your administrator has set up a shared Linear app for this installation, the form offers **Use this installation's app**. Select it and click **Connect**; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
+If your administrator has set up a shared Linear app for this installation, the form offers **Use this installation's app**. Select it and click **Connect** as the dedicated user; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
 
 To register your own app:
 
