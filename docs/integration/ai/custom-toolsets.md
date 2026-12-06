@@ -46,6 +46,19 @@ A `skill` toolset provides a skill definition written in Markdown. Use it to cap
 
 A `generic` toolset holds a free-form JSON configuration. Use it when the agent expects a configuration shape that does not match the other kinds.
 
+## Prebuilt toolsets
+
+The **AI Toolsets** form includes presets for common systems. Each preset needs a credential or server that you create first. These guides walk through that setup, with console steps, a command-line path where one exists, and a way to verify it:
+
+- [GitHub](toolsets/github.md)
+- [GitLab](toolsets/gitlab.md)
+- [Linear](toolsets/linear.md)
+- [Jira and Confluence](toolsets/atlassian.md)
+- [Argo CD](toolsets/argocd.md)
+- [Slack](toolsets/slack.md)
+- [PagerDuty](toolsets/pagerduty.md)
+- [ServiceNow](toolsets/servicenow.md)
+
 ## Managing toolsets
 
 Manage toolsets from the **AI Toolsets** page in the OpenObserve UI. The page has no entry in the **Settings** menu; open it at `https://<your-openobserve-host>/web/settings/ai_toolsets?org_identifier=<your-org>`.

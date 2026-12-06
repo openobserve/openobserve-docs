@@ -1,0 +1,13 @@
+{
+  "title": "Prebuilt Toolsets",
+  "pages": [
+    "github",
+    "gitlab",
+    "linear",
+    "atlassian",
+    "argocd",
+    "slack",
+    "pagerduty",
+    "servicenow"
+  ]
+}

@@ -1,0 +1,74 @@
+---
+title: GitLab toolset setup
+description: "Create a fine-grained GitLab personal access token so the OpenObserve AI agent can use GitLab's MCP server for issues, merge requests, and pipelines."
+---
+
+# Set up the GitLab toolset
+
+The GitLab prebuilt toolset connects the OpenObserve AI agent to the MCP server built into GitLab at `https://<gitlab-host>/api/v4/mcp`. This page shows how to create the credential it needs before you open the **AI Toolsets** form. See [Custom AI Toolsets](../custom-toolsets.md) for how toolsets work.
+
+## Requirements
+
+- GitLab 19.5 or later, where the MCP server is generally available.
+- Fine-grained personal access tokens, generally available in GitLab 19.2. Legacy personal access tokens and project or group access tokens are rejected with `403 insufficient_scope`.
+- MCP client access enabled. It is on by default. If it was turned off, re-enable it in group **Settings > General > Permissions and group features > MCP client access** (GitLab.com), or **Admin > Settings > General > Visibility and access controls > MCP client access** (self-managed).
+
+## Option 1: fine-grained personal access token
+
+1. Create a dedicated machine user that is a member only of the groups or projects the agent should use, at the **Developer** role (**Reporter** if it never touches merge requests).
+2. Sign in as that user and open **Avatar > Edit profile > Access > Personal access tokens > Generate token > Fine-grained token**.
+3. On the **User** tab, grant **MCP tool > Execute**.
+4. On the **Group and project** tab, select the groups or projects, then grant Read on Issues, Merge requests, Repository, Deployments, and Pipelines, plus Create and Update on Issues and Merge requests.
+5. Click **Generate token** and copy it.
+
+:::warning
+Some MCP tools run with the user's full access regardless of the token's resource permissions. Group and project membership is the real limit, so keep the machine user's memberships narrow.
+:::
+
+### CLI
+
+GitLab's REST API can create the token. This needs an existing token that is allowed to create personal access tokens (`BOOTSTRAP_TOKEN`). Set `RESOURCE_SCOPES` to the `granular_scopes` entries for your groups or projects, as described in the [GitLab personal access tokens API](https://docs.gitlab.com/api/personal_access_tokens/).
+
+```bash
+EXPIRES=$(date -u -v+90d +%F)   # on Linux: date -u -d '+90 days' +%F
+RESOURCE_SCOPES='<granular_scopes entries for your groups or projects>'
+
+TOKEN=$(printf 'PRIVATE-TOKEN: %s\n' "$BOOTSTRAP_TOKEN" | \
+  curl -sS -X POST "https://$GITLAB_HOST/api/v4/user/personal_access_tokens" \
+  -H @- -H 'Content-Type: application/json' \
+  -d '{"name":"openobserve-autobot","expires_at":"'"$EXPIRES"'",
+       "granular_scopes":[
+         {"access":"user","permissions":["execute_mcp_tool"]},
+         '"$RESOURCE_SCOPES"']}' \
+  | jq -r .token)
+```
+
+The token is never printed; paste it into OpenObserve from `$TOKEN`. An administrator can create it for a machine user with `POST /api/v4/users/$USER_ID/personal_access_tokens` (GitLab 19.6 or later).
+
+## Option 2: OAuth application
+
+:::note
+This option is available once the OAuth connection method ships in OpenObserve. Until then, use a personal access token.
+:::
+
+1. In the group's **Settings > Applications** (or **Admin > Applications**), add an application.
+2. Set the **Redirect URI** to the redirect URI shown in the OpenObserve toolset form, and select the `mcp` scope.
+3. Paste the application ID and secret into the OpenObserve form and click **Connect**.
+
+The user who connects still needs **MCP tool > Execute**.
+
+## Verify
+
+```bash
+export GITLAB_HOST="gitlab.example.com"
+export TOKEN="<your token>"
+INIT='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"o2-verify","version":"0"}}}'
+H=(-H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream')
+
+printf 'Authorization: %s\n' "Bearer $TOKEN" \
+  | curl -sS -X POST "https://$GITLAB_HOST/api/v4/mcp" -H @- "${H[@]}" -d "$INIT"
+```
+
+HTTP 200 with a JSON-RPC `result` means the token works. A 401 means the token is wrong; a 403 means a scope or permission is missing.
+
+Then save the toolset on the **AI Toolsets** page and click **Test**. For OAuth connections, **Test** is the only check.
