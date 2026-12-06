@@ -1,6 +1,6 @@
 ---
 title: Slack toolset setup
-description: "Create a Slack app from a manifest and enable its MCP server so the OpenObserve AI agent can search channels and post messages as a connected user."
+description: "Create a Slack app from a manifest and enable its MCP server so the OpenObserve AI agent can search public channels and post messages as a connected user."
 ---
 
 # Set up the Slack toolset
@@ -22,6 +22,7 @@ The app must be internal to your workspace (or listed in the Slack Marketplace).
       scopes:
         user:
           - search:read.public
+          - search:read.users
           - channels:history
           - channels:read
           - users:read
@@ -30,10 +31,10 @@ The app must be internal to your workspace (or listed in the Slack Marketplace).
       token_rotation_enabled: false
     ```
 
-    Add `search:read.private` and `groups:history` for private channels, or `search:read.im`, `search:read.mpim`, `im:history` and `mpim:history` for direct messages, only if the agent should read those.
+    These scopes cover public channels only. Searching and reading private channels and direct messages is not available through this toolset, so do not add scopes for them.
 2. In the app settings, open **Agents > Slack Model Context Protocol (MCP) Server** and turn it **On**. This step is only available in the Slack UI.
 3. Click **Install to Workspace**. A workspace admin approves the installation.
-4. Under **Basic Information**, copy the **Client ID** and **Client Secret** into the OpenObserve form, then click **Connect** as a dedicated, least-privileged workspace user, not the admin who approved the installation. The agent acts with that user's channel memberships.
+4. Under **Basic Information**, copy the **Client ID** and **Client Secret** into the OpenObserve form, then click **Connect** as a dedicated, least-privileged workspace user, not the admin who approved the installation. The agent acts as that user. Posting is the one write action: the agent can send a message to any conversation that user may post in, and every message waits for approval in OpenObserve.
 
 If the app has an IP allowlist, add OpenObserve's egress IP addresses.
 
@@ -47,7 +48,7 @@ cat > manifest.json <<JSON
   "display_information": { "name": "OpenObserve Autobot" },
   "oauth_config": {
     "redirect_urls": ["$REDIRECT_URI"],
-    "scopes": { "user": ["search:read.public", "channels:history", "channels:read", "users:read", "chat:write"] }
+    "scopes": { "user": ["search:read.public", "search:read.users", "channels:history", "channels:read", "users:read", "chat:write"] }
   },
   "settings": { "token_rotation_enabled": false }
 }
