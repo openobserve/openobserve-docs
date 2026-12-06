@@ -39,7 +39,7 @@ There are two ways to get that app:
     These scopes cover public channels only. Searching and reading private channels and direct messages is not available through this toolset, so do not add scopes for them.
 2. In the app settings, open **Agents > Slack Model Context Protocol (MCP) Server** and turn it **On**. This step is only available in the Slack UI.
 3. Click **Install to Workspace**. A workspace admin approves the installation.
-4. Under **Basic Information**, copy the **Client ID** and **Client Secret** into the OpenObserve form, then click **Connect** as a dedicated, least-privileged workspace user, not the admin who approved the installation. The agent acts as that user. Posting is the one write action: the agent can send a message to any conversation that user may post in, and every message waits for approval in OpenObserve.
+4. Under **Basic Information**, copy the **Client ID** and **Client Secret** into the OpenObserve form and save the toolset. Then open it again and click **Connect** as a dedicated, least-privileged workspace user, not the admin who approved the installation. The agent acts as that user. Posting is the one write action: the agent can send a message to any conversation that user may post in, and every message waits for approval in OpenObserve.
 
 If the app has an IP allowlist, add OpenObserve's egress IP addresses.
 

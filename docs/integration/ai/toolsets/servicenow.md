@@ -31,7 +31,7 @@ ServiceNow has no CLI for this, so it is a console procedure.
     - Authorization URL: `https://<instance>.service-now.com/oauth_auth.do`
     - Token URL: `https://<instance>.service-now.com/oauth_token.do`
     - Scope: `mcp_server`
-4. Click **Connect**, signing in as a dedicated user that has the roles and ACLs the exposed tools need.
+4. Save the toolset, open it again and click **Connect**, signing in as a dedicated user that has the roles and ACLs the exposed tools need.
 
 :::warning
 With **Allow access only to APIs in selected scope** cleared, the token can reach any REST API that the connecting user's roles allow. Give the dedicated user only the roles the MCP tools need.
