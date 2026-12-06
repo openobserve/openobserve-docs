@@ -33,7 +33,7 @@ An organization owner may need to approve the token under the organization's **S
 
 Choose **OAuth** in the toolset form's authentication method instead of pasting a token. OpenObserve then signs in as the machine user and renews the access token on its own, so no personal access token is stored. OpenObserve keeps the refresh token (encrypted) to renew the short-lived access token.
 
-If your administrator has set up a shared GitHub app for this installation, the form offers **Use this installation's app**. Select it, then have a GitHub admin install the app on your organization with **Only select repositories** and the same repositories as in Option 1, and click **Connect** as the machine user. Skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
+If your administrator has set up a shared GitHub app for this installation, the form offers **Use this installation's app**. Select it, then have a GitHub admin install the app on your organization with **Only select repositories** and the same repositories as in Option 1, and click **Connect** as the machine user. Connect is available only after you save the toolset and have no unsaved changes, so save first, then open the toolset again. Skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md).
 
 Otherwise register your own app in the machine user's organization:
 
@@ -45,13 +45,13 @@ Otherwise register your own app in the machine user's organization:
 6. Under **Where can this GitHub App be installed?**, choose **Only on this account**, then click **Create GitHub App**.
 7. Under **Client secrets**, click **Generate a new client secret** and copy it with the **Client ID**.
 8. Open **Install App**, install it on your organization, choose **Only select repositories** and pick the same repositories as in Option 1.
-9. Paste the client ID and client secret into the OpenObserve form and click **Connect**, signing in as the machine user.
+9. Paste the client ID and client secret into the OpenObserve form and save the toolset. Then open it again and click **Connect**, signing in as the machine user.
 
 A GitHub App has permissions, not scopes, so leave the form's **Scope** field at its default.
 
 ### Refresh and reconnecting
 
-A GitHub user access token lasts 8 hours and its refresh token 6 months; each refresh issues a new refresh token and extends the window. If the refresh token expires or is revoked, the connection stops renewing and needs **Reconnect**: click it and sign in again; nothing else changes. If you regenerate the app's client secret, update it in the OpenObserve form before deleting the old one. Connect and Disconnect act on the current region only.
+A GitHub user access token lasts 8 hours and its refresh token 6 months; each refresh issues a new refresh token and extends the window. If the refresh token expires or is revoked, the toolset is marked **Reconnect required**. Open the toolset, click **Reconnect** and sign in again; nothing else changes. If you regenerate the app's client secret, update it in the OpenObserve form before deleting the old one. Connect and Disconnect act on the current region only.
 
 ## CLI
 

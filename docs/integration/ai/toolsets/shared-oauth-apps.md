@@ -62,7 +62,7 @@ Each org then has a GitHub admin install it on their own organization with **Onl
 
 ### GitLab
 
-1. On gitlab.com, open **Avatar > Edit profile > Access > Applications > Add new application**, or use a group's **Settings > Applications**.
+1. On gitlab.com, register the app where its users can reach it: a user-owned app is for its owner's account, and a group-owned app is for that group's members. For org admins outside the owning account or group, verify authorization works before offering the shared app; otherwise they use their own. Open **Avatar > Edit profile > Access > Applications > Add new application**, or use a group's **Settings > Applications**.
 2. Enter a name, add every region's callback URL on its own line as the **Redirect URI**, and select only the `mcp` scope. Keep **Confidential** selected, because OpenObserve authenticates with the application secret.
 3. Click **Save application**, then copy the **Application ID** and **Secret**.
 
