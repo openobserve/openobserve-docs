@@ -23,7 +23,7 @@ If your administrator has set up a shared Linear app for this installation, the 
 
 To register your own app:
 
-1. Open **Settings > Administration > API > OAuth applications > New** (or go to `linear.app/settings/api/applications/new`). Linear recommends a dedicated workspace for managing the application, because every admin in that workspace can see it.
+1. Open **Settings > Administration > API > OAuth applications > New** (or go to `linear.app/settings/api/applications/new`). Register it in the workspace that will connect: a new app is private to the workspace that created it. Every admin in that workspace can see it.
 2. Enter a name, then add the redirect URI shown in the OpenObserve toolset form as a callback URL. Each OpenObserve region has its own redirect URI; Linear's documentation does not state how many callback URLs an app may have, so add one for every region that will connect and check that the form saves them.
 3. Create the app and copy the **Client ID** and **Client secret**.
 4. Paste them into the OpenObserve form and click **Connect**, signing in as the dedicated user.

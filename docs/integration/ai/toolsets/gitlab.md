@@ -51,20 +51,20 @@ Copy the token to your clipboard with `printf %s "$TOKEN" | pbcopy` (Linux: `xcl
 
 Choose **OAuth** in the toolset form's authentication method instead of pasting a token. OpenObserve signs in as the connecting user and renews the access token on its own.
 
-**GitLab.com:** if your administrator has set up a shared GitLab app for this installation, the form offers **Use this installation's app**. Select it and click **Connect** as the dedicated machine user; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md). **Self-managed GitLab always needs its own app**, because every installation has its own GitLab host and an app is registered on that host. The same applies when you point the preset at a self-managed host.
+**GitLab.com:** if your administrator has set up a shared GitLab app for this installation, the form offers **Use this installation's app**. Select it and click **Connect** as the dedicated machine user; skip the registration below. See [Shared OAuth apps](shared-oauth-apps.md). **Self-managed GitLab always needs its own app**, because every installation has its own GitLab host and an app is registered on that host. The same applies when you point the preset at a self-managed host: also set the form's authorize and token URLs to `https://<gitlab-host>/oauth/authorize` and `https://<gitlab-host>/oauth/token`, so the app's client ID is not sent to gitlab.com.
 
 To register your own app:
 
 1. Open **Settings > Applications** in the group (or **Avatar > Edit profile > Access > Applications** for a user-owned app, or **Admin > Applications > New application** for an instance-wide app on self-managed GitLab) and add a new application.
 2. Enter a **Name** and set the **Redirect URI** to the redirect URI shown in the OpenObserve toolset form. List one URI per line for each OpenObserve region that will connect; the redirect URI must match exactly.
-3. Select the `mcp` scope and nothing else, and clear **Confidential**, as GitLab's MCP server documentation directs for a pre-registered application. Click **Save application**.
+3. Select the `mcp` scope and nothing else, and keep **Confidential** selected, because OpenObserve authenticates with the application secret. (GitLab's MCP page describes a non-confidential setup for clients that have no secret; OpenObserve is not one.) Click **Save application**.
 4. Copy the **Application ID** and **Secret** into the OpenObserve form and click **Connect**.
 
-Connect as the dedicated machine user. The fine-grained limits above apply to personal access tokens; for an OAuth connection, the machine user's role in each project is the limit, so give it a role that cannot merge (**Reporter**) unless you want the agent to merge. If the application declares fine-grained permissions (group-owned or instance-wide apps), the user also needs **MCP tool > Execute**. The `mcp` scope allows access to the MCP server, which exposes the same issue, merge request and pipeline tools as Option 1.
+Connect as the dedicated machine user. The fine-grained limits above apply to personal access tokens; for an OAuth connection, the machine user's role in each project is the limit, so give it a role that cannot merge (**Reporter**) unless you want the agent to merge. If you register a group-owned or instance-wide application with fine-grained permissions, declare **MCP tool > Execute** on the application itself; access is then the intersection of the application's permissions and the user's role. Without it, a user can authorize and still be denied. The `mcp` scope allows access to the MCP server, which exposes the same issue, merge request and pipeline tools as Option 1.
 
 ### Refresh and reconnecting
 
-GitLab issues a refresh token with every access token, and each refresh replaces both. GitLab's documentation does not state a refresh-token lifetime. If GitLab rejects the refresh token, or the application's secret is renewed or the application is deleted, the toolset row shows **Reconnect required**. Click **Reconnect** and sign in again. Connect and Disconnect act on the current region only.
+GitLab issues a refresh token with every access token, and each refresh replaces both. GitLab's documentation does not state a refresh-token lifetime. If GitLab rejects the refresh token, the connection needs **Reconnect**: click it and sign in again. Renewing the application's secret in GitLab breaks existing clients until the new secret is saved in OpenObserve. Connect and Disconnect act on the current region only.
 
 ## Verify
 

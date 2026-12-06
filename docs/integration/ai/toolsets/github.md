@@ -51,7 +51,7 @@ A GitHub App has permissions, not scopes, so leave the form's **Scope** field at
 
 ### Refresh and reconnecting
 
-A GitHub user access token lasts 8 hours and its refresh token 6 months; each refresh issues a new refresh token and extends the window. If the refresh token expires, is revoked, or the app's client secret is regenerated, the toolset row shows **Reconnect required**. Click **Reconnect** and sign in again; nothing else changes. Connect and Disconnect act on the current region only.
+A GitHub user access token lasts 8 hours and its refresh token 6 months; each refresh issues a new refresh token and extends the window. If the refresh token expires or is revoked, the connection stops renewing and needs **Reconnect**: click it and sign in again; nothing else changes. If you regenerate the app's client secret, update it in the OpenObserve form before deleting the old one. Connect and Disconnect act on the current region only.
 
 ## CLI
 

@@ -49,30 +49,30 @@ Slack states that unlisted apps are prohibited from using its MCP server: only M
 3. Add every region's callback URL as a redirect URL (PagerDuty accepts several `https://` URLs) and click **Save**.
 4. Copy the client ID and secret.
 
-EU accounts use their own app, because choosing the EU MCP host changes the toolset's URL away from the default. An app registered in one PagerDuty account may not be usable from other accounts; check PagerDuty's [Scoped OAuth apps](https://docs.pagerduty.com/integrations/apps/scoped-oauth-apps) documentation for what cross-account use requires, and test with an account other than the owner.
+EU accounts use their own app, because choosing the EU MCP host changes the toolset's URL away from the default. A scoped app registered in one PagerDuty account is not usable from other accounts until PagerDuty approves and publishes it and an admin in each target account installs it. Before telling orgs to use it, follow PagerDuty's [publishing documentation](https://docs.pagerduty.com/developer/publish-an-app) and test with an account other than the owner.
 
 ### GitHub
 
 1. In the organization that will own the app, open **Settings > Developer settings > GitHub Apps > New GitHub App**.
-2. Add every region's callback URL under **Callback URL** (GitHub allows up to 10), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
-3. Grant the repository permissions listed in the [GitHub guide](github.md), and click **Create GitHub App**.
+2. Enter a **GitHub App name** and **Homepage URL**. Add every region's callback URL under **Callback URL** (GitHub allows up to 10), keep **Expire user authorization tokens** on, and turn **Webhook > Active** off.
+3. Grant the repository permissions listed in the [GitHub guide](github.md), and, under **Where can this GitHub App be installed?**, choose **Any account** so other organizations can install it. Click **Create GitHub App**.
 4. Generate a client secret, and copy it with the **Client ID**.
 
-To be usable from other GitHub accounts, the app must be visible to **Any account**. Each org then has a GitHub admin install it on their own organization with **Only select repositories** before clicking **Connect** as a dedicated machine user.
+Each org then has a GitHub admin install it on their own organization with **Only select repositories** before clicking **Connect** as a dedicated machine user.
 
 ### GitLab
 
 1. On gitlab.com, open **Avatar > Edit profile > Access > Applications > Add new application**, or use a group's **Settings > Applications**.
-2. Enter a name, add every region's callback URL on its own line as the **Redirect URI**, and select only the `mcp` scope. Clear **Confidential**, as GitLab's MCP server documentation directs for a pre-registered application.
+2. Enter a name, add every region's callback URL on its own line as the **Redirect URI**, and select only the `mcp` scope. Keep **Confidential** selected, because OpenObserve authenticates with the application secret.
 3. Click **Save application**, then copy the **Application ID** and **Secret**.
 
 ### Linear
 
-1. Open **Settings > Administration > API > OAuth applications > New** in a workspace used only for managing the app.
+1. Open **Settings > Administration > API > OAuth applications > New** in a workspace used only for managing the app (Linear recommends one, as every admin there can see the app).
 2. Add every region's callback URL, and create the app. Linear's documentation does not state how many callback URLs it accepts, so confirm that all are saved.
 3. Copy the **Client ID** and **Client secret**.
 
-OpenObserve requests the `read,write` scopes from Linear. For other workspaces to install the app, it must be set up for public distribution; confirm this in the app's settings.
+OpenObserve requests the `read,write` scopes from Linear. For other workspaces to install the app, it must be made public in the app's settings, because a new app is private to the workspace that created it.
 
 ## Save the app in `_meta`
 
