@@ -1,0 +1,127 @@
+name: Docs preview cleanup
+
+# Removes docs PR previews from the preview bucket once nobody needs them.
+#
+# deploy-docs-preview.yaml publishes each PR to
+# s3://openobserve-website-preview/docs/pr-<n>/.
+#
+# - When a PR is merged or closed, its docs/pr-<n>/ folder is deleted.
+# - Run by hand from the Actions tab to sweep the folders of every PR that is
+#   no longer open. It defaults to a dry run, which only lists what it would
+#   delete. With `legacy_root` it also deletes the old shared build that
+#   previews wrote straight into docs/ before they moved into per-PR folders.
+#   That build has no noindex tag, so it is the copy search engines indexed.
+#   manual-* folders (from manually dispatched previews) are never touched;
+#   the dry run lists them so they can be removed by hand.
+#
+# Only docs/ is ever touched. The rest of the bucket belongs to the website
+# repo's previews and its own preview-cleanup workflow.
+
+on:
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: only list what would be deleted"
+        type: boolean
+        default: true
+      legacy_root:
+        description: "Also delete the old shared build in docs/ (everything outside docs/pr-*/ and docs/manual-*/)"
+        type: boolean
+        default: false
+
+# Same group as that PR's preview build, so a build still running for the PR
+# is cancelled instead of re-uploading the folder after it is deleted.
+concurrency:
+  group: docs-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cleanup:
+    runs-on: org-openobserve-standard-4
+    permissions:
+      id-token: write
+      contents: read
+      pull-requests: read
+
+    env:
+      PREVIEW_BUCKET: openobserve-website-preview
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      LEGACY_ROOT: ${{ github.event_name == 'workflow_dispatch' && inputs.legacy_root || false }}
+
+    steps:
+    - name: Install AWS CLI
+      run: |
+        if ! command -v aws &> /dev/null; then
+          curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+          unzip -q awscliv2.zip
+          sudo ./aws/install
+        fi
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: arn:aws:iam::325553860333:role/GitHubActionsRole
+        aws-region: us-east-2
+
+    - name: Delete the closed PR's preview
+      if: github.event_name == 'pull_request'
+      env:
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        set -euo pipefail
+        [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Bad PR number '$PR_NUMBER'"; exit 1; }
+        aws s3 rm "s3://$PREVIEW_BUCKET/docs/pr-$PR_NUMBER/" --recursive --only-show-errors
+        echo "Deleted s3://$PREVIEW_BUCKET/docs/pr-$PR_NUMBER/" | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - name: Sweep previews of PRs that are no longer open
+      if: github.event_name == 'workflow_dispatch'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 1000 --json number --jq '.[].number' \
+          | sed 's/^/pr-/' | sort -u > open.txt
+
+        # Entries directly under docs/: "PRE <name>/" for folders, "<date> <time> <size> <name>" for files.
+        aws s3 ls "s3://$PREVIEW_BUCKET/docs/" > top.txt
+        sed -n 's#^ *PRE \(.*\)/$#\1#p' top.txt | sort -u > folders.txt
+        awk '$1 != "PRE" { sub(/^[^ ]+ +[^ ]+ +[^ ]+ /, ""); print }' top.txt | sort -u > root-files.txt
+
+        grep -E '^pr-[0-9]+$' folders.txt | comm -23 - open.txt > stale.txt || true
+        grep -E '^manual-' folders.txt > manual.txt || true
+        grep -vE '^(pr-[0-9]+|manual-.*)$' folders.txt > legacy-folders.txt || true
+
+        {
+          echo "### Docs preview cleanup ($([ "$DRY_RUN" = "true" ] && echo "dry run, nothing deleted" || echo "deleting"))"
+          echo
+          echo "**docs/pr-* folders of closed PRs ($(wc -l < stale.txt)):** $(tr '\n' ' ' < stale.txt)"
+          echo
+          echo "**Kept, PR still open:** $(grep -xFf open.txt folders.txt | tr '\n' ' ' || true)"
+          echo
+          echo "**docs/manual-* folders, not touched ($(wc -l < manual.txt)):** $(tr '\n' ' ' < manual.txt)"
+          echo
+          echo "**Old shared build in docs/** ($([ "$LEGACY_ROOT" = "true" ] && echo "included" || echo "not included, set legacy_root to delete")): folders: $(tr '\n' ' ' < legacy-folders.txt) / $(wc -l < root-files.txt) files"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+        [ "$DRY_RUN" = "true" ] && { echo "Dry run, nothing deleted."; exit 0; }
+
+        while read -r prefix; do
+          [ -n "$prefix" ] || continue
+          aws s3 rm "s3://$PREVIEW_BUCKET/docs/$prefix/" --recursive --only-show-errors
+          echo "Deleted docs/$prefix/"
+        done < stale.txt
+
+        if [ "$LEGACY_ROOT" = "true" ]; then
+          while read -r prefix; do
+            [ -n "$prefix" ] || continue
+            aws s3 rm "s3://$PREVIEW_BUCKET/docs/$prefix/" --recursive --only-show-errors
+            echo "Deleted docs/$prefix/"
+          done < legacy-folders.txt
+          while read -r key; do
+            [ -n "$key" ] || continue
+            aws s3 rm "s3://$PREVIEW_BUCKET/docs/$key" --only-show-errors
+            echo "Deleted docs/$key"
+          done < root-files.txt
+        fi

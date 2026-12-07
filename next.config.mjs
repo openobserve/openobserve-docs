@@ -6,8 +6,9 @@ const withMDX = createMDX();
 const config = {
   // Static HTML export -> `out/`, synced to s3://<bucket>/docs as before.
   output: 'export',
-  // The site is served from https://openobserve.ai/docs
-  basePath: '/docs',
+  // The site is served from https://openobserve.ai/docs. PR previews build
+  // with NEXT_PUBLIC_DOCS_BASE_PATH=/docs/pr-<n>; keep in step with lib/constants.ts.
+  basePath: process.env.NEXT_PUBLIC_DOCS_BASE_PATH || '/docs',
   // MkDocs used directory-style URLs (/docs/getting-started/). Keep them.
   trailingSlash: true,
   images: {
