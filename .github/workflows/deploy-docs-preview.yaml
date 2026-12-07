@@ -1,14 +1,23 @@
 name: Deploy Docs Site to S3 (preview)
 
 # Preview environment for the Fumadocs site. Every pull request is built and
-# published to the dedicated preview bucket, and the preview URL is posted back
-# as a PR comment. The bucket is hardcoded below like the staging and prod
-# workflows. No CloudFront sits in front of the preview bucket, so there is
-# nothing to invalidate.
+# published to its own folder in the preview bucket, docs/pr-<n>/, and the
+# preview URL is posted back as a PR comment. A run started by hand publishes
+# to docs/manual-<branch>/. The bucket is hardcoded below like the staging and
+# prod workflows. Preview builds are marked noindex (see IS_PREVIEW in
+# lib/constants.ts), and docs-preview-cleanup.yaml deletes a PR's folder when
+# the PR is merged or closed. No CloudFront sits in front of the preview
+# bucket, so there is nothing to invalidate.
 on:
   pull_request:
     types: [opened, reopened, synchronize]
   workflow_dispatch:          # allow deploying any branch by hand
+
+# Shared with docs-preview-cleanup.yaml, so closing a PR cancels a build still
+# running for it instead of letting it re-upload the folder after deletion.
+concurrency:
+  group: docs-preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -20,9 +29,27 @@ jobs:
       pull-requests: write
     env:
       PREVIEW_BUCKET: openobserve-website-preview
-      PREVIEW_URL: https://openobserve-website-preview.openobserve.ai/docs
+      PREVIEW_HOST: https://openobserve-website-preview.openobserve.ai
 
     steps:
+    - name: Work out the preview folder
+      env:
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        BRANCH: ${{ github.head_ref || github.ref_name }}
+      run: |
+        set -euo pipefail
+        if [ -n "$PR_NUMBER" ]; then
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Bad PR number '$PR_NUMBER'"; exit 1; }
+          FOLDER="pr-$PR_NUMBER"
+        else
+          FOLDER="manual-$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9-' '-' | cut -c1-60)"
+        fi
+        # Next.js basePath for the build: every link and asset is served from
+        # here, and any value other than /docs turns on noindex.
+        echo "NEXT_PUBLIC_DOCS_BASE_PATH=/docs/$FOLDER" >> "$GITHUB_ENV"
+        echo "PREVIEW_PREFIX=docs/$FOLDER" >> "$GITHUB_ENV"
+        echo "PREVIEW_URL=$PREVIEW_HOST/docs/$FOLDER/" >> "$GITHUB_ENV"
+
     - name: Checkout source code
       uses: actions/checkout@v3
       with:
@@ -65,18 +92,18 @@ jobs:
 
     - name: Deploy to S3
       run: |
-        aws s3 sync ./out "s3://$PREVIEW_BUCKET/docs" --exclude=".git/*" \
+        aws s3 sync ./out "s3://$PREVIEW_BUCKET/$PREVIEW_PREFIX" --exclude=".git/*" \
           --exclude "api/search.json*" --delete
         # The search index is ~37 MB, so the gzipped copy scripts/post-export.mjs
         # writes is published instead (~4.7 MB). Browsers decode it transparently.
-        aws s3 cp ./out/api/search.json.gz "s3://$PREVIEW_BUCKET/docs/api/search.json" \
+        aws s3 cp ./out/api/search.json.gz "s3://$PREVIEW_BUCKET/$PREVIEW_PREFIX/api/search.json" \
           --content-type application/json --content-encoding gzip
         # Raw Markdown is served for LLM crawlers and the "Copy page" menu.
-        aws s3 cp ./out "s3://$PREVIEW_BUCKET/docs" \
+        aws s3 cp ./out "s3://$PREVIEW_BUCKET/$PREVIEW_PREFIX" \
           --recursive --exclude "*" --include "*.md" \
           --content-type "text/markdown; charset=utf-8"
         # llms.txt and llms-full.txt: text/plain with a charset (see prod workflow).
-        aws s3 cp ./out "s3://$PREVIEW_BUCKET/docs" \
+        aws s3 cp ./out "s3://$PREVIEW_BUCKET/$PREVIEW_PREFIX" \
           --recursive --exclude "*" --include "llms*.txt" \
           --content-type "text/plain; charset=utf-8"
 

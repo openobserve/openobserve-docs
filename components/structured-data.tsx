@@ -1,6 +1,6 @@
-import { SITE_URL, BASE_PATH, absoluteUrl, SOCIAL_IMAGE } from '@/lib/constants';
+import { SITE_URL, CANONICAL_BASE_PATH, absoluteUrl, SOCIAL_IMAGE } from '@/lib/constants';
 
-const DOCS_URL = `${SITE_URL}${BASE_PATH}/`;
+const DOCS_URL = `${SITE_URL}${CANONICAL_BASE_PATH}/`;
 
 /**
  * Organization + WebSite JSON-LD, ported from `overrides/main.html`.
