@@ -1,18 +1,18 @@
 ---
-title: SRE Agent Setup
-metaTitle: O2 SRE Agent Setup Guide
-description: Set up and configure the O2 SRE Agent for OpenObserve. Enable Autobot, incident management, and RCA features with Helm or manual deployment methods.
-keywords: openobserve, sre agent, autobot, setup, configuration, incidents, rca
+title: AutoInvestigate (AI SRE) Setup
+metaTitle: AutoInvestigate (AI SRE) Setup Guide
+description: Set up and configure AutoInvestigate (AI SRE) for OpenObserve. Enable Autobot, incident management, and RCA features with Helm or manual deployment methods.
+keywords: openobserve, autoinvestigate, ai sre, sre agent, autobot, setup, configuration, incidents, rca
 ---
 
-# O2 SRE Agent Setup
+# AutoInvestigate (AI SRE) Setup
 
 ## Overview
 
-The O2 SRE Agent is a background service that powers AI-driven features in OpenObserve Enterprise. It handles AI request processing, tool execution, and intelligence for observability workflows.
+AutoInvestigate (AI SRE) runs as a background service (`o2-sre-agent`) that powers AI-driven features in OpenObserve Enterprise. It handles AI request processing, tool execution, and intelligence for observability workflows.
 
 
-## Features Enabled by SRE Agent
+## Features Enabled by AutoInvestigate
 
 ### Autobot
 - Natural language querying of logs, metrics, and traces
@@ -25,7 +25,7 @@ The O2 SRE Agent is a background service that powers AI-driven features in OpenO
 
 ### Custom Toolsets & Skills (Enterprise)
 
-The SRE Agent can be extended with org-scoped custom toolsets that are loaded into the agent's available tools for chat and RCA requests. Supported toolset kinds are MCP, CLI, skill, and generic. Manage them under **Management > AI Toolsets**.
+AutoInvestigate can be extended with org-scoped custom toolsets that are loaded into the agent's available tools for chat and RCA requests. Supported toolset kinds are MCP, CLI, skill, and generic. Manage them under **Management > AI Toolsets**.
 
 ### Incident Management & RCA
 - Automated incident detection and grouping
@@ -44,7 +44,7 @@ The SRE Agent can be extended with org-scoped custom toolsets that are loaded in
 
 ### Method 1: Helm Chart Deployment (Recommended)
 
-If you're deploying OpenObserve using the official Helm charts, the SRE Agent is already included. You just need to enable and configure it.
+If you're deploying OpenObserve using the official Helm charts, AutoInvestigate is already included. You just need to enable and configure it.
 
 **Official Helm Charts:**
 - [Multi-node (HA)](https://github.com/openobserve/openobserve-helm-chart/tree/main/charts/openobserve)
@@ -242,7 +242,7 @@ stringData:
 kubectl apply -f secret.yaml
 ```
 
-#### Step 2: Deploy SRE Agent
+#### Step 2: Deploy AutoInvestigate
 
 ```yaml
 apiVersion: apps/v1
@@ -364,7 +364,7 @@ Restart OpenObserve services to apply changes.
 
 For detailed information about all available environment variables and their configurations, refer to the official documentation:
 
-- [SRE Agent Configuration](../administration/configuration/environment-variables.md#sre-agent-configuration)
+- [AutoInvestigate Configuration](../administration/configuration/environment-variables.md#sre-agent-configuration)
 - [AI Integration](../administration/configuration/environment-variables.md#ai-integration)
 - [Incidents and RCA](../administration/configuration/environment-variables.md#incidents-and-rca)
 
@@ -432,7 +432,7 @@ enterprise:
 
 ## MCP Validation & Security
 
-Model Context Protocol (MCP) handles communication between the SRE Agent and OpenObserve. Validation ensures secure and reliable AI tool execution.
+Model Context Protocol (MCP) handles communication between AutoInvestigate and OpenObserve. Validation ensures secure and reliable AI tool execution.
 
 **Recommended for Production:**
 - Enable all validation settings (`O2_MCP_VALIDATION_ENABLED: "true"`)
@@ -498,8 +498,8 @@ Chat persistence is off by default. To turn it on, set these variables on OpenOb
 
 | Environment Variable | Required value | Description |
 |----------------------|----------------|-------------|
-| O2_AI_CHAT_PERSISTENCE_ENABLED | `false` | Turns on server-side chat persistence. Takes effect only when Autobot is enabled and an SRE Agent URL is configured. |
-| O2_AI_INTERNAL_SECRET | a shared secret | Sent to the SRE Agent on persisted chat turns and restores. It must equal the agent's `O2_INTERNAL_API_SECRET`; without it, persisted turns fail with `internal_secret_required`. |
+| O2_AI_CHAT_PERSISTENCE_ENABLED | `false` | Turns on server-side chat persistence. Takes effect only when Autobot is enabled and an AutoInvestigate URL is configured. |
+| O2_AI_INTERNAL_SECRET | a shared secret | Sent to AutoInvestigate on persisted chat turns and restores. It must equal the agent's `O2_INTERNAL_API_SECRET`; without it, persisted turns fail with `internal_secret_required`. |
 
 Conversation events are stored in the `_o2_ai_chat_events` stream of each organization.
 
@@ -554,11 +554,11 @@ Public links are disabled by default; the **Public link** option and the public 
 
 ### High availability
 
-With `O2_AI_HA_ENABLED=true`, OpenObserve routes AI requests to SRE Agent replicas registered in NATS instead of `O2_AGENT_URL`. Each persisted chat session is owned by one replica. If that replica goes down, the next turn waits up to `O2_AI_CHAT_OWNER_WAIT_SECS` for another replica to take over, then restores the session's stored history into it so the conversation continues.
+With `O2_AI_HA_ENABLED=true`, OpenObserve routes AI requests to AutoInvestigate replicas registered in NATS instead of `O2_AGENT_URL`. Each persisted chat session is owned by one replica. If that replica goes down, the next turn waits up to `O2_AI_CHAT_OWNER_WAIT_SECS` for another replica to take over, then restores the session's stored history into it so the conversation continues.
 
 ### Turn outcomes and limits
 
-Every persisted turn ends as **completed**, **cancelled**, **failed**, **interrupted** (no response from the SRE Agent for 45 seconds), or **deleted**. Active persisted turns are capped on each node: by default 3 per user, 50 per organization, and 200 in total. A request over a limit is rejected with HTTP `429` and the code `turn_limit`.
+Every persisted turn ends as **completed**, **cancelled**, **failed**, **interrupted** (no response from AutoInvestigate for 45 seconds), or **deleted**. Active persisted turns are capped on each node: by default 3 per user, 50 per organization, and 200 in total. A request over a limit is rejected with HTTP `429` and the code `turn_limit`.
 
 ### Chat persistence tuning
 
@@ -585,7 +585,7 @@ These optional variables tune persistence. The defaults suit most deployments.
 
 :::accordion[Common issues and fixes]
 
-1. **SRE Agent Pod Not Starting**
+1. **AutoInvestigate Pod Not Starting**
 
     Check pod status:
 
@@ -688,7 +688,7 @@ These optional variables tune persistence. The defaults suit most deployments.
     kubectl get configmap -n openobserve openobserve -o yaml | grep O2_INCIDENTS
     ```
 
-    Required settings (in OpenObserve, not SRE Agent):
+    Required settings (in OpenObserve, not AutoInvestigate):
 
     ```yaml
     O2_AI_ENABLED: "true"
@@ -705,7 +705,7 @@ These optional variables tune persistence. The defaults suit most deployments.
 - **High Availability**: Deploy with 2+ replicas; enable HPA for auto-scaling in production
 - **Logging**: Use `INFO` level for production, `DEBUG` only when troubleshooting
 - **Cost Optimization**: Use AI Gateway with caching to reduce API calls; choose cost-effective models for simple queries
-- **Updates**: Keep SRE Agent image updated; test in non-production environments first
+- **Updates**: Keep the AutoInvestigate (`o2-sre-agent`) image updated; test in non-production environments first
 
 
 
@@ -723,7 +723,7 @@ kubectl get configmap -n openobserve openobserve -o yaml | grep O2_
 
 ## Next steps
 
-- [Model Context Protocol (MCP)](../integration/ai/mcp/index.md): connect IDEs and agents to OpenObserve through the SRE Agent.
+- [Model Context Protocol (MCP)](../integration/ai/mcp/index.md): connect IDEs and agents to OpenObserve through AutoInvestigate.
 - [AI Integration env vars](../administration/configuration/environment-variables.md#ai-integration): full reference for AI-related settings.
 - [Incidents and RCA env vars](../administration/configuration/environment-variables.md#incidents-and-rca): tune incident detection and root cause analysis.
 

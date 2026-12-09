@@ -42,7 +42,7 @@ An alert already in an open incident rejoins that incident first. An incident op
 
 ### Unrelated alerts
 
-When a different alert joins an open incident, OpenObserve checks whether it is about the same problem. It uses the alerts' firing history, the service graph, and workload evidence, and asks the AI SRE Agent when those cannot decide.
+When a different alert joins an open incident, OpenObserve checks whether it is about the same problem. It uses the alerts' firing history, the service graph, and workload evidence, and asks AutoInvestigate (AI SRE) when those cannot decide.
 
 An alert judged unrelated moves, with all its firings, to an incident of its own, and its **Activity** tab shows **Opened on its own**. If the alert is no longer firing, its new incident opens as resolved and sends no notification. The pair is remembered for 30 days, so the alert does not rejoin.
 
@@ -81,7 +81,7 @@ Change the status and severity from the chips in the incident header. They work 
 
 ### AI-powered root cause analysis
 
-The built-in AI SRE Agent checks the incident's alerts, topology, recent changes, traces, logs, and metrics, then writes a root cause analysis report on the **Incident Analysis** tab. While it runs, you can follow its work in the **Investigation thread**. The report lists:
+The built-in AutoInvestigate checks the incident's alerts, topology, recent changes, traces, logs, and metrics, then writes a root cause analysis report on the **Incident Analysis** tab. While it runs, you can follow its work in the **Investigation thread**. The report lists:
 
 - **Hypotheses** it considered, with their status.
 - **Evidence** behind them, filterable to decisive or supporting evidence.
@@ -106,7 +106,7 @@ On the **Activity** tab, every status change, severity update, AI analysis event
 - User actions display the email of the person who performed the action
 - The **Write a comment...** box at the bottom allows team members to share findings and context
 
-![Activity tab with alert triggers, AI SRE analysis events, a status change and a comment](../../../images/incident-detail-activity-rich-v2.png)
+![Activity tab with alert triggers, AutoInvestigate analysis events, a status change and a comment](../../../images/incident-detail-activity-rich-v2.png)
 
 ### Alert triggers
 
@@ -176,7 +176,7 @@ Correlated telemetry requires that your logs, metrics, and traces share common d
 ## Run AI root cause analysis
 
 1. Open the incident and click the **Incident Analysis** tab.
-2. Click **Analyze incident** to trigger the AI SRE Agent.
+2. Click **Analyze incident** to trigger AutoInvestigate.
 3. Follow the agent's progress in the **Investigation thread**. When it finishes, review the hypotheses, evidence, proposed actions, and blind spots, or open **Full report**.
 
 :::tip[Tip]

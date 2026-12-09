@@ -158,7 +158,7 @@ Each checkpoint is sent once. The message content adapts to whether your organiz
 ## Next steps
 
 - [Incidents](../analytics/incidents/index.md): Learn how incidents are created and analyzed, which draws down AI credits.
-- [SRE Agent](../../enterprise-setup/sre-agent.md): Explore the AI-powered SRE Agent for automated investigation.
+- [AutoInvestigate (AI SRE)](../../enterprise-setup/sre-agent.md): Explore AutoInvestigate for automated investigation.
 - [AI integrations](../../integration/ai/index.md): Configure AI providers and models for OpenObserve's AI features.
 
 **Need some help?**

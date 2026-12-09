@@ -31,6 +31,6 @@ OpenObserve Enterprise Edition depends on several components to support scalable
 
 ## Other resources
 
-- [SRE Agent Setup](sre-agent.md)
+- [AutoInvestigate (AI SRE) Setup](sre-agent.md)
 - [Enterprise Features](enterprise-features.md)
 - [License and Pricing](license-and-pricing.md)
