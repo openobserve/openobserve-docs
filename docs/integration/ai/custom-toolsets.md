@@ -1,11 +1,11 @@
 ---
 title: Custom AI Toolsets
-description: "Extend the OpenObserve AI agent with organization-scoped custom toolsets: MCP servers, CLI tools, Markdown skills, and generic configs for the SRE Agent."
+description: "Extend the OpenObserve AI agent with organization-scoped custom toolsets: MCP servers, CLI tools, Markdown skills, and generic configs for AutoInvestigate (AI SRE)."
 ---
 
 # Custom AI Toolsets
 
-Custom AI Toolsets let you define organization-scoped tools and skills that the OpenObserve AI agent loads into its set of available capabilities, so the SRE Agent and Autobot can act on systems and knowledge specific to your environment.
+Custom AI Toolsets let you define organization-scoped tools and skills that the OpenObserve AI agent loads into its set of available capabilities, so AutoInvestigate (AI SRE) and Autobot can act on systems and knowledge specific to your environment.
 
 > **Enterprise feature.** Self-hosted Enterprise edition only; not available in OpenObserve Cloud or the open-source edition.
 
@@ -75,7 +75,7 @@ Manage toolsets from the **AI Toolsets** page in the OpenObserve UI. The page ha
 
 ## How toolsets are used
 
-When a request reaches the AI agent through a chat session or an RCA trigger, OpenObserve loads the organization's toolsets and includes them with the request to the SRE Agent. The agent then has those tools available while it works on the request. This means changes you make to an organization's toolsets apply to subsequent agent requests for that organization.
+When a request reaches the AI agent through a chat session or an RCA trigger, OpenObserve loads the organization's toolsets and includes them with the request to AutoInvestigate. The agent then has those tools available while it works on the request. This means changes you make to an organization's toolsets apply to subsequent agent requests for that organization.
 
 ## API reference
 
