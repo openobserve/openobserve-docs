@@ -42,7 +42,7 @@ An alert already in an open incident rejoins that incident first. An incident op
 
 ### Unrelated alerts
 
-When a different alert joins an open incident, OpenObserve checks whether it is about the same problem. It uses the alerts' firing history, the service graph, and workload evidence, and asks AutoInvestigate when those cannot decide.
+When a different alert joins an open incident, OpenObserve checks whether it is about the same problem. It uses the alerts' firing history, the service graph, and workload evidence, and asks AutoInvestigate (AI SRE) when those cannot decide.
 
 An alert judged unrelated moves, with all its firings, to an incident of its own, and its **Activity** tab shows **Opened on its own**. If the alert is no longer firing, its new incident opens as resolved and sends no notification. The pair is remembered for 30 days, so the alert does not rejoin.
 
@@ -81,7 +81,7 @@ Change the status and severity from the chips in the incident header. They work 
 
 ### AI-powered root cause analysis
 
-AutoInvestigate, the built-in AI SRE agent, checks the incident's alerts, topology, recent changes, traces, logs, and metrics, then writes a root cause analysis report on the **Incident Analysis** tab. While it runs, you can follow its work in the **Investigation thread**. The report lists:
+The built-in AutoInvestigate checks the incident's alerts, topology, recent changes, traces, logs, and metrics, then writes a root cause analysis report on the **Incident Analysis** tab. While it runs, you can follow its work in the **Investigation thread**. The report lists:
 
 - **Hypotheses** it considered, with their status.
 - **Evidence** behind them, filterable to decisive or supporting evidence.
