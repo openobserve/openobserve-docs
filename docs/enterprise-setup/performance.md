@@ -175,14 +175,14 @@ You can specify inverted index for a field by going to stream settings. You can 
 Based on our tests, inverted index can improve full text search performance by up to 1000x. Enabling inverted index will lead to approximately 25% storage overhead for the stream and may vary based on data entropy.
 
 ## In memory caching 
-OpenObserve can use RAM to cache the data that is read from disk/s3. This reduces the amount of data that needs to be read from disk during search and improves search performance. The memory cache is off by default (`ZO_MEMORY_CACHE_ENABLED=false`). When enabled, it uses up to 50% of system memory (25% in single-node mode) unless you set a limit. The query engine memory pool defaults to the rest of system memory after that cache share (50% in HA mode, 25% in single-node mode). You can use following environment variables to configure them:
+OpenObserve can use RAM to cache the data that is read from disk/s3. This reduces the amount of data that needs to be read from disk during search and improves search performance. The memory cache is off by default (`ZO_MEMORY_CACHE_ENABLED=false`). Memory for the memory cache, the query engine memory pools and other in-memory caches comes from one budget: `ZO_MEMORY_BUDGET_PERCENT` of node memory (default 80). Each consumer gets a share of that budget set by its `ZO_MEMORY_RATIO_*` value, divided by the sum of the ratios of the consumers enabled on the node. Node memory is the cgroup limit or physical memory, whichever is lower. You can use following environment variables to configure them:
 
-| Environment Variable                    | Value | Description                                                   |
+| Environment Variable                    | Default Value | Description                                                   |
 | --------------------------------------- | ----- | ------------------------------------------------------------- |
-| ZO_MEMORY_CACHE_MAX_SIZE                | 4096  | This will limit the query cache to 4GB (value in MB)                        |
-| ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE     | 4096  | This will limit the query engine memory pool to 4GB     (value in MB)       |
-
-  You want to have at least 8 GB of memory with the above settings.
+| ZO_MEMORY_BUDGET_PERCENT                | 80    | Share of node memory, in percent (1-200), that the memtable, query engine pools and memory caches split. Above 100 overcommits. |
+| ZO_MEMORY_RATIO_FILE_MEMORY_CACHE       | 50    | Share of the memory budget for the memory cache when `ZO_MEMORY_CACHE_ENABLED` is on, an integer from 0 to 100. |
+| ZO_MEMORY_RATIO_DATAFUSION_POOL         | 80 (50 on ingesters) | Share of the memory budget for each query engine (DataFusion) query or merge pool, an integer from 0 to 100. |
+| ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE     | 0     | Deprecated, use `ZO_MEMORY_RATIO_DATAFUSION_POOL`. Query engine memory pool size (value in MB). |
 
 ## On disk caching
 
@@ -263,11 +263,10 @@ Result caching is implemented for 2 kinds of queries:
     ```
     2. To be implemented
 
-Result caching is enabled by default (`ZO_RESULT_CACHE_ENABLED=true`). The Helm chart also turns on multiple result caches:
+Result caching is enabled by default (`ZO_RESULT_CACHE_ENABLED=true`):
 
 ```shell
 ZO_RESULT_CACHE_ENABLED: "true" # Enable result cache for query results (default true)
-ZO_USE_MULTIPLE_RESULT_CACHE: "true" # Enable to use multiple result caches for query results (default false)
 ```
 
 ## Query partitioning
