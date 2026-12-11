@@ -1,40 +1,30 @@
 ---
 title: Query Recommendations Stream
 metaTitle: Query Recommendations Stream in OpenObserve
-description: Understand the purpose, structure, and usage of the query_recommendations stream in the _meta organization in OpenObserve.
+description: Find query optimization advice in Telemetry Advisor and read legacy recommendations in the _meta organization.
 ---
 
-This document explains the function and application of the `query_recommendations` stream within the `_meta` organization in OpenObserve. It provides guidance for users who want to optimize query performance using system-generated recommendations based on observed query patterns.
-
-:::note[Availability]
-This feature is available in Enterprise Edition. 
-:::
-
 ## Overview
-OpenObserve continuously analyzes user queries across streams to identify optimization opportunities. These suggestions are stored in the `query_recommendations` stream under the `_meta` organization. The recommendations focus on improving performance by suggesting secondary indexes when patterns in field access indicate consistent and potentially costly lookups.
 
+Deployments that include the migration to Telemetry Advisor stop generating records in the legacy `query_recommendations` stream. Existing records remain queryable under the stream's retention policy.
 
-:::note[Where to find it]
-The query recommendations are published into the `query_recommendations` stream under the `_meta` organization.
-![select-query-recommendations](../../../images/select-query-recommendations-v2.png)
-:::
+## Find current advice in Telemetry Advisor
 
-:::note[Who can access it]
-All Enterprise Edition users with access to the `_meta` organization can access the `query_recommendations` stream. 
-:::
+After Telemetry Advisor is enabled for the Enterprise deployment and your organization, open **Data** → **Telemetry Advisor**. Select **Logs**, choose a stream, and open **Index advice**.
 
-:::note[When to use it]
-Use this stream when:
+The Advisor uses observed `LIKE`, `ILIKE`, and supported regular-expression filters with literal patterns. It reports the number of observed queries and suggests one action for a field based on its index settings.
 
-- You notice slow query performance for specific fields or patterns.
-- You are planning schema-level optimizations.
-- You want to validate whether frequently queried fields would benefit from indexing.
-:::
+| Field's index settings | Advice |
+| --- | --- |
+| Full-text index | Review whether `match_all` fits the query. It searches the stream's configured full-text fields. |
+| Secondary index only | Review whether `str_match` fits the filter. |
+| Neither index | Consider adding a full-text index. |
+
+Use the function hints for compatible filters and compare results when changing a search. The Advisor also suggests secondary indexes to add and existing indexes to review for removal based on their use in the analysis window.
 
 ## How recommendations are generated
-OpenObserve periodically analyzes recent query usage for each organization and stream. It examines which fields were queried, what operators were used, and how frequently. Based on this analysis, OpenObserve generates system recommendations that appear in the `query_recommendations` stream.
 
-The following scenarios can trigger a recommendation:
+On earlier Enterprise deployments, the legacy job analyzes recent query usage for each organization and stream. It records which fields were queried, what operators were used, and how frequently. The `query_recommendations` stream can contain the following legacy suggestions.
 
 | Recommendation                             | Trigger condition (When this recommendation is shown)                                                                                      | Why the recommendation is made                                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -51,11 +41,14 @@ The following scenarios can trigger a recommendation:
 :::
 
 ## How to use it
+
+Operators with permission to query the stream can read existing records.
+
 1. Switch to the `_meta` organization in OpenObserve.
-2. Go to the **Logs** section.
-3. From the stream selection dropdown, select the `query_recommendations` stream. 
-4. Select the desired time range. 
-5. Click **Run query**. 
+2. Go to **Logs**.
+3. From the stream selection dropdown, select `query_recommendations`.
+4. Select the time range for the historical records.
+5. Click **Run query**.
 ![use-query-recommendations](../../../images/use-query-recommendations-v2.png)
 
 ## Field descriptions
@@ -75,7 +68,7 @@ The following scenarios can trigger a recommendation:
 | `type`                | Indicates the type of optimization. Can be `SecondaryIndexStreamSettings`, `FTSStreamSettings`, or `QueryOptimisation`. |
 
 ## Examples and how to interpret recommendations
-The examples below show how OpenObserve surfaces query patterns and recommends indexing or operator changes based on the above logic.
+The examples below show how to interpret legacy records.
 
 **Example 1** <br>
 ![example-1-query-recommendations](../../../images/example-1-query-recommendations-v2.png)
