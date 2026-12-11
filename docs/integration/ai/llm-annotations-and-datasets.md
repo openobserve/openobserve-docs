@@ -28,7 +28,7 @@ Annotations and Datasets are available in the Enterprise edition and OpenObserve
 O2_EVAL_ENABLED=true
 ```
 
-When enabled, **Discovery**, **Queues**, and **Datasets** appear under **AI Observability > Annotate**. When disabled, these pages are hidden and their API endpoints are not registered.
+When enabled, **Discovery**, **Annotation Queues**, and **Datasets** appear under **AI Observability > Annotate**. When disabled, these pages are hidden and their API endpoints are not registered.
 
 See [Review reconciliation](#review-reconciliation) below for the `O2_LLM_REVIEW_RECONCILE_INTERVAL_SECS` flag that controls how queue review status stays in sync.
 
@@ -38,9 +38,9 @@ An Annotation Queue is a named review workflow. When you create a queue, you pin
 
 ### Create a queue
 
-Navigate to **AI Observability > Annotate > Queues** and click **New Queue**.
+Navigate to **AI Observability > Annotate > Annotation Queues** and click **New annotation queue**.
 
-![New Queue dialog showing pinned score configs and target dataset](images/create-queue.png)
+![New annotation queue dialog showing pinned score configs and target dataset](images/create-queue.png)
 
 | Field | Description |
 |---|---|
@@ -92,6 +92,8 @@ Navigate to **AI Observability > Annotate > Datasets** and click **New Dataset**
 
 Provide a **Name**, an optional **Description**, and optional **Tags**. Tags help you filter and organize datasets for offline evaluation.
 
+To create a dataset and import a CSV into it in one step, click **Import Dataset** instead. The name is prefilled from the file name. If the CSV is rejected, the dataset is still created; use **Import Items** on its page to retry.
+
 ### Add items
 
 You can add dataset items three ways:
@@ -123,7 +125,7 @@ Discovery is the entry point for finding traffic worth reviewing. It projects `_
 | Filter | Description |
 |---|---|
 | **Scope** | The target granularity: `span`, `trace`, or `session`. |
-| **Queue status** | Membership filter: `not_enqueued` (default), `enqueued`, `pending`, `reviewed`, or `all`. |
+| **Annotation queue status** | Membership filter: `not_enqueued` (default), `enqueued`, `pending`, `reviewed`, or `all`. |
 | **Time range** | Filter to a specific window. |
 
 Each discovery item reports:
@@ -133,7 +135,7 @@ Each discovery item reports:
 - **Context** — display fields from the target trace, such as input, service name, and operation name.
 - **Queues** — the annotation queues this target already belongs to, with each membership's workflow status.
 
-The response also returns **scope totals** (span / trace / session counts) so you can see the shape of issues across granularities. From Discovery you can **Add to Queue** to enqueue an item for review, or **Annotate** to score it immediately.
+The response also returns **scope totals** (span / trace / session counts) so you can see the shape of issues across granularities. From Discovery you can **Add to annotation queue** to enqueue an item for review, or **Annotate** to score it immediately.
 
 ## On-demand annotation
 
