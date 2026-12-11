@@ -498,14 +498,14 @@ Chat persistence is off by default. To turn it on, set these variables on OpenOb
 
 | Environment Variable | Required value | Description |
 |----------------------|----------------|-------------|
-| O2_AI_CHAT_PERSISTENCE_ENABLED | `false` | Turns on server-side chat persistence. Takes effect only when Autobot is enabled and an AutoInvestigate URL is configured. |
+| O2_AI_CHAT_PERSISTENCE_ENABLED | `true` | Turns on server-side chat persistence. Takes effect only when Autobot is enabled and an AutoInvestigate URL is configured. |
 | O2_AI_INTERNAL_SECRET | a shared secret | Sent to AutoInvestigate on persisted chat turns and restores. It must equal the agent's `O2_INTERNAL_API_SECRET`; without it, persisted turns fail with `internal_secret_required`. |
 
 Conversation events are stored in the `_o2_ai_chat_events` stream of each organization.
 
 ### Browse and reopen chats
 
-- In the Autobot panel, open the chat history dropdown to search your previous chats, reopen one, share it, or delete it.
+- In the Autobot panel, open **Chats** to search your previous chats, reopen one, share it, or delete it.
 - On the home page, the **Chats** panel lists the same history.
 
 When you reopen a chat, its transcript is restored from storage. If a turn was still running when you left, it continues on the server and the reply is there when you come back.
@@ -514,19 +514,19 @@ When you reopen a chat, its transcript is restored from storage. If a turn was s
 
 1. Open the chat and click **Share** in the Autobot header, or click **Share** next to the chat in the history list.
 2. In the **Share chat** dialog, choose:
-    - **Mode**: **Snapshot** freezes the chat at the latest finished message (use **Refresh snapshot** to update it later). **Live** always shows the latest finished messages.
-    - **Who can view**: **Organization** limits the link to signed-in members of the organization who have access to shared chats. **Public link** lets anyone with the link read the chat without signing in; it appears only when public links are enabled (see [Public links](#public-links)).
+    - **Mode**: **Snapshot** freezes the chat at the latest finished message (use **Update snapshot** to update it later). **Live** always shows the latest finished messages.
+    - **Who can open**: **Organization** limits the link to signed-in members of the organization who have access to shared chats. **Anyone with the link** lets anyone who has the link read the chat without signing in; it appears only when public links are enabled (see [Public links](#public-links)).
     - **Expires**: from **In 1 hour** to **In 1 year**, or **Never**.
     - **Hide tool inputs and outputs**: viewers see the answers and which tools ran, but not the tool data. This is on by default for public links.
-3. Click **Create link**, then **Copy link**.
+3. Click **Create and copy link**, or **Create live link and copy** for a live link.
 
-The dialog also lists the chat's **Active links**, where you can switch a link between snapshot and live, show or hide tool data, or **Revoke** it. Deleting a chat revokes all of its links. To see every link you have created, click **Shared by me** in the **Chats** panel on the home page; organization admins can switch to **All in organization** to see every shared chat.
+The dialog also lists the chat's active links, where you can switch a link between snapshot and live, show or hide tool data, or **Revoke** it. Deleting a chat revokes all of its links. To see every link you have created, open **Shared links** from the **Chats** list menu and choose **Mine**, or **All in organization** (admins only) to see every shared chat.
 
 :::warning[Warning]
 Unless you hide them, shared chats include every tool input and output from the conversation, and anyone who can open the link can read them.
 :::
 
-A recipient opens the link to see a read-only copy of the chat, and can click **Fork into my chats** to continue the conversation in their own history.
+A recipient opens the link to see a read-only copy of the chat, and can click **Continue in my chats** to continue the conversation in their own history.
 
 ### Permissions
 
@@ -544,11 +544,12 @@ Sharing is controlled by the **AI Chat Sharing** permission (`ai_chat_share` in 
 
 ### Public links
 
-Public links are disabled by default; the **Public link** option and the public route exist only when they are turned on:
+Chat sharing and public links are disabled by default. The **Anyone with the link** option and the public route exist only when both `ZO_AI_CHAT_SHARING_ENABLED` and `ZO_PUBLIC_AI_CHAT_ENABLED` are on:
 
 | Environment Variable | Default | Description |
 |----------------------|---------|-------------|
-| ZO_PUBLIC_AI_CHAT_ENABLED | false | Allows AI chats to be shared through public, unauthenticated links. Requires chat persistence. |
+| ZO_AI_CHAT_SHARING_ENABLED | false | Allows AI chats to be shared with organization members and through public links. Requires chat persistence. |
+| ZO_PUBLIC_AI_CHAT_ENABLED | false | Allows AI chats to be shared through public, unauthenticated links. Requires chat persistence and `ZO_AI_CHAT_SHARING_ENABLED`. |
 | ZO_PUBLIC_AI_CHAT_RPM | 60 | Per-IP requests-per-minute limit on the public shared-chat route (`0` disables the limit). |
 | ZO_PUBLIC_AI_CHAT_MAX_EXPIRY_DAYS | 90 | Longest expiry a public link may have. Public links must expire; `0` means 90, and the maximum is 365. |
 
