@@ -1,6 +1,6 @@
 ---
 title: Custom AI Toolsets
-description: "Extend the OpenObserve AI agent with organization-scoped custom toolsets: MCP servers, CLI tools, Markdown skills, and generic configs for AutoInvestigate (AI SRE)."
+description: "Extend OpenObserve AI with custom toolsets for your organization, including MCP servers, CLI tools, Markdown skills, and configs for AutoInvestigate (AI SRE)."
 ---
 
 # Custom AI Toolsets
