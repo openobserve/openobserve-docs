@@ -6,21 +6,29 @@ description: Find query optimization advice in Telemetry Advisor and read legacy
 
 ## Overview
 
-Deployments that include the migration to Telemetry Advisor stop generating records in the legacy `query_recommendations` stream. Existing records remain queryable under the stream's retention policy.
+On Enterprise deployments that include this migration, Telemetry Advisor replaces the scheduled query recommendations job. The old job stops writing to `_meta` → `query_recommendations` even if the Advisor is disabled. You can still query existing records until they expire under the stream's retention policy.
+
+The `query-optimiser` CLI command has been removed. Remove calls to it from scripts and scheduled jobs. If a report reads the legacy stream, it will only see historical records. Enabling the Advisor does not resume writes to that stream.
 
 ## Find current advice in Telemetry Advisor
 
-After Telemetry Advisor is enabled for the Enterprise deployment and your organization, open **Data** → **Telemetry Advisor**. Select **Logs**, choose a stream, and open **Index advice**.
+1. Check that your Enterprise license includes Telemetry Advisor. On self-hosted deployments, set `O2_TELEMETRY_ADVISOR_ENABLED=true` and restart the deployment. The setting defaults to `false`.
+2. In each organization, open **Data** → **Telemetry Advisor**. If the Advisor is off, a user with permission to edit its settings can select **Enable Telemetry Advisor**. This schedules the first analysis. Upgrading does not enable it automatically.
+3. After the analysis finishes, select **Logs**, choose a stream, and open **Index advice**.
 
-The Advisor uses observed `LIKE`, `ILIKE`, and supported regular-expression filters with literal patterns. It reports the number of observed queries and suggests one action for a field based on its index settings.
+The Advisor counts searches that use `LIKE`, `ILIKE`, or supported regular-expression filters with literal patterns. Each search counts once per field, even if several patterns reference that field. Partition keys are excluded from new index recommendations.
+
+If the Advisor was already running before the upgrade, existing history still counts toward ordinary filter usage. Pattern counts cover only days processed with pattern support. **Index advice** shows how many days are covered when this is shorter than the configured window. For example, the first run after an upgrade may cover one day of a 30-day window. Coverage grows as the Advisor processes more days.
 
 | Field's index settings | Advice |
 | --- | --- |
-| Full-text index | Review whether `match_all` fits the query. It searches the stream's configured full-text fields. |
+| Full-text index | Review whether `match_all` fits a search across all configured full-text fields. The count includes only eligible filters in a single-table `WHERE` clause. |
 | Secondary index only | Review whether `str_match` fits the filter. |
-| Neither index | Consider adding a full-text index. |
+| Neither index | Consider a full-text index unless the field qualifies for a secondary index. |
 
-Use the function hints for compatible filters and compare results when changing a search. The Advisor also suggests secondary indexes to add and existing indexes to review for removal based on their use in the analysis window.
+The Advisor prefers a secondary index when it observes `=`, `IN`, or `str_match` filters on at least five days and the sample contains more than 50 distinct values. It considers default indexes as well as stream settings.
+
+For a query that joins tables or filters the result of a subquery, a pattern can still count as field usage without triggering a `match_all` suggestion. Compare results before changing a search. A field-specific pattern and a search across all full-text fields can return different rows. The Advisor never changes a query or index automatically.
 
 ## How recommendations are generated
 
