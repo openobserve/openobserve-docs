@@ -71,6 +71,12 @@ The data is a copy that OpenObserve refreshes periodically, so it is not live to
 
 ![A public dashboard opened in a browser without signing in](images/public-dashboards-public-view.png)
 
+### Check the recipient's view
+
+Before sharing, open the link in a signed-out browser profile. Check that the page opens with the chosen default time range and shows the panels and values you intend to share. If you offered another range, select it and wait for the panels to update. For example, compare **Past 1 hour** with **Past 1 day** using data you expect to differ between those windows.
+
+If recipients will open the dashboard from outside your network, repeat the check on the public address using a [separate Chrome desktop](https://cloudbrowser.tv/browser-in-browser#browser-profiles). Only use a browser you control because the URL grants access to the dashboard.
+
 ## Limits and settings
 
 ### Organization settings
