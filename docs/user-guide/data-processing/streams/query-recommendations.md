@@ -16,19 +16,21 @@ The `query-optimiser` CLI command has been removed. Remove calls to it from scri
 2. In each organization, open **Data** → **Telemetry Advisor**. If the Advisor is off, a user with permission to edit its settings can select **Enable Telemetry Advisor**. This schedules the first analysis. Upgrading does not enable it automatically.
 3. After the analysis finishes, select **Logs**, choose a stream, and open **Index advice**.
 
-The Advisor counts searches that use `LIKE`, `ILIKE`, or supported regular-expression filters with literal patterns. Each search counts once per field, even if several patterns reference that field. Partition keys are excluded from new index recommendations.
+The Advisor considers a text filter only when a field is searched with a literal substring such as `service LIKE '%gateway%'` or `service ILIKE '%gateway%'`. Prefixes such as `'gate%'`, regular expressions, extra wildcards, escapes and negated filters still count as field usage. They do not trigger text advice.
 
-If the Advisor was already running before the upgrade, existing history still counts toward ordinary filter usage. Pattern counts cover only days processed with pattern support. **Index advice** shows how many days are covered when this is shorter than the configured window. For example, the first run after an upgrade may cover one day of a 30-day window. Coverage grows as the Advisor processes more days.
+For text advice, the Advisor must catch up on query history and see the qualifying filter on the same field on at least five different days. Repeated filters in one search count once for each applicable recommendation. The Advisor checks both default and stream-specific indexes and skips partition keys.
 
-| Field's index settings | Advice |
+With inverted indexes enabled, the following rules apply.
+
+| Field's index settings | When advice appears |
 | --- | --- |
-| Full-text index | Review whether `match_all` fits a search across all configured full-text fields. The count includes only eligible filters in a single-table `WHERE` clause. |
-| Secondary index only | Review whether `str_match` fits the filter. |
-| Neither index | Consider a full-text index unless the field qualifies for a secondary index. |
+| Neither index | Consider a full-text index if the LIKE optimizer is enabled, the substring is a single ASCII alphanumeric term within the tokenizer's length limits, and the sample contains more than 50 distinct values. |
+| Secondary index | If the LIKE optimizer is disabled, review `str_match` for `LIKE` and `str_match_ignore_case` for `ILIKE`. The latter requires an ASCII substring. |
+| Full-text index | If the LIKE optimizer is disabled, review `match_all('*term*')` only for a single-table `WHERE` filter using `ILIKE '%term%'` on the stream's only full-text field. The term must meet the same tokenizer limits. Searching multiple full-text fields could return extra rows. |
 
-The Advisor prefers a secondary index when it observes `=`, `IN`, or `str_match` filters on at least five days and the sample contains more than 50 distinct values. It considers default indexes as well as stream settings.
+The LIKE optimizer (`ZO_INVERTED_INDEX_LIKE_OPTIMIZER_ENABLED`) is on by default. When it is on, the Advisor skips manual rewrites for indexed fields. A field that also qualifies for a secondary index gets only the secondary index recommendation. That requires `=`, `IN`, or `str_match` filters on at least five days and more than 50 distinct values in the sample.
 
-For a query that joins tables or filters the result of a subquery, a pattern can still count as field usage without triggering a `match_all` suggestion. Compare results before changing a search. A field-specific pattern and a search across all full-text fields can return different rows. The Advisor never changes a query or index automatically.
+After an upgrade, earlier history still counts toward ordinary filter usage. **Index advice** shows how many days have been processed with text pattern support when coverage is shorter than the configured window. If the Advisor cannot read that history, it omits the coverage count. The Advisor never changes a query or an index automatically.
 
 ## How recommendations are generated
 
