@@ -19,7 +19,7 @@ Set `O2_AUTORESOLVE_ENABLED=true` on the server. The route stays closed (returns
 |-------------|-------|
 | `O2_AUTORESOLVE_ENABLED` | `true` (default `false`) |
 | Licence | the `autoresolve` feature |
-| `O2_AI_INTERNAL_SECRET` | a shared secret, equal to the SRE Agent's `O2_INTERNAL_API_SECRET` |
+| `O2_AI_INTERNAL_SECRET` | a shared secret, equal to [AutoInvestigate](../../enterprise-setup/sre-agent.md)'s `O2_INTERNAL_API_SECRET` |
 | Delegation signing keys | configured |
 
 These optional variables tune a run:
@@ -48,7 +48,7 @@ Decide on an option:
 - **Decline** ends the run without changing anything.
 - **Ask for a different plan** starts a new planning turn with your note.
 
-Only the calls you approve run. Any other change the model tries while planning is held, not run. A run ends in one of these states: **Worked**, **No change**, **Worse**, **Declined**, **Lapsed**, **Step failed**, **Outcome unknown**, or **Failed**. After a run, you can mark it **fixed**, raise a revert, or ask for a new plan with a correction.
+Only the calls you approve run. Any other change the model tries while planning is held, not run. A run ends in one of these states: **Worked**, **No change**, **Can't fix with these MCPs** (none of the run's MCPs can make the fix its plan needs), **Plans failed OpenObserve's checks** (OpenObserve refused every plan the agent made), **No longer needed** (a re-read before the first approved step found the change no longer needed), **Worse**, **Declined**, **Lapsed**, **Step failed**, **Outcome unknown**, or **Failed**. After a run, you can mark it **fixed**, raise a revert, or ask for a new plan with a correction.
 
 ## Saved AutoResolves
 
