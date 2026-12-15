@@ -676,6 +676,36 @@ When set to false, nodes rely on slower failure detection mechanisms and continu
 | O2_DEX_KEYS_EP_SUFFIX       | `/keys` | Suffix for dex keys endpoint. |
 | O2_DEX_AUTH_EP_SUFFIX       | `/auth` | Suffix for dex authentication endpoint. |
 | O2_DEX_NATIVE_LOGIN_ENABLED | true | Indicates if native dex login is enabled. |
+| O2_DEX_CONNECTOR_POLICY     | - | JSON array that limits, for each Dex connector, which users it may sign in and what its claims may grant. When set, only the connectors listed can sign users in. See [Connector policy](#connector-policy). |
+
+### Connector policy
+
+`O2_DEX_CONNECTOR_POLICY` limits what sign-ins through each Dex connector may do. Its value is a JSON array with one object per connector:
+
+```json
+[
+  {"id": "okta", "domains": ["example.com"], "immutable_subject": true, "link": "domain_proof", "orgs": ["engineering"], "max_role": "editor"},
+  {"id": "ldap", "create_users": false, "max_role": "viewer"}
+]
+```
+
+- **Not set:** any connector can sign in users with any email domain. The organizations, roles and custom roles in the identity provider's claims apply as they are, including the `_meta` organization, and organizations that do not exist yet are created.
+- **Set:** only the connectors in the list can sign users in. A sign-in through any other connector is refused. Claims no longer create organizations, except `O2_DEX_DEFAULT_ORG`.
+
+| Key | Default | Description |
+|---|---|---|
+| `id` | Required | The connector ID from the Dex configuration. |
+| `issuer` | `dex:<O2_DEX_BASE_URL>#<id>` | Stored with each SSO user's identity. Changing it later gives existing users a new identity, so their sign-ins can be refused. In a [supercluster](../../enterprise-setup/supercluster.md#one-dex-in-every-cluster) where each cluster runs its own Dex, set the same value in every cluster. |
+| `domains` | `[]` | The email domains this connector may sign in. A domain matches exactly, so subdomains are not included. An empty list allows every domain that no other entry lists. |
+| `create_users` | `true` | With `false`, the connector signs in existing users only. |
+| `immutable_subject` | `false` | With `true`, OpenObserve identifies users by the user ID that the connector reports; with `false`, by email address. Set `true` only when the identity provider never changes or reuses a user's ID. |
+| `link` | See description | Whether a sign-in through this connector can link to an existing account with the same email that signs in another way: `never`; `email_proof`, where the user confirms with a code sent by email, which needs SMTP; or `domain_proof`, which links when the email domain is in `domains`. Accounts with a password never link by domain. With `immutable_subject` set to `false`, `link` must be `never` or left out. Left out, it is `email_proof` when `immutable_subject` is `true` and SMTP is set up, and `never` otherwise. |
+| `orgs` | Any organization | The organizations that claims may add users to. `O2_DEX_DEFAULT_ORG` is always allowed. |
+| `max_role` | No limit | The highest role that claims may grant: `admin`, `editor`, `viewer` or `user`. Claims never raise a role above it, and a role that is already above it stays until a claim lowers it. Below `admin`, claims neither add nor remove custom roles. |
+| `may_grant_meta` | `false` | Lets claims add users to the `_meta` organization. Without it, a sign-in through this connector removes an existing `_meta` membership. |
+| `auto_join` | `true` | Has no effect in self-hosted deployments. |
+
+OpenObserve refuses to start, with an error that begins with `dex config error:`, when the value is not a JSON array of these objects, uses an unknown key, has an entry without `id` or two entries with the same `id`, lists the token exchange connector (`O2_DEX_TOKEN_EXCHANGE_CONNECTOR_ID`), sets `max_role` to another role, or sets `link` to anything other than `never` while `immutable_subject` is `false`.
 
 
 ## Other Enterprise Features

@@ -632,7 +632,7 @@ extraEnv:
 
 - The `issuer` can be any fixed string, such as the URL of your identity provider.
 - Set it before anyone signs in with SSO. Changing the issuer later gives existing SSO users a new identity, and their sign-ins can be refused.
-- An entry also limits its connector. SSO claims can no longer add users to the `_meta` organization unless the entry sets `"may_grant_meta": true`, and the optional `domains`, `orgs` and `max_role` fields limit it further.
+- Once the variable is set, only the connectors it lists can sign users in, and SSO claims no longer create organizations other than `O2_DEX_DEFAULT_ORG`. Claims also stop adding users to the `_meta` organization, and remove existing `_meta` memberships, unless the entry sets `"may_grant_meta": true`. See [Connector policy](../administration/configuration/environment-variables.md#connector-policy) for these and the other fields.
 
 ## Operate the supercluster
 
