@@ -25,12 +25,16 @@ OpenObserve Enterprise Edition depends on several components to support scalable
 - [Azure AKS](azure-aks.md)
 - [Google GKE](google-gke.md)
 
+## Multi-region
+
+- [Supercluster setup](supercluster.md): Connect clusters in different regions so that [federated search](../user-guide/data-exploration/federated-search/index.md) can query all of them.
+
 ## Infrastructure-as-Code
 
 - [Terraform and OpenTofu](terraform.md): Manage streams, dashboards, alerts, SLOs, users, and roles with the official provider, and deploy the platform with the Kubernetes module. Alerts and SLOs export straight to Terraform from the UI.
 
 ## Other resources
 
-- [SRE Agent Setup](sre-agent.md)
+- [AutoInvestigate (AI SRE) Setup](sre-agent.md)
 - [Enterprise Features](enterprise-features.md)
 - [License and Pricing](license-and-pricing.md)

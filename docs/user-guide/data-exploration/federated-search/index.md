@@ -6,7 +6,7 @@ description: Learn what federated search is, key concepts, prerequisites, and wh
 
 This document provides an overview of federated search in OpenObserve.
 
-:::info[Availability]
+:::note[Availability]
 This feature is available in Enterprise Edition. Not available in Open Source and Cloud.
 :::
     
@@ -21,7 +21,7 @@ With federated search, you query once and receive unified results from all clust
 :::note[Prerequisites]
 
 - OpenObserve Enterprise edition
-- Multiple clusters configured as a supercluster
+- Multiple clusters configured as a supercluster. See [Supercluster setup](../../../enterprise-setup/supercluster.md).
 :::
 
 ## How to verify if your environment is in a supercluster

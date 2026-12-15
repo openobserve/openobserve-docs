@@ -18,9 +18,18 @@ import { Banner } from 'fumadocs-ui/components/banner';
  */
 const BANNER_URL = '/banner.json';
 
+type TitlePart = { text: string; link?: string };
+
 type BannerData = {
   tag: string | null;
+  /** Plain text, without link markup. */
   title: string;
+  /**
+   * The title split into plain and linked runs when some of its words are a
+   * link (written `[MCP](/mcp-server/)` in website5's banner files); absent or
+   * null when the title has no links. Older feeds don't send it.
+   */
+  titleParts?: TitlePart[] | null;
   link: string | null;
   date: string;
   time: string;
@@ -70,6 +79,26 @@ function rememberDismissed(id: string) {
   } catch {}
 }
 
+/** Same look as the inline link in website5's HeroBanner.vue. */
+const INLINE_LINK_CLASS =
+  'font-semibold text-[#8fc8ea] underline decoration-2 underline-offset-4 transition-colors hover:text-white focus-visible:text-white';
+
+function TitleWithLinks({ parts }: { parts: TitlePart[] }) {
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.link ? (
+          <a key={i} href={part.link} className={INLINE_LINK_CLASS}>
+            {part.text}
+          </a>
+        ) : (
+          <span key={i}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 export function AnnouncementBanner() {
   const [banner, setBanner] = useState<BannerData | null>(null);
 
@@ -91,6 +120,7 @@ export function AnnouncementBanner() {
 
   const button = banner.primaryButton;
   const external = button?.target === '_blank';
+  const parts = banner.titleParts?.some((p) => p.link) ? banner.titleParts : null;
 
   function dismiss() {
     rememberDismissed(bannerId(banner!.title));
@@ -106,7 +136,7 @@ export function AnnouncementBanner() {
         <>
           <span className="truncate">
             {banner.tag && <span className="font-semibold">{banner.tag}</span>}
-            {banner.title}
+            {parts ? <TitleWithLinks parts={parts} /> : banner.title}
           </span>
           {(banner.date || banner.time) && (
             <span className="hidden shrink-0 text-white/80 lg:inline">
@@ -122,6 +152,12 @@ export function AnnouncementBanner() {
             {button.text} →
           </a>
         </>
+      ) : parts ? (
+        // Only the marked words link, as in the site header.
+        <span className="truncate">
+          {banner.tag && <span className="font-semibold">{banner.tag}</span>}
+          <TitleWithLinks parts={parts} />
+        </span>
       ) : (
         <a href={banner.link ?? 'https://openobserve.ai/'} className="truncate hover:underline">
           {banner.title} →

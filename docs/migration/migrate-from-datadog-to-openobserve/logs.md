@@ -4,7 +4,7 @@ metaTitle: "Migrate Logs from Datadog to OpenObserve - Agent & Vector"
 description: "Migrate logs from Datadog to OpenObserve: paths for the Datadog Agent, Fluent Bit, Vector, OTel Collector, Kubernetes, CloudWatch, and Azure Monitor."
 ---
 
-# Migrating Logs
+# Migrating Logs from Datadog
 
 ## Overview
 
@@ -79,11 +79,11 @@ You can keep the Datadog Agent running for metrics and APM (as described in the 
     Json_date_key _timestamp
     Json_date_format iso8601
     HTTP_User admin@example.com
-    HTTP_Passwd Complexpass#123
+    HTTP_Passwd <YOUR_PASSWORD>
     Header Content-Type application/json
 ```
 
-Copy the exact Fluent Bit configuration from the **Data Sources UI** in OpenObserve.
+Copy the exact Fluent Bit configuration from **Data > Data sources > Custom > Logs > FluentBit** in OpenObserve.
 
 
 ### From Vector
@@ -107,11 +107,11 @@ Copy the exact Fluent Bit configuration from the **Data Sources UI** in OpenObse
   encoding.codec = "json"
   auth.strategy = "basic"
   auth.user = "admin@example.com"
-  auth.password = "Complexpass#123"
+  auth.password = "<YOUR_PASSWORD>"
   request.headers.Content-Type = "application/json"
 ```
 
-Copy the exact Vector configuration from the **Data Sources UI** in OpenObserve.
+Copy the exact Vector configuration from **Data > Data sources > Custom > Logs > Vector** in OpenObserve.
 
 
 ### From OTel Collector
@@ -164,13 +164,18 @@ If the Datadog Agent DaemonSet is tailing container logs in your cluster, the si
 
 ```bash
 helm repo add openobserve https://charts.openobserve.ai
-helm upgrade --install o2c openobserve/openobserve-collector \
-  --set exporters.openobserve.endpoint=https://<your-openobserve-host> \
-  --set exporters.openobserve.auth=<base64-creds> \
-  -n monitoring --create-namespace
+helm repo update
+kubectl create ns openobserve-collector
+helm --namespace openobserve-collector \
+  upgrade --install o2c openobserve/openobserve-collector \
+  --set k8sCluster=<cluster-name> \
+  --set exporters.'otlphttp/openobserve'.endpoint=https://<your-openobserve-host>/api/<org_id> \
+  --set exporters.'otlphttp/openobserve'.headers.Authorization='Basic <base64-creds>' \
+  --set exporters.'otlphttp/openobserve_k8s_events'.endpoint=https://<your-openobserve-host>/api/<org_id> \
+  --set exporters.'otlphttp/openobserve_k8s_events'.headers.Authorization='Basic <base64-creds>'
 ```
 
-Copy the exact installation command from the **Data Sources UI** in OpenObserve. Once logs are flowing and dashboards look right, scale the Datadog Agent DaemonSet down.
+The chart needs cert-manager, the Prometheus Operator CRDs, and the OpenTelemetry Operator installed first. Copy the full install steps, with your endpoint and token filled in, from **Data > Data sources > Recommended > Kubernetes** in OpenObserve. Once logs are flowing and dashboards look right, scale the Datadog Agent DaemonSet down.
 
 
 ### From AWS CloudWatch Logs
@@ -227,4 +232,4 @@ You can normalize these with an OpenObserve **Pipeline** (VRL) at ingest time so
 ## Need Help?
 
 - Join our [Community Slack](https://short.openobserve.ai/community)
-- Or [Contact support](https://openobserve.ai/contactus/)
+- Or [Contact support](https://openobserve.ai/contact-us/)

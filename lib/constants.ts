@@ -9,7 +9,21 @@
  *  - **Images** are rendered as plain `<img>` tags, which get no such treatment.
  *    Their `src` must include the prefix (`/docs/images/foo.png`).
  */
-export const BASE_PATH = '/docs';
+export const BASE_PATH = process.env.NEXT_PUBLIC_DOCS_BASE_PATH || '/docs';
+
+/**
+ * Where the docs live on openobserve.ai. Every canonical, sitemap and
+ * structured-data URL uses this, never `BASE_PATH`, so a preview build still
+ * points search engines at production.
+ */
+export const CANONICAL_BASE_PATH = '/docs';
+
+/**
+ * A PR preview build, served from `/docs/pr-<n>` on the preview host (set by
+ * .github/workflows/deploy-docs-preview.yaml). Previews are marked `noindex`
+ * so search engines never list them.
+ */
+export const IS_PREVIEW = BASE_PATH !== CANONICAL_BASE_PATH;
 
 export const SITE_URL = 'https://openobserve.ai';
 
@@ -22,13 +36,23 @@ export const SOCIAL_IMAGE = {
   url: `${SITE_URL}/o2-seo-image.png`,
   width: 1200,
   height: 630,
-  alt: 'OpenObserve',
+  alt: 'OpenObserve logo',
+};
+
+/**
+ * Who the docs are written by: the OpenObserve team, not individual authors.
+ * Emitted as `article:author` / `<meta name="author">` and as the TechArticle
+ * `author`. The URL is the marketing site's About page (its canonical form).
+ */
+export const DOCS_AUTHOR = {
+  name: 'OpenObserve',
+  url: `${SITE_URL}/about/`,
 };
 
 /** Canonical absolute URL for a page URL such as `/getting-started`. */
 export function absoluteUrl(pageUrl: string): string {
   const path = pageUrl === '/' ? '/' : pageUrl.replace(/\/$/, '') + '/';
-  return `${SITE_URL}${BASE_PATH}${path === '/' ? '/' : path}`;
+  return `${SITE_URL}${CANONICAL_BASE_PATH}${path === '/' ? '/' : path}`;
 }
 
 /**
@@ -40,5 +64,5 @@ export function absoluteUrl(pageUrl: string): string {
  * would come out as `/docs/docs/...`.
  */
 export function markdownUrl(docPath: string): string {
-  return `${SITE_URL}${BASE_PATH}/${docPath.replace(/^\//, '')}`;
+  return `${SITE_URL}${CANONICAL_BASE_PATH}/${docPath.replace(/^\//, '')}`;
 }

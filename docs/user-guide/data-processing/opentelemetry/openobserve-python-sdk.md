@@ -19,14 +19,14 @@ A simple and lightweight Python SDK for exporting OpenTelemetry logs, metrics, a
 
 **Generate auth token:**
 ```bash
-echo -n "root@example.com:Complexpass#123" | base64
-# Output: cm9vdEBleGFtcGxlLmNvbTpDb21wbGV4cGFzcyMxMjM=
+echo -n "root@example.com:<YOUR_PASSWORD>" | base64
+# Output: <your_base64_token>
 ```
 
 **Set environment variables:**
 ```bash
 # OpenObserve Configuration (Required)
-export OPENOBSERVE_AUTH_TOKEN="Basic cm9vdEBleGFtcGxlLmNvbTpDb21wbGV4cGFzcyMxMjM="
+export OPENOBSERVE_AUTH_TOKEN="Basic <your_base64_token>"
 
 # Optional OpenObserve settings (defaults shown)
 export OPENOBSERVE_URL="http://localhost:5080"
@@ -39,7 +39,7 @@ export ANTHROPIC_API_KEY="your-anthropic-key"
 
 **Install dependencies:**
 ```bash
-pip install openobserve-telemetry-sdk openai opentelemetry-instrumentation-openai
+pip install openobserve-python-sdk openai opentelemetry-instrumentation-openai
 ```
 
 **Quick Example – OpenAI Instrumentation:**
@@ -114,7 +114,7 @@ logging.getLogger().addHandler(handler)
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `OPENOBSERVE_URL` | No | OpenObserve base URL (default: "http://localhost:5080") |
+| `OPENOBSERVE_URL` | No | OpenObserve base URL (default: `http://localhost:5080`) |
 | `OPENOBSERVE_ORG` | No | Organization name (default: "default") |
 | `OPENOBSERVE_AUTH_TOKEN` | ✅ | Authorization token (Format: "Basic <base64>") |
 | `OPENOBSERVE_TIMEOUT` | No | Request timeout in seconds (default: 30) |
@@ -149,7 +149,7 @@ Choose your preferred installation method:
 
 ```bash
 # From PyPI (recommended)
-pip install openobserve-telemetry-sdk
+pip install openobserve-python-sdk
 
 # From source (development)
 pip install -e .

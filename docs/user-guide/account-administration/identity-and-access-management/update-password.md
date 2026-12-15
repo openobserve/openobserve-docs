@@ -24,10 +24,10 @@ Use the OpenObserve UI to manage users easily.
 
 1. Log in as an administrator.
 2. Navigate to **IAM → Users**. Click the **Edit** icon under **Actions** for the user you want to update.
-    ![](images/users.png)
-3. Enable **Change Password** and enter the new password.
-    <img src="images/enable-change-password.png" alt="" style="height:300px">
-4. Click **Save Changes**.
+    ![IAM Users list with the edit action in the Actions column](images/users-v2.png)
+3. Turn on **Change Password** and enter the **New Password** (when you change your own password, also enter the **Old Password**).
+    <img src="images/enable-change-password-v2.png" alt="Update User dialog with Change Password turned on and the New Password field" style="height:300px">
+4. Click **Save**.
 5. Log out and verify that the updated credentials work.
 
 > **Tip:** You can also update user roles at the same time to enforce correct permissions.
@@ -39,10 +39,10 @@ If you are locked out of the root account, you can reset the root password from 
 
 **Steps:**
 
-1. Set environment variables for the new root credentials:
+1. Set environment variables for the new root credentials, replacing `<YOUR_PASSWORD>` with the new password:
     ```bash
     export ZO_ROOT_USER_EMAIL="root@example.com"
-    export ZO_ROOT_USER_PASSWORD="Complexpass#123"
+    export ZO_ROOT_USER_PASSWORD="<YOUR_PASSWORD>"
     ```
 
 2. Run the reset command from your OpenObserve installation directory:

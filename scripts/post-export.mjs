@@ -28,8 +28,10 @@ import { execFileSync } from 'node:child_process';
 
 const DOCS = path.resolve('docs');
 const OUT = path.resolve('out');
-const BASE_PATH = '/docs';
-const SITE = `https://openobserve.ai${BASE_PATH}`;
+// Served path (`/docs/pr-<n>` in a PR preview) vs. the production path that
+// sitemap and canonical URLs always use. See lib/constants.ts.
+const BASE_PATH = process.env.NEXT_PUBLIC_DOCS_BASE_PATH || '/docs';
+const SITE = 'https://openobserve.ai/docs';
 
 if (!fs.existsSync(OUT)) {
   console.error('[post-export] out/ not found - run `next build` first.');
@@ -80,6 +82,13 @@ const REDIRECT_PATHS = new Set([
   'user-guide/rum',
   'quickstart',
   'downloads',
+  'user-guide/concepts',
+  'user-guide/streams',
+  'user-guide/account-administration/work-group',
+  'user-guide/data-processing/pipelines/use-pipelines',
+  'user-guide/data-exploration/metrics/file-access-time-metric',
+  'screenshots',
+  'user-guide/users',
 ]);
 
 /** Last commit date for a docs file, as YYYY-MM-DD; null outside a git checkout. */
@@ -133,6 +142,12 @@ const REDIRECTS = {
   'user-guide/rum': 'user-guide/data-exploration/rum',
   quickstart: 'getting-started',
   downloads: 'getting-started',
+  'user-guide/concepts': 'user-guide',
+  'user-guide/streams': 'user-guide/data-processing/streams/streams-in-openobserve',
+  'user-guide/account-administration/work-group': 'user-guide/account-administration/work-group-v2',
+  'user-guide/data-processing/pipelines/use-pipelines': 'user-guide/data-processing/pipelines/create-and-use-real-time-pipeline',
+  'user-guide/data-exploration/metrics/file-access-time-metric': 'user-guide/data-exploration/metrics',
+  screenshots: 'features',
 };
 
 for (const [from, to] of Object.entries(REDIRECTS)) {

@@ -4,7 +4,7 @@ metaTitle: Enterprise Features | OpenObserve
 description: "OpenObserve Enterprise capabilities: extended retention, federated search, BYOB storage, SSO, RBAC, cipher keys, query and workload management, and audit trail."
 ---
 
-# Enterprise Features
+# OpenObserve Enterprise Tier Features
 
 ## Overview
 Enterprise tier includes all standard features plus the following enterprise-specific capabilities. Available free for up to 50 GB of ingestion per day.
@@ -23,7 +23,7 @@ Enterprise tier includes all standard features plus the following enterprise-spe
 
 ### Operations
 - [Query Management](../user-guide/account-administration/management/query-management.md): optimize and manage query performance.
-- [Workload Management (QoS)](../user-guide/account-administration/work-group.md): prioritize and allocate resources.
+- [Workload Management (QoS)](../user-guide/account-administration/work-group-v2.md): prioritize and allocate resources.
 - [Audit Trail](../user-guide/account-administration/management/audit-trail.md): track all system activities and changes.
 
 ## Get started
@@ -32,7 +32,7 @@ Ready to deploy OpenObserve Enterprise?
 
 - [Enterprise installation](../enterprise-setup/index.md): pick the install path for your cloud.
 - [HA deployment](../administration/deployment/ha-deployment.md): production-grade cluster setup with object storage.
-- [SRE Agent setup](../enterprise-setup/sre-agent.md): enable AI-driven features and Incidents/RCA.
+- [AutoInvestigate (AI SRE) setup](../enterprise-setup/sre-agent.md): enable AI-driven features and Incidents/RCA.
 
 ## Next steps
 
@@ -43,4 +43,4 @@ Ready to deploy OpenObserve Enterprise?
 **Need some help?**
 
 - Join our [Community Slack](https://short.openobserve.ai/community) 
-- Or [Contact support](https://openobserve.ai/contactus/)
+- Or [Contact support](https://openobserve.ai/contact-us/)

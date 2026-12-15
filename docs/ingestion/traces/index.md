@@ -31,24 +31,26 @@ for credentials:
 
 ```
 userid: root@example.com
-password: Complexpass#123
+password: <YOUR_PASSWORD>
 ```
 
 ```shell
-echo -n 'root@example.com:Complexpass#123' | base64
+echo -n 'root@example.com:<YOUR_PASSWORD>' | base64
 ```
 
-`cm9vdEBleGFtcGxlLmNvbTpDb21wbGV4cGFzcyMxMjM=`
+`<your_base64_token>`
 
 Header should be:
 
 ```
-Authorization: Basic cm9vdEBleGFtcGxlLmNvbTpDb21wbGV4cGFzcyMxMjM=
+Authorization: Basic <your_base64_token>
 ```
 
-## GRPC
+**Data > Data sources > Custom > Traces** shows the endpoint and a ready-to-use `Authorization` header for your organization.
 
-OpenObserve also supports sending traces with gRPC as explained in the [OTLP ingestion guide](../logs/otlp.md).
+## gRPC
+
+OpenObserve also supports sending traces over OTLP/gRPC (default port `5081`, with `organization` and `stream-name` headers) as explained in the [OTLP ingestion guide](../logs/otlp.md).
 
 ## In this section
 

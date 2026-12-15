@@ -4,7 +4,11 @@
     "full-text-search",
     "secondary-index",
     "array",
+    "string-regex",
+    "date-time",
+    "ip",
     "aggregate",
-    "approximate-aggregate"
+    "approximate-aggregate",
+    "other"
   ]
 }

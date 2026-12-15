@@ -1,20 +1,20 @@
 ---
-title: SRE Agent Setup
-metaTitle: O2 SRE Agent Setup Guide
-description: Set up and configure the O2 SRE Agent for OpenObserve. Enable AI Assistant, incident management, and RCA features with Helm or manual deployment methods.
-keywords: openobserve, sre agent, ai assistant, setup, configuration, incidents, rca
+title: AutoInvestigate (AI SRE) Setup
+metaTitle: AutoInvestigate (AI SRE) Setup Guide
+description: Set up and configure AutoInvestigate (AI SRE) for OpenObserve. Enable Autobot, incident management, and RCA features with Helm or manual deployment methods.
+keywords: openobserve, autoinvestigate, ai sre, sre agent, autobot, setup, configuration, incidents, rca
 ---
 
-# O2 SRE Agent Setup
+# AutoInvestigate (AI SRE) Setup
 
 ## Overview
 
-The O2 SRE Agent is a background service that powers AI-driven features in OpenObserve Enterprise. It handles AI request processing, tool execution, and intelligence for observability workflows.
+AutoInvestigate (AI SRE) runs as a background service (`o2-sre-agent`) that powers AI-driven features in OpenObserve Enterprise. It handles AI request processing, tool execution, and intelligence for observability workflows.
 
 
-## Features Enabled by SRE Agent
+## Features Enabled by AutoInvestigate
 
-### AI Assistant
+### Autobot
 - Natural language querying of logs, metrics, and traces
 - Automated SQL/PromQL/VRL query generation
 - Resource creation (dashboards, alerts) via chat
@@ -25,7 +25,7 @@ The O2 SRE Agent is a background service that powers AI-driven features in OpenO
 
 ### Custom Toolsets & Skills (Enterprise)
 
-The SRE Agent can be extended with org-scoped custom toolsets that are loaded into the agent's available tools for chat and RCA requests. Supported toolset kinds are MCP, CLI, skill, and generic. Manage them under **Management > AI Toolsets**.
+AutoInvestigate can be extended with org-scoped custom toolsets that are loaded into the agent's available tools for chat and RCA requests. Supported toolset kinds are MCP, CLI, skill, and generic. Manage them under **Management > AI Toolsets**.
 
 ### Incident Management & RCA
 - Automated incident detection and grouping
@@ -38,13 +38,13 @@ The SRE Agent can be extended with org-scoped custom toolsets that are loaded in
 
 1. **OpenObserve Enterprise License** (v0.60.0+)
 2. **AI Provider API Key** with available quota (Anthropic, OpenAI, or Google Gemini)
-3. **`O2_AI_ENABLED`** set to `"true"` in your OpenObserve configuration
+3. **`O2_AI_ENABLED`** set to `"true"` in your OpenObserve configuration (the binary default is `true`, but the Helm chart sets it to `"false"`)
 
 ## Configuration Methods
 
 ### Method 1: Helm Chart Deployment (Recommended)
 
-If you're deploying OpenObserve using the official Helm charts, the SRE Agent is already included. You just need to enable and configure it.
+If you're deploying OpenObserve using the official Helm charts, AutoInvestigate is already included. You just need to enable and configure it.
 
 **Official Helm Charts:**
 - [Multi-node (HA)](https://github.com/openobserve/openobserve-helm-chart/tree/main/charts/openobserve)
@@ -69,16 +69,16 @@ enterprise:
   enabled: true
 
   # Required when O2_AI_ENABLED is "true"
-  sreagent:
+  o2ai:
     enabled: true
     config:
-      O2_SRE_HOST: "0.0.0.0"
-      O2_SRE_PORT: "8000"
-      O2_SRE_LOG_LEVEL: "INFO"
+      O2_AI_HOST: "0.0.0.0"
+      O2_AI_PORT: "8000"
+      O2_AI_LOG_LEVEL: "INFO"
       ADK_ENABLE_JSON_SCHEMA_FOR_FUNC_DECL: "true"
       O2_AI_GATEWAY_ENABLED: "false"
       O2_AI_PROVIDER: "anthropic"  # Options: anthropic, openai, gemini
-      O2_AI_MODEL: "claude-3-5-sonnet-20241022"
+      O2_AI_MODEL: "claude-sonnet-4-6"
       O2_AI_GATEWAY_URL: ""  # Leave empty when not using gateway
       O2_AGENT_URL: ""  # Leave empty - auto-generated
       O2_TOOL_API_URL: ""  # Leave empty - auto-generated
@@ -89,7 +89,7 @@ enterprise:
       O2_MCP_CONTENT_VALIDATION_MODE: "hybrid"
       O2_MCP_RESPONSE_VALIDATION_ENABLED: "true"
 
-  # IMPORTANT: Requires sreagent.enabled to be true
+  # IMPORTANT: Requires o2ai.enabled to be true
   parameters:
     O2_AI_ENABLED: "true"
     O2_AGENT_URL: ""  # Leave empty - auto-generated
@@ -112,16 +112,16 @@ aiGateway:
 enterprise:
   enabled: true
 
-  sreagent:
+  o2ai:
     enabled: true
     config:
-      O2_SRE_HOST: "0.0.0.0"
-      O2_SRE_PORT: "8000"
-      O2_SRE_LOG_LEVEL: "INFO"
+      O2_AI_HOST: "0.0.0.0"
+      O2_AI_PORT: "8000"
+      O2_AI_LOG_LEVEL: "INFO"
       ADK_ENABLE_JSON_SCHEMA_FOR_FUNC_DECL: "true"
       O2_AI_GATEWAY_ENABLED: "true"  # Auto-set when aiGateway.enabled: true
       O2_AI_PROVIDER: "anthropic"  # Can be omitted when using gateway
-      O2_AI_MODEL: "claude-3-5-sonnet-20241022"
+      O2_AI_MODEL: "claude-sonnet-4-6"
       O2_AI_GATEWAY_URL: ""  # Auto-configured when aiGateway.enabled: true
       O2_AGENT_URL: ""
       O2_TOOL_API_URL: ""
@@ -146,16 +146,16 @@ auth:
 enterprise:
   enabled: true
 
-  sreagent:
+  o2ai:
     enabled: true
     config:
-      O2_SRE_HOST: "0.0.0.0"
-      O2_SRE_PORT: "8000"
-      O2_SRE_LOG_LEVEL: "INFO"
+      O2_AI_HOST: "0.0.0.0"
+      O2_AI_PORT: "8000"
+      O2_AI_LOG_LEVEL: "INFO"
       ADK_ENABLE_JSON_SCHEMA_FOR_FUNC_DECL: "true"
       O2_AI_GATEWAY_ENABLED: "false"
       O2_AI_PROVIDER: "anthropic"
-      O2_AI_MODEL: "claude-3-5-sonnet-20241022"
+      O2_AI_MODEL: "claude-sonnet-4-6"
       O2_AI_GATEWAY_URL: ""
       O2_AGENT_URL: ""
       O2_TOOL_API_URL: ""
@@ -175,7 +175,6 @@ enterprise:
     O2_INCIDENTS_ENABLED: "true"
     O2_INCIDENTS_RCA_ENABLED: "true"
     O2_INCIDENTS_AUTO_RESOLVE_AFTER_MINUTES: "-1"
-    O2_INCIDENTS_ALERT_GRAPH_ENABLED: "true"
     O2_INCIDENTS_REANALYSIS_COOLDOWN_MINUTES: "30"  # Minimum minutes between automatic reanalysis runs (user-triggered reanalysis bypasses it)
 
 auth:
@@ -207,21 +206,21 @@ helm upgrade --install openobserve openobserve/openobserve-standalone \
 
 ```bash
 # Check SRE Agent pod
-kubectl get pods -n openobserve | grep sreagent
+kubectl get pods -n openobserve | grep o2ai
 
 # View logs
-kubectl logs -n openobserve deployment/openobserve-sreagent --tail=50
+kubectl logs -n openobserve deployment/openobserve-o2ai --tail=50
 
 # Check health
 kubectl exec -n openobserve deployment/openobserve-router -- \
-  curl -s http://openobserve-sreagent:8000/health
+  curl -s http://openobserve-o2ai:8000/health
 ```
 
 ### Method 2: Manual Deployment
 
 For deployments not using the official Helm charts. Requires deploying two components separately.
 
-**Docker Image:** `public.ecr.aws/zinclabs/o2-sre-agent:latest`
+**Docker Image:** `ghcr.io/openobserve/o2-ai:v1.1.0`
 
 #### Step 1: Create Kubernetes Secret
 
@@ -243,7 +242,7 @@ stringData:
 kubectl apply -f secret.yaml
 ```
 
-#### Step 2: Deploy SRE Agent
+#### Step 2: Deploy AutoInvestigate
 
 ```yaml
 apiVersion: apps/v1
@@ -263,25 +262,25 @@ spec:
     spec:
       containers:
       - name: o2-sre-agent
-        image: public.ecr.aws/zinclabs/o2-sre-agent:latest
+        image: ghcr.io/openobserve/o2-ai:v1.1.0
         ports:
         - containerPort: 8000
           name: http
 
         env:
         # Server Configuration
-        - name: O2_SRE_HOST
+        - name: O2_AI_HOST
           value: "0.0.0.0"
-        - name: O2_SRE_PORT
+        - name: O2_AI_PORT
           value: "8000"
-        - name: O2_SRE_LOG_LEVEL
+        - name: O2_AI_LOG_LEVEL
           value: "INFO"
 
         # AI Provider Configuration
         - name: O2_AI_PROVIDER
           value: "anthropic"
         - name: O2_AI_MODEL
-          value: "claude-sonnet-4-5-20250929"
+          value: "claude-sonnet-4-6"
         - name: O2_AI_API_KEY
           valueFrom:
             secretKeyRef:
@@ -357,7 +356,6 @@ enterprise:
     # Optional: Incident Management
     O2_INCIDENTS_ENABLED: "true"
     O2_INCIDENTS_RCA_ENABLED: "true"
-    O2_INCIDENTS_ALERT_GRAPH_ENABLED: "true"
 ```
 
 Restart OpenObserve services to apply changes.
@@ -366,7 +364,7 @@ Restart OpenObserve services to apply changes.
 
 For detailed information about all available environment variables and their configurations, refer to the official documentation:
 
-- [SRE Agent Configuration](../administration/configuration/environment-variables.md#sre-agent-configuration)
+- [AutoInvestigate Configuration](../administration/configuration/environment-variables.md#sre-agent-configuration)
 - [AI Integration](../administration/configuration/environment-variables.md#ai-integration)
 - [Incidents and RCA](../administration/configuration/environment-variables.md#incidents-and-rca)
 
@@ -374,14 +372,14 @@ For detailed information about all available environment variables and their con
 
 | Provider | Model | Use Case |
 |----------|-------|----------|
-| **Anthropic** | `claude-3-5-sonnet-20241022` | Best reasoning, complex analysis (Recommended) |
+| **Anthropic** | `claude-sonnet-4-6` | Best reasoning, complex analysis (Recommended) |
 | **OpenAI** | `gpt-4-turbo`, `gpt-4o` | Wide compatibility, strong performance |
 | **Google Gemini** | `gemini-1.5-pro` | Cost-effective option |
 
 **Configuration:**
 ```yaml
 O2_AI_PROVIDER: "anthropic"  # or "openai", "gemini"
-O2_AI_MODEL: "claude-3-5-sonnet-20241022"
+O2_AI_MODEL: "claude-sonnet-4-6"
 O2_AI_API_KEY: "your-api-key"
 ```
 
@@ -402,7 +400,7 @@ aiGateway:
   port: 80
 
 enterprise:
-  sreagent:
+  o2ai:
     enabled: true
     # O2_AI_PROVIDER not needed
     # Gateway settings auto-configured
@@ -412,7 +410,7 @@ enterprise:
 
 ```yaml
 enterprise:
-  sreagent:
+  o2ai:
     enabled: true
     config:
       O2_AI_GATEWAY_ENABLED: "true"
@@ -424,17 +422,17 @@ enterprise:
 
 ```yaml
 enterprise:
-  sreagent:
+  o2ai:
     enabled: true
     config:
       O2_AI_PROVIDER: "anthropic"
-      O2_AI_MODEL: "claude-sonnet-4-5-20250929"
+      O2_AI_MODEL: "claude-sonnet-4-6"
       # No gateway configuration
 ```
 
 ## MCP Validation & Security
 
-Model Context Protocol (MCP) handles communication between the SRE Agent and OpenObserve. Validation ensures secure and reliable AI tool execution.
+Model Context Protocol (MCP) handles communication between AutoInvestigate and OpenObserve. Validation ensures secure and reliable AI tool execution.
 
 **Recommended for Production:**
 - Enable all validation settings (`O2_MCP_VALIDATION_ENABLED: "true"`)
@@ -450,17 +448,17 @@ O2_MCP_USERNAME: "root@example.com"
 O2_MCP_PASSWORD: "SecurePassword123"
 ```
 
-## Using the AI Assistant
+## Using Autobot
 
 ### Access
 
 1. Log into OpenObserve
-2. Click the AI Assistant icon in the sidebar
-![AI Assistant in OpenObserve](../images/ai-assistant-in-o2.gif)
+2. Click the **Autobot** icon in the top bar and ask a question about your data
+![Autobot panel answering a question about a log stream](../images/ai-assistant-in-o2-v3.png)
 
 
-3. Navigate to Incidents page in OpenObserve side-menu
-![Incidents UI in OpenObserve](../images/incidents-in-openobserve.gif)
+3. Navigate to **Reliability > Incidents** in the OpenObserve side menu
+![Incidents list with resolved incidents](../images/incidents-in-openobserve-v2.png)
 
 
 
@@ -492,7 +490,7 @@ Why is the database connection pool exhausted?
 
 ## Persistent chat history and sharing
 
-With chat persistence enabled, OpenObserve stores AI Assistant conversations on the server. A chat survives a browser refresh, can be reopened from any device, and keeps running on the server if you close the tab mid-answer. Persisted chats can also be shared with teammates or, optionally, through public links.
+With chat persistence enabled, OpenObserve stores Autobot conversations on the server. A chat survives a browser refresh, can be reopened from any device, and keeps running on the server if you close the tab mid-answer. Persisted chats can also be shared with teammates or, optionally, through public links.
 
 ### Enable chat persistence
 
@@ -500,35 +498,35 @@ Chat persistence is off by default. To turn it on, set these variables on OpenOb
 
 | Environment Variable | Required value | Description |
 |----------------------|----------------|-------------|
-| O2_AI_CHAT_PERSISTENCE_ENABLED | `true` | Turns on server-side chat persistence. Takes effect only when the AI Assistant is enabled and an SRE Agent URL is configured. |
-| O2_AI_INTERNAL_SECRET | a shared secret | Sent to the SRE Agent on persisted chat turns and restores. It must equal the agent's `O2_INTERNAL_API_SECRET`; without it, persisted turns fail with `internal_secret_required`. |
+| O2_AI_CHAT_PERSISTENCE_ENABLED | `true` | Turns on server-side chat persistence. Takes effect only when Autobot is enabled and an AutoInvestigate URL is configured. |
+| O2_AI_INTERNAL_SECRET | a shared secret | Sent to AutoInvestigate on persisted chat turns and restores. It must equal the agent's `O2_INTERNAL_API_SECRET`; without it, persisted turns fail with `internal_secret_required`. |
 
 Conversation events are stored in the `_o2_ai_chat_events` stream of each organization.
 
 ### Browse and reopen chats
 
-- In the AI Assistant panel, open the chat history dropdown to search your previous chats, reopen one, share it, or delete it.
+- In the Autobot panel, open **Chats** to search your previous chats, reopen one, share it, or delete it.
 - On the home page, the **Chats** panel lists the same history.
 
 When you reopen a chat, its transcript is restored from storage. If a turn was still running when you left, it continues on the server and the reply is there when you come back.
 
 ### Share a chat
 
-1. Open the chat and click **Share** in the AI Assistant header, or click **Share** next to the chat in the history list.
+1. Open the chat and click **Share** in the Autobot header, or click **Share** next to the chat in the history list.
 2. In the **Share chat** dialog, choose:
-    - **Mode**: **Snapshot** freezes the chat at the latest finished message (use **Refresh snapshot** to update it later). **Live** always shows the latest finished messages.
-    - **Who can view**: **Organization** limits the link to signed-in members of the organization who have access to shared chats. **Public link** lets anyone with the link read the chat without signing in; it appears only when public links are enabled (see [Public links](#public-links)).
+    - **Mode**: **Snapshot** freezes the chat at the latest finished message (use **Update snapshot** to update it later). **Live** always shows the latest finished messages.
+    - **Who can open**: **Organization** limits the link to signed-in members of the organization who have access to shared chats. **Anyone with the link** lets anyone who has the link read the chat without signing in; it appears only when public links are enabled (see [Public links](#public-links)).
     - **Expires**: from **In 1 hour** to **In 1 year**, or **Never**.
     - **Hide tool inputs and outputs**: viewers see the answers and which tools ran, but not the tool data. This is on by default for public links.
-3. Click **Create link**, then **Copy link**.
+3. Click **Create and copy link**, or **Create live link and copy** for a live link.
 
-The dialog also lists the chat's **Active links**, where you can switch a link between snapshot and live, show or hide tool data, or **Revoke** it. Deleting a chat revokes all of its links. To see every link you have created, click **Shared by me** in the **Chats** panel on the home page; organization admins can switch to **All in organization** to see every shared chat.
+The dialog also lists the chat's active links, where you can switch a link between snapshot and live, show or hide tool data, or **Revoke** it. Deleting a chat revokes all of its links. To see every link you have created, open **Shared links** from the **Chats** list menu and choose **Mine**, or **All in organization** (admins only) to see every shared chat.
 
 :::warning[Warning]
 Unless you hide them, shared chats include every tool input and output from the conversation, and anyone who can open the link can read them.
 :::
 
-A recipient opens the link to see a read-only copy of the chat, and can click **Fork into my chats** to continue the conversation in their own history.
+A recipient opens the link to see a read-only copy of the chat, and can click **Continue in my chats** to continue the conversation in their own history.
 
 ### Permissions
 
@@ -546,21 +544,22 @@ Sharing is controlled by the **AI Chat Sharing** permission (`ai_chat_share` in 
 
 ### Public links
 
-Public links are disabled by default; the **Public link** option and the public route exist only when they are turned on:
+Chat sharing and public links are disabled by default. The **Anyone with the link** option and the public route exist only when both `ZO_AI_CHAT_SHARING_ENABLED` and `ZO_PUBLIC_AI_CHAT_ENABLED` are on:
 
 | Environment Variable | Default | Description |
 |----------------------|---------|-------------|
-| ZO_PUBLIC_AI_CHAT_ENABLED | false | Allows AI chats to be shared through public, unauthenticated links. Requires chat persistence. |
+| ZO_AI_CHAT_SHARING_ENABLED | false | Allows AI chats to be shared with organization members and through public links. Requires chat persistence. |
+| ZO_PUBLIC_AI_CHAT_ENABLED | false | Allows AI chats to be shared through public, unauthenticated links. Requires chat persistence and `ZO_AI_CHAT_SHARING_ENABLED`. |
 | ZO_PUBLIC_AI_CHAT_RPM | 60 | Per-IP requests-per-minute limit on the public shared-chat route (`0` disables the limit). |
 | ZO_PUBLIC_AI_CHAT_MAX_EXPIRY_DAYS | 90 | Longest expiry a public link may have. Public links must expire; `0` means 90, and the maximum is 365. |
 
 ### High availability
 
-With `O2_AI_HA_ENABLED=true`, OpenObserve routes AI requests to SRE Agent replicas registered in NATS instead of `O2_AGENT_URL`. Each persisted chat session is owned by one replica. If that replica goes down, the next turn waits up to `O2_AI_CHAT_OWNER_WAIT_SECS` for another replica to take over, then restores the session's stored history into it so the conversation continues.
+With `O2_AI_HA_ENABLED=true`, OpenObserve routes AI requests to AutoInvestigate replicas registered in NATS instead of `O2_AGENT_URL`. Each persisted chat session is owned by one replica. If that replica goes down, the next turn waits up to `O2_AI_CHAT_OWNER_WAIT_SECS` for another replica to take over, then restores the session's stored history into it so the conversation continues.
 
 ### Turn outcomes and limits
 
-Every persisted turn ends as **completed**, **cancelled**, **failed**, **interrupted** (no response from the SRE Agent for 45 seconds), or **deleted**. Active persisted turns are capped on each node: by default 3 per user, 50 per organization, and 200 in total. A request over a limit is rejected with HTTP `429` and the code `turn_limit`.
+Every persisted turn ends as **completed**, **cancelled**, **failed**, **interrupted** (no response from AutoInvestigate for 45 seconds), or **deleted**. Active persisted turns are capped on each node: by default 3 per user, 50 per organization, and 200 in total. A request over a limit is rejected with HTTP `429` and the code `turn_limit`.
 
 ### Chat persistence tuning
 
@@ -587,13 +586,13 @@ These optional variables tune persistence. The defaults suit most deployments.
 
 :::accordion[Common issues and fixes]
 
-1. **SRE Agent Pod Not Starting**
+1. **AutoInvestigate Pod Not Starting**
 
     Check pod status:
 
     ```bash
-    kubectl get pods -n openobserve | grep sreagent
-    kubectl logs -n openobserve deployment/openobserve-sreagent --tail=100
+    kubectl get pods -n openobserve | grep o2ai
+    kubectl logs -n openobserve deployment/openobserve-o2ai --tail=100
     ```
 
     Common causes:
@@ -606,23 +605,23 @@ These optional variables tune persistence. The defaults suit most deployments.
 
     ```bash
     # Check API key exists
-    kubectl get secret -n openobserve openobserve-auth -o jsonpath='{.data.O2_AI_API_KEY}' | base64 -d
+    kubectl get secret -n openobserve openobserve -o jsonpath='{.data.O2_AI_API_KEY}' | base64 -d
 
     # Check environment variables
-    kubectl exec -n openobserve deployment/openobserve-sreagent -- env | grep O2_
+    kubectl exec -n openobserve deployment/openobserve-o2ai -- env | grep O2_
     ```
 
-2. **AI Assistant Not Responding**
+2. **Autobot Not Responding**
 
     Check connectivity:
 
     ```bash
     # Health check
     kubectl exec -n openobserve deployment/openobserve-router -- \
-      curl -s http://openobserve-sreagent:8000/health
+      curl -s http://openobserve-o2ai:8000/health
 
     # Check logs
-    kubectl logs -n openobserve deployment/openobserve-sreagent --tail=50
+    kubectl logs -n openobserve deployment/openobserve-o2ai --tail=50
     ```
 
     Common causes:
@@ -638,10 +637,10 @@ These optional variables tune persistence. The defaults suit most deployments.
 
     ```bash
     # Check O2_TOOL_API_URL
-    kubectl exec -n openobserve deployment/openobserve-sreagent -- env | grep O2_TOOL_API_URL
+    kubectl exec -n openobserve deployment/openobserve-o2ai -- env | grep O2_TOOL_API_URL
 
     # Test connectivity
-    kubectl exec -n openobserve deployment/openobserve-sreagent -- \
+    kubectl exec -n openobserve deployment/openobserve-o2ai -- \
       curl -s http://openobserve-router:5080/api/default/mcp
     ```
 
@@ -667,7 +666,7 @@ These optional variables tune persistence. The defaults suit most deployments.
     kubectl get svc -n <gateway-namespace> | grep ai-gateway
 
     # Test connectivity
-    kubectl exec -n openobserve deployment/openobserve-sreagent -- \
+    kubectl exec -n openobserve deployment/openobserve-o2ai -- \
       curl -s http://ai-gateway:80
     ```
 
@@ -687,10 +686,10 @@ These optional variables tune persistence. The defaults suit most deployments.
     Check configuration:
 
     ```bash
-    kubectl get configmap -n openobserve openobserve-config -o yaml | grep O2_INCIDENTS
+    kubectl get configmap -n openobserve openobserve -o yaml | grep O2_INCIDENTS
     ```
 
-    Required settings (in OpenObserve, not SRE Agent):
+    Required settings (in OpenObserve, not AutoInvestigate):
 
     ```yaml
     O2_AI_ENABLED: "true"
@@ -707,7 +706,7 @@ These optional variables tune persistence. The defaults suit most deployments.
 - **High Availability**: Deploy with 2+ replicas; enable HPA for auto-scaling in production
 - **Logging**: Use `INFO` level for production, `DEBUG` only when troubleshooting
 - **Cost Optimization**: Use AI Gateway with caching to reduce API calls; choose cost-effective models for simple queries
-- **Updates**: Keep SRE Agent image updated; test in non-production environments first
+- **Updates**: Keep the AutoInvestigate (`o2-sre-agent`) image updated; test in non-production environments first
 
 
 
@@ -715,17 +714,17 @@ These optional variables tune persistence. The defaults suit most deployments.
 
 ```bash
 # Check pod and logs
-kubectl get pods -n openobserve | grep sreagent
-kubectl logs -n openobserve deployment/openobserve-sreagent --tail=100
+kubectl get pods -n openobserve | grep o2ai
+kubectl logs -n openobserve deployment/openobserve-o2ai --tail=100
 
 # Verify configuration (redact sensitive data)
-kubectl get configmap -n openobserve openobserve-config -o yaml | grep O2_
+kubectl get configmap -n openobserve openobserve -o yaml | grep O2_
 ```
 
 
 ## Next steps
 
-- [Model Context Protocol (MCP)](../integration/ai/mcp/index.md): connect IDEs and agents to OpenObserve through the SRE Agent.
+- [Model Context Protocol (MCP)](../integration/ai/mcp/index.md): connect IDEs and agents to OpenObserve through AutoInvestigate.
 - [AI Integration env vars](../administration/configuration/environment-variables.md#ai-integration): full reference for AI-related settings.
 - [Incidents and RCA env vars](../administration/configuration/environment-variables.md#incidents-and-rca): tune incident detection and root cause analysis.
 
@@ -733,4 +732,4 @@ kubectl get configmap -n openobserve openobserve-config -o yaml | grep O2_
 **Need some help?**
 
 - Join our [Community Slack](https://short.openobserve.ai/community) 
-- Or [Contact support](https://openobserve.ai/contactus/)
+- Or [Contact support](https://openobserve.ai/contact-us/)

@@ -31,11 +31,11 @@ Get started with OpenObserve observability platform for logs, metrics, and trace
 
 :::accordion[Step 2: Get Your Ingestion Credentials]
 
-1. After logging in, navigate to the **Data Sources** section in the sidebar
+1. After logging in, select **Data** in the sidebar to open the **Data sources** page
 
-    ![Ingestion](./images/quickstart/ingestion_credentials.png)
+    ![Ingestion](./images/quickstart/ingestion_credentials-v2.png)
 
-2. Copy the provided cURL command - it contains your unique credentials
+2. Copy the provided cURL command - it contains your unique credentials. The ingestion token stays hidden on screen but is included when you copy
 3. Your endpoint will look like: `https://api.openobserve.ai/api/[YOUR_ORG]/default/_json`
 
 You are ready to ingest data. Now head over to [Load sample data](#load-sample-data) section.
@@ -55,26 +55,28 @@ Choose self-hosted if you need:
 
 You'll need to set root user credentials (ZO_ROOT_USER_EMAIL and ZO_ROOT_USER_PASSWORD) on first startup only. They are not required for subsequent runs.
 
+In the commands below, replace `<YOUR_PASSWORD>` with a password of your own. It must be 8 to 128 characters long and contain at least one lowercase letter, one uppercase letter, one digit, and one special character, otherwise OpenObserve does not start.
+
 :::::tabs
 ::::tab[Windows]
 
 **Download and Install**
 
-1. Download Binaries from [downloads page](https://openobserve.ai/downloads)
+1. Download Binaries from [downloads page](https://openobserve.ai/downloads/)
 2. Open Command Prompt or PowerShell as Administrator
 3. Run the following commands:
 
 ```cmd
 #command prompt
 set ZO_ROOT_USER_EMAIL=root@example.com
-set ZO_ROOT_USER_PASSWORD=Complexpass#123
+set ZO_ROOT_USER_PASSWORD=<YOUR_PASSWORD>
 openobserve.exe
 ```
 
 ```powershell
 #powershell
 $env:ZO_ROOT_USER_EMAIL="root@example.com"
-$env:ZO_ROOT_USER_PASSWORD="Complexpass#123"
+$env:ZO_ROOT_USER_PASSWORD="<YOUR_PASSWORD>"
 .\openobserve.exe
 ```
 
@@ -84,13 +86,13 @@ You can set email and password based on your preference
 ::::
 ::::tab[MacOS/Linux Binaries]
 
-1. Download the appropriate binary from our [downloads page](https://openobserve.ai/downloads)
+1. Download the appropriate binary from our [downloads page](https://openobserve.ai/downloads/)
 2. Make it executable: `chmod +x openobserve`
 3. Run with environment variables as shown:
 
 ```bash
 # Run OpenObserve
-ZO_ROOT_USER_EMAIL="root@example.com" ZO_ROOT_USER_PASSWORD="Complexpass#123" ./openobserve
+ZO_ROOT_USER_EMAIL="root@example.com" ZO_ROOT_USER_PASSWORD="<YOUR_PASSWORD>" ./openobserve
 ```
 
 :::note[Note]
@@ -112,14 +114,14 @@ Docker images are available at:
 **Linux/macOS:**
 
 ```bash
-docker run -v $PWD/data:/data -e ZO_DATA_DIR="/data" -p 5080:5080 -e ZO_ROOT_USER_EMAIL="root@example.com" -e ZO_ROOT_USER_PASSWORD="Complexpass#123" o2cr.ai/openobserve/openobserve-enterprise:latest
+docker run -v $PWD/data:/data -e ZO_DATA_DIR="/data" -p 5080:5080 -e ZO_ROOT_USER_EMAIL="root@example.com" -e ZO_ROOT_USER_PASSWORD="<YOUR_PASSWORD>" o2cr.ai/openobserve/openobserve-enterprise:latest
 ```
 
 **Windows:**
 
 ```cmd
 # Windows Command Prompt
-docker run -d --name openobserve -v %cd%/openobserve-data:/data -e ZO_DATA_DIR="/data" -e ZO_ROOT_USER_EMAIL="root@example.com" -e ZO_ROOT_USER_PASSWORD="Complexpass#123" -p 5080:5080 o2cr.ai/openobserve/openobserve-enterprise:latest
+docker run -d --name openobserve -v %cd%/openobserve-data:/data -e ZO_DATA_DIR="/data" -e ZO_ROOT_USER_EMAIL="root@example.com" -e ZO_ROOT_USER_PASSWORD="<YOUR_PASSWORD>" -p 5080:5080 o2cr.ai/openobserve/openobserve-enterprise:latest
 ```
 
 **Docker Image Options:**
@@ -167,7 +169,7 @@ aws ecr-public get-login-password --region us-east-1 | docker login --username A
 After installation, verify OpenObserve is running:
 
 1. Open your browser and navigate to:
-    - **Self-hosted**: [http://localhost:5080](http://localhost:5080)
+    - **Self-hosted**: `http://localhost:5080`
     - **Cloud**: [https://cloud.openobserve.ai](https://cloud.openobserve.ai)
 
 2. Log in with your credentials:
@@ -205,7 +207,7 @@ https://api.openobserve.ai/api/YOUR_ORG/default/_json \
 
 **For Self-Hosted Installation**:
 ```bash
-curl -u "root@example.com:Complexpass#123" \
+curl -u "root@example.com:<YOUR_PASSWORD>" \
 -H "Content-Type: application/json" \
 http://localhost:5080/api/default/default/_json \
 -d "@k8slog_json.json"
@@ -237,7 +239,7 @@ Now let's explore the data you just loaded.
 2. Click on **Logs** in the left sidebar
 3. Select **default** from the stream dropdown (top-left)
 
-![Logs page](./images/quickstart/logs_page.png)
+![Logs page](./images/quickstart/logs_page-v2.png)
 :::
 
 
@@ -257,6 +259,7 @@ Now let's explore the data you just loaded.
 - **Application logs**: Use our [logging libraries](./ingestion/logs/otlp.md) for your applications
 - **Metrics**: Set up [Prometheus integration](./ingestion/metrics/prometheus.md) 
 - **Traces**: Configure [OpenTelemetry](./ingestion/traces/opentelemetry.md) for distributed tracing
+- **Home page**: See what the [Home overview](./home-overview.md) shows once your data arrives
 
 
 ## Troubleshooting Common Issues
@@ -292,4 +295,4 @@ Now let's explore the data you just loaded.
 **Need some help?**
 
 - Join our [Community Slack](https://short.openobserve.ai/community) 
-- Or [Contact support](https://openobserve.ai/contactus/)
+- Or [Contact support](https://openobserve.ai/contact-us/)

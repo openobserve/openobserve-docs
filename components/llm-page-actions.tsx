@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { BASE_PATH, SITE_URL } from '@/lib/constants';
+import { BASE_PATH, markdownUrl } from '@/lib/constants';
 
 /**
  * "Copy page / open in an LLM" actions, ported from `docs/js/llm-page-actions.js`.
@@ -23,7 +23,7 @@ export function LlmPageActions({
   const [copied, setCopied] = useState(false);
 
   const mdUrl = `${BASE_PATH}/${markdownPath}`;
-  const absoluteMdUrl = `${SITE_URL}${mdUrl}`;
+  const absoluteMdUrl = markdownUrl(markdownPath);
   const prompt = `Read ${absoluteMdUrl} so I can ask questions about it.`;
 
   const copyPage = async () => {
@@ -58,7 +58,11 @@ export function LlmPageActions({
         </Icon>
         {copied ? 'Copied' : 'Copy page'}
       </button>
-      <ActionLink href={mdUrl}>View Markdown</ActionLink>
+      {/* nofollow: the .md twin is for readers and LLMs, not a page to crawl.
+          The edge also sends `X-Robots-Tag: noindex, nofollow` on every .md. */}
+      <ActionLink href={mdUrl} nofollow>
+        View Markdown
+      </ActionLink>
       <ActionLink href={`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`}>Open in ChatGPT</ActionLink>
       <ActionLink href={`https://claude.ai/new?q=${encodeURIComponent(prompt)}`}>Open in Claude</ActionLink>
     </div>
@@ -68,9 +72,22 @@ export function LlmPageActions({
 const actionClass =
   'inline-flex items-center gap-1.5 transition-colors hover:text-fd-foreground';
 
-function ActionLink({ href, children }: { href: string; children: ReactNode }) {
+function ActionLink({
+  href,
+  nofollow = false,
+  children,
+}: {
+  href: string;
+  nofollow?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={actionClass}>
+    <a
+      href={href}
+      target="_blank"
+      rel={nofollow ? 'nofollow noopener noreferrer' : 'noopener noreferrer'}
+      className={actionClass}
+    >
       <Icon>
         <path d="M15 3h6v6" />
         <path d="M10 14 21 3" />

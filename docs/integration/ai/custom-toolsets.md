@@ -1,13 +1,13 @@
 ---
 title: Custom AI Toolsets
-description: "Extend the OpenObserve AI agent with organization-scoped custom toolsets: MCP servers, CLI tools, Markdown skills, and generic configs for the SRE Agent."
+description: "Extend OpenObserve AI with custom toolsets for your organization, including MCP servers, CLI tools, Markdown skills, and configs for AutoInvestigate (AI SRE)."
 ---
 
 # Custom AI Toolsets
 
-Custom AI Toolsets let you define organization-scoped tools and skills that the OpenObserve AI agent loads into its set of available capabilities, so the SRE Agent and AI Assistant can act on systems and knowledge specific to your environment.
+Custom AI Toolsets let you define organization-scoped tools and skills that the OpenObserve AI agent loads into its set of available capabilities, so AutoInvestigate (AI SRE) and Autobot can act on systems and knowledge specific to your environment.
 
-> **Enterprise feature.**
+> **Enterprise feature.** Self-hosted Enterprise edition only; not available in OpenObserve Cloud or the open-source edition.
 
 ## Overview
 
@@ -48,34 +48,34 @@ A `generic` toolset holds a free-form JSON configuration. Use it when the agent 
 
 ## Managing toolsets
 
-Manage toolsets from the OpenObserve UI under **Management > AI Toolsets**.
+Manage toolsets from the **AI Toolsets** page in the OpenObserve UI. The page has no entry in the **Settings** menu; open it at `https://<your-openobserve-host>/web/settings/ai_toolsets?org_identifier=<your-org>`.
 
 ### Create a toolset
 
-1. Go to **Management > AI Toolsets**.
-2. Click **Create**.
+1. Open the **AI Toolsets** page.
+2. Click **New AI Toolset**.
 3. Enter a **Name** for the toolset. The name must be unique within the organization.
-4. Select the **Kind**: `mcp`, `cli`, `skill`, or `generic`.
+4. Select the **Type**: **MCP Server**, **CLI Tool**, or **Skill**. The `generic` kind can only be created through the API.
 5. Optionally enter a **Description**.
 6. Fill in the kind-specific configuration. See [Toolset kinds](#toolset-kinds) for the fields each kind expects.
 7. Click **Save**.
 
 ### Edit a toolset
 
-1. Go to **Management > AI Toolsets**.
-2. Select the toolset you want to change.
+1. Open the **AI Toolsets** page.
+2. Click **Edit** on the toolset you want to change.
 3. Update the description or configuration. When you provide new configuration data, it fully replaces the existing configuration.
-4. Click **Save**.
+4. Click **Update**.
 
 ### Delete a toolset
 
-1. Go to **Management > AI Toolsets**.
-2. Select the toolset you want to remove.
-3. Click **Delete** and confirm. Deletion is permanent.
+1. Open the **AI Toolsets** page.
+2. Click **Delete** on the toolset you want to remove.
+3. Confirm. Deletion is permanent.
 
 ## How toolsets are used
 
-When a request reaches the AI agent through a chat session or an RCA trigger, OpenObserve loads the organization's toolsets and includes them with the request to the SRE Agent. The agent then has those tools available while it works on the request. This means changes you make to an organization's toolsets apply to subsequent agent requests for that organization.
+When a request reaches the AI agent through a chat session or an RCA trigger, OpenObserve loads the organization's toolsets and includes them with the request to AutoInvestigate. The agent then has those tools available while it works on the request. This means changes you make to an organization's toolsets apply to subsequent agent requests for that organization.
 
 ## API reference
 

@@ -17,7 +17,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const OUT = path.resolve('out');
-const BASE_PATH = '/docs';
+// Served path: `/docs/pr-<n>` in a PR preview. Absolute openobserve.ai links
+// always use the production path, CANONICAL_BASE_PATH. See lib/constants.ts.
+const BASE_PATH = process.env.NEXT_PUBLIC_DOCS_BASE_PATH || '/docs';
+const CANONICAL_BASE_PATH = '/docs';
 const SITE_HOST = 'openobserve.ai';
 
 if (!fs.existsSync(OUT)) {
@@ -87,8 +90,9 @@ for (const file of files) {
       // Only our own docs paths are checkable; the marketing site and third
       // parties are out of scope for a static check.
       if (url.hostname !== SITE_HOST && !url.hostname.endsWith(`.${SITE_HOST}`)) continue;
-      if (url.pathname !== BASE_PATH && !url.pathname.startsWith(`${BASE_PATH}/`)) continue;
-      if (!resolves(url.pathname)) report('stale absolute URL', url.pathname, pageUrl);
+      if (url.pathname !== CANONICAL_BASE_PATH && !url.pathname.startsWith(`${CANONICAL_BASE_PATH}/`)) continue;
+      const servedPath = BASE_PATH + url.pathname.slice(CANONICAL_BASE_PATH.length);
+      if (!resolves(servedPath)) report('stale absolute URL', url.pathname, pageUrl);
       continue;
     }
 
