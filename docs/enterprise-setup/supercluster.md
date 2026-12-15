@@ -33,6 +33,26 @@ What stays in each cluster:
 
 One cluster runs the scheduled jobs, such as alerts and reports, for the whole supercluster. The first cluster to start its scheduler with supercluster mode on claims this role. Schedulers in the other clusters do not run these jobs.
 
+## Where OpenFGA and Dex run
+
+OpenObserve copies users, organization memberships and passwords between clusters, so a user can sign in to any cluster. It does not copy RBAC permissions, and it does not copy sign-ins: signing in to the `us1` UI does not sign you in to `eu1`.
+
+**OpenFGA: one for the whole supercluster.** OpenFGA holds the roles, groups and permissions of RBAC, including each user's role in each organization and the owner of each object. Every cluster must use the same OpenFGA server and store. This guide runs it in `us1`.
+
+- If each cluster had its own OpenFGA, a user added or a role granted in one cluster would have no permissions in the others, and only the root user could work there.
+- Turn RBAC on in every cluster or in none. A cluster with RBAC off allows every request, and its users can read the data of every cluster through federated search: the cluster where a search starts checks the user's permissions, and the other clusters do not check them again.
+
+**Dex: one shared Dex, or one in every cluster.** If your users sign in with single sign-on (SSO) through Dex, either works:
+
+| | One shared Dex | One Dex in every cluster |
+|---|---|---|
+| Runs in | One cluster, usually the one that runs OpenFGA | Every cluster |
+| Setup | Register the redirect URL of every cluster with the one Dex client. | Give every Dex the same connectors, and set the same `O2_DEX_CONNECTOR_POLICY` in every cluster. |
+| When the Dex cluster is down | No cluster accepts SSO sign-ins. Users already signed in with SSO lose access when their Dex token expires, after 10 minutes with the chart's default `expiry.idTokens`. Sign-ins with a password keep working. | The other clusters keep accepting SSO sign-ins. |
+| Traffic to the Dex cluster | Sign-ins, token refreshes and a fetch of Dex's signing keys every few minutes. Checking the token of each request stays in the cluster. | None |
+
+We recommend one shared Dex in the cluster that runs OpenFGA. A Dex in every cluster keeps SSO sign-in available when that cluster is down, but the other clusters then already refuse most permission checks, as described in [Before you begin](#before-you-begin). [Set up single sign-on](#set-up-single-sign-on) covers both.
+
 ## Before you begin
 
 You need:
@@ -520,6 +540,100 @@ The `curl` commands below ask for the root password, which keeps it out of your 
 
 To search, see [How to use federated search](../user-guide/data-exploration/federated-search/how-to-use-federated-search.md). In the search API, the optional `regions` and `clusters` fields of the request body limit a search to some members. `clusters` takes cluster names and wins over `regions`. With neither field, the search covers every cluster.
 
+## Set up single sign-on
+
+Skip this section if your users sign in only with passwords. Set up SSO after Step 6: SSO sign-ins create users, and users created before supercluster mode is on are not copied to the other clusters.
+
+[Single Sign-On (SSO)](../user-guide/account-administration/identity-and-access-management/sso.md) describes the Dex configuration and its connectors. The examples below use `<us1-url>` and `<eu1-url>` from Step 6, and `<dex-url>` for the issuer URL of the Dex in `us1`, such as `https://dex.example.com/dex`.
+
+In either setup, give the other SSO settings, such as the chart's `enterprise.dex.parameters`, the same values in every cluster, so that users get the same organization and role whichever cluster they sign in to.
+
+### One shared Dex
+
+1. Run Dex in `us1`, with an ingress that users' browsers and the OpenObserve pods of every cluster can reach at `<dex-url>`. Add the redirect URL of every cluster to the Dex client. Keep the `us1` URL first, because the chart uses the first entry as the redirect URL of `us1` itself. Helm replaces the whole `staticClients` list, so give the complete client:
+
+    ```yaml title="supercluster-us1.yaml"
+    enterprise:
+      dex:
+        enabled: true
+        config:
+          issuer: <dex-url>
+          staticClients:
+            - id: o2-client
+              name: o2-client
+              secret: "<DEX_CLIENT_SECRET>"
+              redirectURIs:
+                - <us1-url>/config/redirect
+                - <eu1-url>/config/redirect
+        parameters:
+          O2_CALLBACK_URL: <us1-url>/web/cb
+    ```
+
+2. In `eu1`, create a Secret with the same client secret, where `DEX_CLIENT_SECRET` holds the `secret` of the Dex client:
+
+    ```bash
+    kubectl --context eu1 -n openobserve create secret generic o2-dex-client \
+      --from-literal=client-secret="$DEX_CLIENT_SECRET"
+    ```
+
+3. Point `eu1` at the Dex of `us1`. `eu1` does not run Dex, but the chart still reads the issuer, the client ID and the redirect and callback URLs of `eu1` from these values:
+
+    ```yaml title="supercluster-eu1.yaml"
+    extraEnv:
+      # keep the entries from Steps 2 and 5, then add:
+      - name: O2_DEX_ENABLED
+        value: "true"
+      - name: O2_DEX_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: o2-dex-client
+            key: client-secret
+
+    enterprise:
+      dex:
+        enabled: false # eu1 uses the Dex of us1
+        config:
+          issuer: <dex-url> # exactly the same URL as in us1
+          staticClients:
+            - id: o2-client
+              redirectURIs:
+                - <eu1-url>/config/redirect
+        parameters:
+          O2_CALLBACK_URL: <eu1-url>/web/cb
+    ```
+
+    Each cluster must redirect to its own URL, because the browser keeps the sign-in state for the cluster where the sign-in started.
+
+4. Upgrade `us1` first, so that Dex accepts the redirect URL of `eu1`, then `eu1`:
+
+    ```bash
+    helm --kube-context us1 -n openobserve upgrade o2 openobserve/openobserve \
+      -f values-us1.yaml -f supercluster-us1.yaml
+    wait_o2 us1
+    helm --kube-context eu1 -n openobserve upgrade o2 openobserve/openobserve \
+      -f values-eu1.yaml -f supercluster-eu1.yaml
+    wait_o2 eu1
+    ```
+
+5. Open `<eu1-url>` and sign in with SSO. Then sign in to `<us1-url>` as the root user and check that the user appears under **IAM** > **Users**.
+
+### One Dex in every cluster
+
+Run Dex in each cluster as for a standalone install, with the same connectors under the same connector `id`s. Register the callback URL of each Dex, `<dex-url>/callback` of that Dex, with your identity provider.
+
+OpenObserve records each SSO user's identity together with an issuer. By default the issuer contains the Dex URL, so each cluster's Dex gives the same person a different identity. The second cluster that the person signs in to then asks them to confirm by an emailed link or, without email set up, refuses the sign-in. To prevent this, add `O2_DEX_CONNECTOR_POLICY` to the `extraEnv` list of both supercluster files, with the same value: an entry for every connector, each with an explicit `issuer`:
+
+```yaml
+extraEnv:
+  # keep the existing entries, then add:
+  - name: O2_DEX_CONNECTOR_POLICY
+    value: '[{"id": "ldap", "issuer": "https://sso.example.com"}]'
+```
+
+- The `issuer` can be any fixed string, such as the URL of your identity provider.
+- Set it before anyone signs in with SSO. Changing the issuer later gives existing SSO users a new identity, and their sign-ins can be refused.
+- An entry also limits its connector. SSO claims can no longer add users to the `_meta` organization unless the entry sets `"may_grant_meta": true`, and the optional `domains`, `orgs` and `max_role` fields limit it further.
+
 ## Operate the supercluster
 
 - **Upgrades.** Upgrade all clusters to the same version in one maintenance window. A cluster that runs an older version skips the configuration changes it cannot read, and they are not sent again.
@@ -540,6 +654,8 @@ To search, see [How to use federated search](../user-guide/data-exploration/fede
 | A federated search fails with a `connect err` for another cluster in the querier logs. | This cluster cannot reach the other cluster's `O2_SUPER_CLUSTER_PUBLIC_ADDR` and `O2_SUPER_CLUSTER_PUBLIC_PORT`. | Test the address with `nc` as in Step 3, and check the firewall rules and DNS between the clusters. |
 | Users have the right permissions in `us1` but not in `eu1`. | `eu1` checks permissions against another OpenFGA, or created its own OpenFGA store because `us1` had not published its store yet. | Check `O2_OPENFGA_BASE_URL` of `eu1`. Then compare the `store_id` from the Step 5 check with the `Caching store id` line that `eu1` pods log when they start. A cluster keeps the store it created, so different IDs mean `eu1` has its own store; fixing that is not covered by this guide. |
 | **Management** > **Nodes** lists nodes of another cluster under this cluster's name. | Two clusters share a `ZO_NATS_PREFIX`. | Give each cluster its own prefix. Nodes of other clusters listed under their own cluster name are expected. |
+| SSO sign-in to `eu1` stops at a Dex error about the redirect URL. | The Dex client does not list the redirect URL of `eu1`. | Add `<eu1-url>/config/redirect` to `redirectURIs` in `us1` and upgrade `us1`. |
+| SSO users can sign in to one cluster, but another asks them to confirm by email or refuses them. | The clusters see different identities for the same person, because they use different Dex URLs or connector issuers. | Use the same Dex issuer URL in every cluster, or set the same `O2_DEX_CONNECTOR_POLICY` in every cluster as in [One Dex in every cluster](#one-dex-in-every-cluster). |
 
 ## Configuration reference
 
@@ -555,6 +671,8 @@ Other settings that a supercluster depends on:
 | `ZO_ROOT_USER_EMAIL`, `ZO_ROOT_USER_PASSWORD` | The same in every cluster. |
 | `ZO_NATS_QUEUE_MAX_SIZE` | Sized so that every queue fits in JetStream storage. See Step 2. |
 | `O2_OPENFGA_BASE_URL` | The same OpenFGA in every cluster that uses RBAC. |
+| `O2_DEX_BASE_URL` | With one shared Dex, the same issuer URL in every cluster. |
+| `O2_DEX_CONNECTOR_POLICY` | The same in every cluster. With a Dex in every cluster, an explicit `issuer` for every connector. |
 
 For all other settings, see [Environment variables](../administration/configuration/environment-variables.md).
 
