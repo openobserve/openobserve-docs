@@ -323,7 +323,7 @@ In high-load environments, alerts or reports can run large, resource-intensive q
 | ZO_ROOT_USER_TOKEN     | -             | Root user token.                       |
 | ZO_CLI_USER_COOKIE     | -             | Cookie value used by the CLI user.     |
 | ZO_COOKIE_MAX_AGE      | 2592000       | Cookie max age in seconds.             |
-| ZO_EXT_AUTH_SALT       | openobserve   | Salt used for external authentication. |
+| ZO_EXT_AUTH_SALT       |    | Salt for credentials derived from user passwords, such as presigned links, 16 to 48 bytes. When empty, a new install generates one and stores it in the metadata database; older installs keep the legacy salt `openobserve`. In a supercluster, set the same value in every cluster. |
 
 
 
@@ -606,16 +606,19 @@ When set to false, nodes rely on slower failure detection mechanisms and continu
 
 ## Super-Cluster
 
-> The following environment variables are available only in the Enterprise edition.
+> The following environment variables are available only in the Enterprise edition. For the full procedure, see [Supercluster setup](../../enterprise-setup/supercluster.md).
 
 
 | Environment Variable         | Default Value | Description                                     |
 | ---------------------------- | -------------  | ----------------------------------------------- |
-| O2_SUPER_CLUSTER_ENABLED     | false  | Indicates if super cluster is enabled.          |
-| O2_SUPER_CLUSTER_REGION      | default   | Region of super cluster.                        |
-| O2_SUPER_CLUSTER_PUBLIC_ADDR | | Public address of super cluster.                |
-| O2_SUPER_CLUSTER_PUBLIC_PORT |  | Public port of super cluster (in case of gRPC). |
-| O2_SUPER_CLUSTER_GRPC_TOKEN  |  | gRPC token.                                     |
+| O2_SUPER_CLUSTER_ENABLED     | false  | Turns on supercluster mode.          |
+| O2_SUPER_CLUSTER_REGION      | default   | Region of this cluster, shown in the Region selector.                        |
+| O2_SUPER_CLUSTER_PUBLIC_ADDR | | Host name or IP address that other clusters use to reach this cluster's queriers over gRPC. When empty, each querier registers its own pod IP. |
+| O2_SUPER_CLUSTER_PUBLIC_PORT |  | Port for `O2_SUPER_CLUSTER_PUBLIC_ADDR`. When empty, `ZO_GRPC_PORT` is used. |
+| O2_SUPER_CLUSTER_GRPC_TOKEN  |  | Token that other clusters send when they call this cluster. Required when supercluster mode is on. |
+| O2_SUPER_CLUSTER_CACHE_INTERVAL | 0 | Seconds between refreshes of the cached list of member clusters. `0` uses `ZO_NODE_HEARTBEAT_TTL`. |
+| O2_SUPER_CLUSTER_HEARTBEAT_NODE_NUM | 1 | Number of queriers in each querier role group that keep this cluster's registration alive. |
+| O2_ENRICHMENT_TABLE_GET_REGION | | Region to load enrichment table data from. When empty, all regions are used. See [Enrichment tables](../../user-guide/data-processing/enrichment-tables/enrichment-table-upload-recovery.md#region-based-caching-in-multi-region-super-clusters). |
 
 ## Work groups
 > The following environment variables are available only in the Enterprise edition. They replace the removed `O2_SEARCH_GROUP_*` settings. See [Work group](../../user-guide/account-administration/work-group-v2.md) for how queries are classified and admitted, and for the slot-based admission settings.
