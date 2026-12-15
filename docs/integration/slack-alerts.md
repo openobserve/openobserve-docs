@@ -9,7 +9,7 @@ With the Slack app connected, OpenObserve turns each alert firing into a Slack m
 
 ## Add a Slack app destination
 
-A Slack app destination posts alert notifications to Slack as interactive messages. Open **Alerts > Destinations**, click **Add Destination**, and pick the **Slack app** tile (tagged **Recommended for alert response**). Choose a **Workspace** and a **Channel**, then set:
+A Slack app destination posts alert notifications to Slack as interactive messages. Open **Reliability > Notification Destinations**, click **New destination**, and pick the **Slack app** tile. Choose a **Workspace** and a **Channel**, then set:
 
 - **Mention**: who the message pings on repeats and level upgrades — **@here for critical, none for others** (the default), **@here**, **@channel**, **None**, or a subteam.
 - **Re-fire reuse (minutes)**: a re-fire within this time edits the earlier message instead of posting a new one.
@@ -45,7 +45,7 @@ When Slack is unreachable for a while, OpenObserve stops retrying and, once Slac
 
 ## On-call readiness
 
-In the **Linking** section of **Settings > Slack**, a card lists on-call members whose Slack account is not linked, with their team and next shift. Click **Remind them** to send each a direct message. OpenObserve also reminds a member before a shift starts. Acknowledgments made from the on-call page appear in Slack.
+On **Settings > Slack**, the workspace card shows **On-call people not linked to Slack**: the on-call members whose Slack account is not linked, with their team and next shift. Click **Remind by DM** to send each a direct message. OpenObserve also reminds a member before a shift starts. Acknowledgments made from the on-call page appear in Slack.
 
 ## Permissions
 
