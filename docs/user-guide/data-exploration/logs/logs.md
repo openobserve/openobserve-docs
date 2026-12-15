@@ -49,7 +49,7 @@ SELECT * FROM "default" where k8s_namespace_name = 'openobserve'
 Switching between these modes updates the behavior and syntax of the query editor.
 
 ### Query error handling
-If a query references a field that does not exist in the stream, the results area shows a **Field not found** error state. If a query calls a function that is not defined, the error state shows **Function not defined**. In both cases the editor underlines the unknown name. Select **Show details** to view additional information from the server, such as the list of valid field names, and use **Copy error details** to copy the full error. When AI features are enabled, use **Ask AI to fix my query** to send the query and the error to the AI assistant for a correction.
+If a query references a field that does not exist in the stream, the results area shows a **Field not found** error state. If a query calls a function that is not defined, the error state shows **Function not defined**. In both cases the editor underlines the unknown name. Select **Show details** to view additional information from the server, such as the list of valid field names, and use **Copy error details** to copy the full error. When AI features are enabled, use **Ask AI to fix my query** to send the query and the error to Autobot for a correction.
 
 
 ## Set Time Range
@@ -180,6 +180,31 @@ Click the **More Actions** menu (the three-bar icon) to access:
     ![Logs scheduled search list](../../../images/logs-scheduled-search-list-v2.png)
 
 The same menu also lets you create an alert from the current search, open **Explain Query** when SQL mode is on (see [Explain and Analyze Query](explain-analyze-query.md)), and, in Enterprise Edition, open **Search Inspect** when the search inspector is enabled.
+
+## Recent Searches
+
+The **Recent searches** drawer lists the queries you run on **Logs**, **Traces**, and **Metrics**, grouped under **Today**, **Yesterday**, and past dates. Open it from the **Recent searches** button in the search bar.
+
+Filter the list with chips:
+
+- **Scope**: the current page (for example **Logs**) or **All pages**.
+- **Status**: **Any status**, **Success**, **No results**, or **Error**.
+- **Starred**: a toggle that combines with any status.
+
+Each row shows the query, stream tags, a status dot, the time range, and the run count with its last-run time. Use the row actions to **Re-run now**, restore the original time, **Star** or **Unstar**, or open **More** to load without running, copy a link or the query, or delete the entry. The search box filters by query and stream name.
+
+A **No results** status marks Logs and Traces runs that returned zero rows; it is not set for Metrics. Entries recorded earlier show **Success**.
+
+The footer shows a `Showing N of M` count. Click **Clear my history** to delete entries; tick the checkbox to also remove starred entries.
+
+### Retention
+
+History is on by default. Starred entries are kept until you remove them; unstarred entries age out after the retention period.
+
+| Setting | Description | Default |
+|---|---|---|
+| `ZO_QUERY_HISTORY_ENABLED` | Records the queries you run; `false` stops collection. | `true` |
+| `ZO_QUERY_HISTORY_RETENTION_DAYS` | Days to keep unstarred entries. | `14` |
 
 ## Next Steps
 

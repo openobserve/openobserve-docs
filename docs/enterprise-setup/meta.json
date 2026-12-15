@@ -6,6 +6,7 @@
     "azure-aks",
     "google-gke",
     "terraform",
+    "supercluster",
     "sre-agent",
     "enterprise-features",
     "license-and-pricing",

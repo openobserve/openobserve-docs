@@ -42,9 +42,9 @@ OpenObserve Enterprise Edition adds features on top of the open source version. 
 
 - **Incident management**: OpenObserve creates and tracks incidents from alerts for you.
 
-- **SRE Agent**: Find root causes with AI, using linked logs, metrics, and traces.
+- **AutoInvestigate (AI SRE)**: Find root causes with AI, using linked logs, metrics, and traces.
 
-- **AI assistant**: Get help from an AI assistant as you work.
+- **Autobot**: Get help from Autobot as you work.
 
 - **Log Patterns**: OpenObserve finds log patterns and spots anomalies for you.
 

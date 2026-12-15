@@ -97,7 +97,7 @@ In addition to that you would also want to use ingress to expose dex external to
     - userMatchers: Configuration for matching users to groups.
     - nameAttr: Attribute for the group name , this would map to organization in openobserve , optionally this can be used to convey role information as well
 
-A sample configuration detailing server connection, bind credentials, user and group search settings.
+A sample configuration detailing server connection, bind credentials, user and group search settings. Replace `<YOUR_LDAP_BIND_PASSWORD>` with the password of the bind DN on your own LDAP server.
 
 values.yaml
 ```yaml
@@ -109,7 +109,7 @@ values.yaml
             host: openldap:389
             insecureNoSSL: true
             bindDN: cn=admin,dc=o2,dc=ai
-            bindPW: Z54H7w5WQUARsLKaumM967iX62msTEno
+            bindPW: <YOUR_LDAP_BIND_PASSWORD>
             usernamePrompt: Email Address
             userSearch:
               baseDN: ou=users,dc=o2,dc=ai

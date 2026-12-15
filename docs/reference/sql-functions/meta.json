@@ -6,6 +6,7 @@
     "array",
     "string-regex",
     "date-time",
+    "ip",
     "aggregate",
     "approximate-aggregate",
     "other"

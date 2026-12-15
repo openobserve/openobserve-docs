@@ -1,40 +1,40 @@
 ---
 title: Query Recommendations Stream
 metaTitle: Query Recommendations Stream in OpenObserve
-description: Understand the purpose, structure, and usage of the query_recommendations stream in the _meta organization in OpenObserve.
+description: Find query optimization advice in Telemetry Advisor and read legacy recommendations in the _meta organization.
 ---
 
-This document explains the function and application of the `query_recommendations` stream within the `_meta` organization in OpenObserve. It provides guidance for users who want to optimize query performance using system-generated recommendations based on observed query patterns.
-
-:::note[Availability]
-This feature is available in Enterprise Edition. 
-:::
-
 ## Overview
-OpenObserve continuously analyzes user queries across streams to identify optimization opportunities. These suggestions are stored in the `query_recommendations` stream under the `_meta` organization. The recommendations focus on improving performance by suggesting secondary indexes when patterns in field access indicate consistent and potentially costly lookups.
 
+On Enterprise deployments that include this migration, Telemetry Advisor replaces the scheduled query recommendations job. The old job stops writing to `_meta` → `query_recommendations` even if the Advisor is disabled. You can still query existing records until they expire under the stream's retention policy.
 
-:::note[Where to find it]
-The query recommendations are published into the `query_recommendations` stream under the `_meta` organization.
-![select-query-recommendations](../../../images/select-query-recommendations-v2.png)
-:::
+The `query-optimiser` CLI command has been removed. Remove calls to it from scripts and scheduled jobs. If a report reads the legacy stream, it will only see historical records. Enabling the Advisor does not resume writes to that stream.
 
-:::note[Who can access it]
-All Enterprise Edition users with access to the `_meta` organization can access the `query_recommendations` stream. 
-:::
+## Find current advice in Telemetry Advisor
 
-:::note[When to use it]
-Use this stream when:
+1. Check that your Enterprise license includes Telemetry Advisor. On self-hosted deployments, set `O2_TELEMETRY_ADVISOR_ENABLED=true` and restart the deployment. The setting defaults to `false`.
+2. In each organization, open **Data** → **Telemetry Advisor**. If the Advisor is off, a user with permission to edit its settings can select **Enable Telemetry Advisor**. This schedules the first analysis. Upgrading does not enable it automatically.
+3. After the analysis finishes, select **Logs**, choose a stream, and open **Index advice**.
 
-- You notice slow query performance for specific fields or patterns.
-- You are planning schema-level optimizations.
-- You want to validate whether frequently queried fields would benefit from indexing.
-:::
+The Advisor considers a text filter only when a field is searched with a literal substring such as `service LIKE '%gateway%'` or `service ILIKE '%gateway%'`. Prefixes such as `'gate%'`, regular expressions, extra wildcards, escapes and negated filters still count as field usage. They do not trigger text advice.
+
+For text advice, the Advisor must catch up on query history and see the qualifying filter on the same field on at least five different days. Repeated filters in one search count once for each applicable recommendation. The Advisor checks both default and stream-specific indexes and skips partition keys.
+
+With inverted indexes enabled, the following rules apply.
+
+| Field's index settings | When advice appears |
+| --- | --- |
+| Neither index | Consider a full-text index if the LIKE optimizer is enabled, the substring is a single ASCII alphanumeric term within the tokenizer's length limits, and the sample contains more than 50 distinct values. |
+| Secondary index | If the LIKE optimizer is disabled, review `str_match` for `LIKE` and `str_match_ignore_case` for `ILIKE`. The latter requires an ASCII substring. |
+| Full-text index | If the LIKE optimizer is disabled, review `match_all('*term*')` only for a single-table `WHERE` filter using `ILIKE '%term%'` on the stream's only full-text field. The term must meet the same tokenizer limits. Searching multiple full-text fields could return extra rows. |
+
+The LIKE optimizer (`ZO_INVERTED_INDEX_LIKE_OPTIMIZER_ENABLED`) is on by default. When it is on, the Advisor skips manual rewrites for indexed fields. A field that also qualifies for a secondary index gets only the secondary index recommendation. That requires `=`, `IN`, or `str_match` filters on at least five days and more than 50 distinct values in the sample.
+
+After an upgrade, earlier history still counts toward ordinary filter usage. **Index advice** shows how many days have been processed with text pattern support when coverage is shorter than the configured window. If the Advisor cannot read that history, it omits the coverage count. The Advisor never changes a query or an index automatically.
 
 ## How recommendations are generated
-OpenObserve periodically analyzes recent query usage for each organization and stream. It examines which fields were queried, what operators were used, and how frequently. Based on this analysis, OpenObserve generates system recommendations that appear in the `query_recommendations` stream.
 
-The following scenarios can trigger a recommendation:
+On earlier Enterprise deployments, the legacy job analyzes recent query usage for each organization and stream. It records which fields were queried, what operators were used, and how frequently. The `query_recommendations` stream can contain the following legacy suggestions.
 
 | Recommendation                             | Trigger condition (When this recommendation is shown)                                                                                      | Why the recommendation is made                                                                                                           |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -51,11 +51,14 @@ The following scenarios can trigger a recommendation:
 :::
 
 ## How to use it
+
+Operators with permission to query the stream can read existing records.
+
 1. Switch to the `_meta` organization in OpenObserve.
-2. Go to the **Logs** section.
-3. From the stream selection dropdown, select the `query_recommendations` stream. 
-4. Select the desired time range. 
-5. Click **Run query**. 
+2. Go to **Logs**.
+3. From the stream selection dropdown, select `query_recommendations`.
+4. Select the time range for the historical records.
+5. Click **Run query**.
 ![use-query-recommendations](../../../images/use-query-recommendations-v2.png)
 
 ## Field descriptions
@@ -75,7 +78,7 @@ The following scenarios can trigger a recommendation:
 | `type`                | Indicates the type of optimization. Can be `SecondaryIndexStreamSettings`, `FTSStreamSettings`, or `QueryOptimisation`. |
 
 ## Examples and how to interpret recommendations
-The examples below show how OpenObserve surfaces query patterns and recommends indexing or operator changes based on the above logic.
+The examples below show how to interpret legacy records.
 
 **Example 1** <br>
 ![example-1-query-recommendations](../../../images/example-1-query-recommendations-v2.png)

@@ -47,7 +47,7 @@ Pick a category below to find the guide for your tool.
 
 ### DevOps & CI/CD
 
-- [DevOps Integrations](devops/index.md): Monitor [Jenkins](devops/jenkins.md), [Ansible](devops/ansible.md), [Terraform](devops/terraform.md), and [GitHub Actions](devops/github-actions.md).
+- [DevOps Integrations](devops/index.md): Monitor [Jenkins](devops/jenkins.md), [GitHub](devops/github-actions.md), [GitLab CI](devops/gitlab.md), [CircleCI](devops/circleci.md), [Buildkite](devops/buildkite.md), [Azure DevOps](devops/azure-devops.md), [Argo CD](devops/argocd.md), [Argo Rollouts](devops/argo-rollouts.md), [Argo Workflows](devops/argo-workflows.md), [Flux CD](devops/fluxcd.md), [Tekton](devops/tekton.md), [Ansible](devops/ansible.md), [Terraform](devops/terraform.md), and more.
 
 ### Messaging & Data Pipelines
 

@@ -28,8 +28,10 @@ import { execFileSync } from 'node:child_process';
 
 const DOCS = path.resolve('docs');
 const OUT = path.resolve('out');
-const BASE_PATH = '/docs';
-const SITE = `https://openobserve.ai${BASE_PATH}`;
+// Served path (`/docs/pr-<n>` in a PR preview) vs. the production path that
+// sitemap and canonical URLs always use. See lib/constants.ts.
+const BASE_PATH = process.env.NEXT_PUBLIC_DOCS_BASE_PATH || '/docs';
+const SITE = 'https://openobserve.ai/docs';
 
 if (!fs.existsSync(OUT)) {
   console.error('[post-export] out/ not found - run `next build` first.');

@@ -1,7 +1,7 @@
 ---
 title: SQL Functions Overview
 metaTitle: SQL Functions Reference | OpenObserve
-description: "Reference for OpenObserve SQL functions by category: full-text search, secondary index, array, string and regex, date and time, aggregate, and more."
+description: "Reference for OpenObserve SQL functions by category: full-text search, secondary index, array, string and regex, date and time, IP address, aggregate, and more."
 ---
 
 # SQL Functions
@@ -15,6 +15,7 @@ This section provides documentation for all SQL functions supported in OpenObser
 - [Array Functions](array.md)
 - [String and Regex Functions](string-regex.md)
 - [Date and Time Functions](date-time.md)
+- [IP Address Functions](ip.md)
 - [Aggregate Functions](aggregate.md)
 - [Approximate Aggregate Functions](approximate-aggregate/index.md)
     - [Approximate Aggregate Overview](approximate-aggregate/index.md)

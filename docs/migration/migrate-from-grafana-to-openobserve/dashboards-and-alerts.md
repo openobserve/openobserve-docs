@@ -11,7 +11,7 @@ description: "Migrate Grafana dashboards and Alertmanager rules to OpenObserve w
 Grafana dashboards and alert rules are the main artifact that ties you to the LGTM stack. There are two ways to move them to OpenObserve:
 
 1. **Automated** — the [OpenObserve Dashboard Migrator](https://migration.openobserve.ai/) converts Grafana dashboards, alert rules, contact points, and notification policies into OpenObserve dashboards, alerts, and destinations automatically.
-2. **Manual** — recreate each dashboard and rule by hand, translating LogQL to SQL yourself (or with the AI Assistant, *Enterprise*).
+2. **Manual** — recreate each dashboard and rule by hand, translating LogQL to SQL yourself (or with Autobot, *Enterprise*).
 
 For most teams the automated path handles the bulk of the work; the manual path is a fallback for the pieces the migrator flags for review.
 
@@ -90,8 +90,8 @@ This is the only part that requires real work. For each LogQL panel, you need an
 | `count_over_time({service="api", level="error"}[5m])` | `SELECT count(*) FROM default WHERE service = 'api' AND level = 'error'` |
 | `rate({job="nginx"} \|= "timeout"[5m])` | `SELECT count(*) / 300 FROM default WHERE job = 'nginx' AND match_all('timeout')` |
 
-:::tip[Use the AI Assistant]
-Instead of translating queries by hand, use the **AI Assistant** (Enterprise; it appears in the OpenObserve UI when AI is enabled) to convert LogQL to SQL. Paste your existing LogQL query and ask: *"Convert this LogQL query to OpenObserve SQL."* It handles the function mapping and syntax differences accurately, especially for complex filter and aggregation patterns.
+:::tip[Use Autobot]
+Instead of translating queries by hand, use **Autobot** (Enterprise; it appears in the OpenObserve UI when AI is enabled) to convert LogQL to SQL. Paste your existing LogQL query and ask: *"Convert this LogQL query to OpenObserve SQL."* It handles the function mapping and syntax differences accurately, especially for complex filter and aggregation patterns.
 :::
 
 ### Recreate in OpenObserve
@@ -149,8 +149,8 @@ See the [OpenObserve Alert Destinations Documentation](../../user-guide/account-
 | `count_over_time({level="error", service="api"}[5m]) > 100` | `SELECT count(*) FROM default WHERE level = 'error' AND service = 'api'` with threshold > 100 |
 | `rate({service="payments"} \|= "timeout"[5m]) > 0.05` | `SELECT count(*) / 300 FROM default WHERE service = 'payments' AND match_all('timeout')` with threshold > 0.05 |
 
-:::tip[Use the AI Assistant]
-The same AI Assistant that converts LogQL for dashboards works here too. Paste your LogQL alert query and ask it to produce the OpenObserve SQL equivalent.
+:::tip[Use Autobot]
+The same Autobot that converts LogQL for dashboards works here too. Paste your LogQL alert query and ask it to produce the OpenObserve SQL equivalent.
 :::
 
 ### Step 4: Verify alerts

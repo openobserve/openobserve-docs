@@ -46,6 +46,18 @@ This variable dynamically fetches values from a selected field in a stream. It s
 Dropdown menu on the dashboard populated with live values from the data.
 :::
 
+### Builder or custom query
+
+Next to **Options**, switch between **Builder** and **Custom**:
+
+- **Builder**: pick the stream and field, as in the example above. **Filters** support AND/OR groups.
+- **Custom**: write your own query in **Query** and click **Run preview**. Then choose the **Value column** and, optionally, the **Label column**. The value defaults to the first column that does not start with `_`, and the label defaults to the value.
+
+For metrics streams, a **Query language** row lets you choose **SQL** or **PromQL**. With PromQL:
+
+- **Builder** lists the values of a **Label** on a **Metric**. Filters support AND only.
+- A **Custom** query must use `label_values`, `label_names`, `metrics`, or `query_result`.
+
 ## 2. Constant
 
 This variable allows you to set a fixed value that cannot be changed by dashboard users. The constant variables are shown on the dashboard as plain text.

@@ -17,12 +17,15 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/docs-layout-slots';
-import { BASE_PATH, SITE_URL, SOCIAL_IMAGE } from '@/lib/constants';
+import { BASE_PATH, CANONICAL_BASE_PATH, IS_PREVIEW, SITE_URL, SOCIAL_IMAGE } from '@/lib/constants';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(`${SITE_URL}${BASE_PATH}/`),
+  metadataBase: new URL(`${SITE_URL}${CANONICAL_BASE_PATH}/`),
+  // PR previews must never be indexed. Doc pages don't set `robots`, so they
+  // inherit this; the 404 sets its own.
+  ...(IS_PREVIEW && { robots: { index: false, follow: false } }),
   title: {
     default: 'OpenObserve Documentation',
     template: '%s',
@@ -51,7 +54,7 @@ export const metadata: Metadata = {
       // override this with their own Markdown source. Absolute because Next
       // resolves `alternates` against `metadataBase`, which already ends in
       // `/docs` — a `/docs/...` value would come out as `/docs/docs/...`.
-      'text/markdown': `${SITE_URL}${BASE_PATH}/llms.txt`,
+      'text/markdown': `${SITE_URL}${CANONICAL_BASE_PATH}/llms.txt`,
     },
   },
 };

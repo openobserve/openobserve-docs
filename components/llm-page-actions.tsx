@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { BASE_PATH, SITE_URL } from '@/lib/constants';
+import { BASE_PATH, markdownUrl } from '@/lib/constants';
 
 /**
  * "Copy page / open in an LLM" actions, ported from `docs/js/llm-page-actions.js`.
@@ -23,7 +23,7 @@ export function LlmPageActions({
   const [copied, setCopied] = useState(false);
 
   const mdUrl = `${BASE_PATH}/${markdownPath}`;
-  const absoluteMdUrl = `${SITE_URL}${mdUrl}`;
+  const absoluteMdUrl = markdownUrl(markdownPath);
   const prompt = `Read ${absoluteMdUrl} so I can ask questions about it.`;
 
   const copyPage = async () => {

@@ -84,8 +84,8 @@ Aggregation examples:
 | Terms (top values) of `status` | `SELECT status, count(*) FROM default GROUP BY status` |
 | Date histogram over `@timestamp` (1m) | `SELECT histogram(_timestamp, '1 minute') AS ts, count(*) FROM default GROUP BY ts` |
 
-:::tip[Use the AI Assistant]
-Instead of translating by hand, use the **AI Assistant** in the OpenObserve UI (Enterprise; it appears when AI is enabled). Paste a Lucene/KQL query and ask: *"Convert this Kibana query to OpenObserve SQL."* It handles field mapping, function translation, and aggregation syntax in one shot.
+:::tip[Use Autobot]
+Instead of translating by hand, use **Autobot** in the OpenObserve UI (Enterprise; it appears when AI is enabled). Paste a Lucene/KQL query and ask: *"Convert this Kibana query to OpenObserve SQL."* It handles field mapping, function translation, and aggregation syntax in one shot.
 :::
 
 ### Recreate in OpenObserve

@@ -97,7 +97,7 @@ Navigate to **AI Observability > Monitor > Sessions**.
 | **Last activity** | When the session last received a turn. The list is sorted by this column, newest first. |
 | **Session ID** | The session or conversation ID. |
 
-Use **Search by user or message** to find sessions by user ID or by anything said in the conversation. Click any column header except **First message** and **Session ID** to sort the full list, not just the current page.
+Use the filter bar above the list to filter sessions by fields on the traces stream. Click any column header except **First message** and **Session ID** to sort the full list, not just the current page.
 
 ### Session detail
 
@@ -110,7 +110,7 @@ Click a session to open **Session Detail**.
 - **Conversation**: every turn, with the user message and the assistant reply. **Collapsed** view lets you expand a turn to see its LLM calls, tool calls, and a **View Trace** link. **Pretty** view shows the full conversation. Filter turns with **Search traces in this session…**, **Status**, and **Model**.
 - **Side rail**: **Tool Hotspots**, **Cost Hotspots**, and **Slowest Turns** point you to the turns worth a closer look.
 
-In the Enterprise edition and Cloud, the header also has **Add To Review Queue**, to send the session to an [annotation queue](llm-annotations-and-datasets.md), and **Evaluate session**, to score it with an [eval job](llm-evaluations.md#manual-evaluation).
+In the Enterprise edition and Cloud, the header also has **Add to annotation queue**, to send the session to an [annotation queue](llm-annotations-and-datasets.md), and **Evaluate session**, to score it with an [eval job](llm-evaluations.md#manual-evaluation).
 
 ## Agent Graph
 

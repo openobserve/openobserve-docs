@@ -37,7 +37,7 @@ This applies to Free-Tier License users (50 GB/day limit).
 
 #### Features in Your License
 
-Each Enterprise license lists the features it includes, for example Workflows, On-Call, or AI Assistant. Some features are always included. Without a license key, OpenObserve turns on a default set of features.
+Each Enterprise license lists the features it includes, for example Workflows, On-Call, or Autobot. Some features are always included. Without a license key, OpenObserve turns on a default set of features.
 
 When a feature is not included in your license:
 

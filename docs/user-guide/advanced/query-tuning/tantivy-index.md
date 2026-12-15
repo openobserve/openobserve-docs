@@ -61,15 +61,14 @@ To enable Tantivy indexing, configure the following environment variable:
 :::
 :::accordion[Enable Tantivy result cache (optional)]
 ### Enable Tantivy result cache (optional)
-The [Tantivy result cache](#tantivy-result-cache) feature enhances search performance by storing index query results. It is disabled by default. To enable and configure the cache, set the following environment variables:
+The [Tantivy result cache](#tantivy-result-cache) feature enhances search performance by storing index query results. It is off by default. To turn it on, give it a share of the node memory budget with the following environment variables:
 
 | Environment Variable | Description | Default Value |
 |---------------------|-------------|---------------|
-| `ZO_INVERTED_INDEX_RESULT_CACHE_ENABLED` | Enables or disables the Tantivy result cache | `false` |
-| `ZO_INVERTED_INDEX_RESULT_CACHE_MAX_ENTRIES` | Maximum number of cache entries | `10000` |
+| `ZO_MEMORY_RATIO_INDEX_RESULT_CACHE` | Share of the node memory budget for the Tantivy result cache, an integer from 0 to 100. `0` keeps the cache off. | `0` |
 | `ZO_INVERTED_INDEX_RESULT_CACHE_MAX_ENTRY_SIZE` | Maximum size per cache entry in bytes | `20480` (20KB) |
 
-For a detailed explanation of how the Tantivy result cache works, memory requirements, and performance impact, refer to the [Tantivy result cache](#tantivy-result-cache) section below.
+For a detailed explanation of how the Tantivy result cache works, its memory limit, and performance impact, refer to the [Tantivy result cache](#tantivy-result-cache) section below.
 :::
 
 ## Query behavior
@@ -399,22 +398,12 @@ The Tantivy result cache stores the output of Tantivy index searches to enhance 
 
 The cache is disabled by default. To enable it, configure the environment variables described in the [Configure environment variable](#configure-environment-variable) section.
 
-### Memory requirements for Tantivy result cache
-The Tantivy result cache requires memory based on the number of entries and the size of each entry. Calculate the memory required using this formula:
+### Memory limit for Tantivy result cache
+The cache is capped in bytes at its share of the node memory budget:
 ```
-(MAX_ENTRY_SIZE_in_KB × MAX_ENTRIES) / 1024 = Memory required in MB
+cap = node memory × ZO_MEMORY_BUDGET_PERCENT / 100 × ZO_MEMORY_RATIO_INDEX_RESULT_CACHE / sum of the ratios enabled on the node
 ```
-**Example calculation with default configuration:**
-```bash
-MAX_ENTRY_SIZE = 20KB
-MAX_ENTRIES = 10000
-
-Memory required = (20 × 10000) / 1024 = 195.3125 MB
-```
-
-:::note[Note]
-When adjusting `ZO_INVERTED_INDEX_RESULT_CACHE_MAX_ENTRIES` or `ZO_INVERTED_INDEX_RESULT_CACHE_MAX_ENTRY_SIZE`, use this formula to ensure sufficient memory is available.
-:::
+An entry larger than `ZO_INVERTED_INDEX_RESULT_CACHE_MAX_ENTRY_SIZE` is not stored. When the cache is full, the least recently read entries are evicted.
 
 ### Performance impact
 When the cache is enabled and a query result is found in the cache, search time can be reduced from hundreds of milliseconds to a few milliseconds. The cache is most effective for workloads with repeated queries using identical filters.

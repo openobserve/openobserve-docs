@@ -32,7 +32,7 @@ Ready to deploy OpenObserve Enterprise?
 
 - [Enterprise installation](../enterprise-setup/index.md): pick the install path for your cloud.
 - [HA deployment](../administration/deployment/ha-deployment.md): production-grade cluster setup with object storage.
-- [SRE Agent setup](../enterprise-setup/sre-agent.md): enable AI-driven features and Incidents/RCA.
+- [AutoInvestigate (AI SRE) setup](../enterprise-setup/sre-agent.md): enable AI-driven features and Incidents/RCA.
 
 ## Next steps
 
