@@ -32,13 +32,13 @@ Explicit values are always honored, and unknown values cause a startup error.
 
 The `memory` backend is rejected at startup if `ZO_LOCAL_MODE` is `false`, since an in-memory queue cannot coordinate across nodes in a cluster deployment.
 
-### `ZO_MEMORY_QUEUE_MAX_SIZE_MB`
+### `ZO_MEMORY_RATIO_MEMORY_QUEUE`
 
 | Default | Description |
 |---------|-------------|
-| `64` | Aggregate accounted memory limit in megabytes across all queue topics when `ZO_QUEUE_STORE=memory`. |
+| `1` | Share of the node memory budget for the in-memory queue across all topics when `ZO_QUEUE_STORE=memory`, an integer from 0 to 100. |
 
-Set this to control the maximum memory the in-memory queue can consume across all topics. A value of `0` falls back to the default of 64 MB. The value is validated at startup and converted to bytes internally.
+The queue's memory limit is this share of the memory budget. The budget is `ZO_MEMORY_BUDGET_PERCENT` of node memory (default 80), split between the enabled consumers by their `ZO_MEMORY_RATIO_*` values.
 
 ## In-memory queue behavior
 
@@ -46,7 +46,7 @@ When `ZO_QUEUE_STORE=memory`, the queue backend operates with the following char
 
 - **Process scope**: All state is held in memory and lost when the process exits. No durability across restarts.
 - **At-least-once delivery**: Messages are guaranteed to be delivered at least once within the process lifetime. FIFO ordering for first delivery.
-- **Single global budget**: The `ZO_MEMORY_QUEUE_MAX_SIZE_MB` limit is shared across all queue topics. Both topic metadata and message payloads count toward the budget.
+- **Single global budget**: The queue's memory limit is shared across all queue topics. Both topic metadata and message payloads count toward the budget.
 - **Publication rejection**: Publishing a message that would exceed the budget returns a `QueueFull` error. A message larger than the entire budget returns a `MessageTooLarge` error. Unacknowledged messages are never evicted to make room.
 - **Lazy expiration sweep**: When the budget is full, expired messages (past their `max_age`) are reclaimed from all topics to make room before rejecting the publication. Routine expiration is handled by a background maintenance loop.
 - **One active consumer per topic**: A topic supports one active consumer at a time. Re-subscribing after the previous consumer closes is supported.
@@ -86,7 +86,7 @@ Enterprise rate limiting requires `ZO_QUEUE_STORE=nats`. Setting `ZO_QUEUE_STORE
 ZO_LOCAL_MODE=true ./openobserve
 
 # Equivalent, with explicit values
-ZO_LOCAL_MODE=true ZO_QUEUE_STORE=memory ZO_MEMORY_QUEUE_MAX_SIZE_MB=128 ./openobserve
+ZO_LOCAL_MODE=true ZO_QUEUE_STORE=memory ZO_MEMORY_RATIO_MEMORY_QUEUE=2 ./openobserve
 
 # Run in local mode but use a local NATS server for the queue
 ZO_LOCAL_MODE=true ZO_QUEUE_STORE=nats ZO_NATS_ADDR=localhost:4222 ./openobserve

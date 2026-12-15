@@ -35,8 +35,7 @@ When a query is executed, the node performs the following steps:
 
 1. Finds all cache files belonging to the same query.
 2. Selects the most appropriate file based on time range and histogram alignment.
-3. If multiple cache files are allowed (which is configured using `ZO_USE_MULTIPLE_RESULT_CACHE`), retrieves all matching files and merges the results.
-4. Generates a new query time range based on existing cache results.
+3. Generates a new query time range based on existing cache results.
 
     - The system checks which parts of the requested time range already exist in cache and which do not.
     - It executes a new query only for the uncached portion of the time range.
@@ -57,4 +56,3 @@ In OpenObserve, cache retrieval is handled locally by each node, but cache inval
 | ------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ZO_CACHE_DELAY_SECS | 300     | Defines the delay window in seconds before recent query results are eligible for caching. This prevents caching of incomplete data that may still be changing. |
 | ZO_RESULT_CACHE_ENABLED | true | Enables the result cache. |
-| ZO_USE_MULTIPLE_RESULT_CACHE | false | Allows a query to read and merge several matching cache files. |
