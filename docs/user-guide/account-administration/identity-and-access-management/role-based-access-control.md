@@ -88,9 +88,11 @@ An action on one alert needs the matching permission on that alert's folder or o
 | Edit it | `PUT /api/v2/{org}/alerts/{alert_id}` | **Update** |
 | Delete it | `DELETE /api/v2/{org}/alerts/{alert_id}` | **Delete** |
 
+These rules apply to custom roles. Admin and Editor have full access to alerts, and Viewer can open them, without any grant. Security (SIEM) detections also need the **Security (SIEM)** permission, and deleting a composite alert also needs access to the alerts it combines.
+
 A permission on a folder covers every alert in it, wherever the request comes from. A permission granted on a single alert is checked against the folder named by the `folder` query parameter, for example `?folder=<folder_id>`; without it, OpenObserve assumes the `default` folder. Pass the alert's folder in API calls when the role grants single alerts.
 
-For example, to let a service account used by Terraform create, update and delete every alert, grant **All** on **All Alert Folders**. Saving an alert also checks access to the stream it queries, and the alert form lists destinations, so also grant **List** and **Get** on those streams and destinations. The role editor offers to add these when you grant write access to alert folders.
+For example, to let a service account used by Terraform create, update and delete every alert, grant **All** on **All Alert Folders**, and **Get** on every stream its alerts query: saving an alert is refused if the account cannot read those streams. Users who edit alerts in the UI also need **List** on streams and **List** and **Get** on destinations to fill in the alert form. When you grant write access to alert folders, the role editor offers to add the destination permissions and stream **List**; pick stream **Get** per stream.
 
 ## LLM Evaluations (AI Observability) Permissions
 

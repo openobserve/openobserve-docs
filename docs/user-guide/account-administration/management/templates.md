@@ -160,7 +160,7 @@ The timezone can be `UTC`, an offset such as `+08:00`, or an IANA name such as `
 }
 ```
 
-Values are matched exactly and are case-sensitive. If no pair matches, the placeholder is left unchanged, and an empty value never matches. `alert_level` is empty for single-level alerts, so use this example only with multi-level alerts. To use `,` or `=` inside a value or its text, wrap it in double quotes, for example `map(critical="Sev 1, page now", warning=Sev 2)`; inside a JSON string, write those quotes as `\"`. The text may be empty, for example `map(ok=)`.
+Values are matched exactly and are case-sensitive. If no pair matches, the placeholder is left unchanged, and an empty value never matches. `alert_level` is empty for single-level alerts and when an alert is triggered manually, so use this example only with multi-level alerts. To use `,` or `=` inside a value or its text, wrap it in double quotes, for example `map(critical="Sev 1, page now", warning=Sev 2)`; inside a JSON string, write those quotes as `\"`. The text may be empty, for example `map(ok=)`.
 
 ## Row templates
 

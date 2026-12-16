@@ -70,9 +70,11 @@ This allows you to define the content and layout of the alert message.
 
 ### Message format for content templates
 
-When a Webhook destination uses a [content template](templates.md#content-templates), OpenObserve renders the message in the format of the destination's type: a destination created as Slack, Microsoft Teams, Discord, PagerDuty, Opsgenie or ServiceNow gets that service's format, and a **Custom Destination** gets a generic JSON body. For Microsoft Teams, the URL decides between an Adaptive Card and a legacy MessageCard. Raw payload templates are sent as written, whatever the type.
+When a Webhook destination uses a [content template](templates.md#content-templates) (the built-in default template is one), OpenObserve renders the message in the format of the destination's type: a destination created as Slack, Discord, PagerDuty, Opsgenie or ServiceNow gets that service's format, and a **Custom Destination** gets a generic JSON body.
 
-To use a different format, for example to post through a Slack-compatible incoming webhook created as a **Custom Destination**, set `render_format` in the destination's `metadata` when you create or update it through the API (`POST /api/{org}/alerts/destinations` or `PUT /api/{org}/alerts/destinations/{name}`):
+Raw payload templates are sent as written, with one exception: for PagerDuty, Opsgenie and ServiceNow formats, OpenObserve adds its deduplication key (`dedup_key`, `alias` or `correlation_id`) and, for PagerDuty, the destination's `routing_key` to the body, and on recovery it closes the incident it opened instead of sending the template.
+
+To use a different format, for example to send a content template to a Slack incoming webhook created as a **Custom Destination**, set `render_format` in the destination's `metadata` when you create or update it through the API (`POST /api/{org}/alerts/destinations` or `PUT /api/{org}/alerts/destinations/{name}`):
 
 ```json
 {
@@ -97,7 +99,9 @@ To use a different format, for example to post through a Slack-compatible incomi
 | `servicenow` | ServiceNow |
 | `webhook` | Generic JSON body |
 
-Any other value is treated as `auto`.
+Any other value is accepted but treated as `auto`.
+
+`PUT` replaces the whole destination, so send every field you want to keep, including `headers` and existing `metadata` keys. Editing a **Custom Destination** in the UI keeps `render_format`; saving a Slack, Microsoft Teams, Discord, PagerDuty, Opsgenie or ServiceNow destination in the UI removes it.
 ::::
 ::::tab[Email]
 ## Email
