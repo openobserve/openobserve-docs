@@ -286,4 +286,6 @@ When using **OpenObserve** as the encryption key (secret) storage option, you ca
 - **Cipher Key Usage (March 2025):** **Cipher Keys** are currently used for decryption, and OpenObserve is working to expand their functionality to support encryption as well.   
 - **decrypt() Function Scope (March 2025)**: As of now, the `decrypt()` function is limited to log search. OpenObserve is in the process of extending its capabilities to additional areas for broader application. 
 
-
+:::note[Unsaved changes]
+The cipher key form keeps unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../profile/unsaved-drafts.md).
+:::

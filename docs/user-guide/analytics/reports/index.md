@@ -66,3 +66,7 @@ Reports can run on a recurring schedule (**Hourly**, **Daily**, **Weekly**, **Mo
 Click a report in the list to open its page, which has a **History** tab with its runs and a **Configuration** tab with its settings. The **History** tab on the Reports page lists runs across all reports. Each run shows its status (**Sent**, **Cached**, **Failed**, or **Skipped**), trigger, recipients, and timing; open a run for its delivery and timing details.
 
 Click **Run now** to send a report immediately with the current data. A cached report warms the dashboard cache and sends no email.
+
+:::note[Unsaved changes]
+The report form keeps unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../../account-administration/profile/unsaved-drafts.md).
+:::

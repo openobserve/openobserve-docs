@@ -114,3 +114,7 @@ To resolve an existing name, either enter a new name in **Function Name**, or se
 <kbd>
 ![Import Function screen showing a name conflict with the Function Name box and the Replace the existing function instead checkbox](./images/functions-import-name-conflict.png)
 </kbd>
+
+:::note[Unsaved changes]
+The function editor keeps unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../../account-administration/profile/unsaved-drafts.md).
+:::

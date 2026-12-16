@@ -9,6 +9,10 @@ This page describes how to manage real-time and scheduled pipelines in OpenObser
 Go to **Data > Pipelines**. You can filter, search, view, edit, pause, resume, export, or delete pipelines from a single interface.
 ![Pipelines list with real-time and scheduled pipelines, their state and actions](../../../images/manage_pipelines-v2.png)
 
+:::note[Unsaved changes]
+The pipeline editor keeps unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../../account-administration/profile/unsaved-drafts.md).
+:::
+
 :::accordion[Filter pipelines]
 ## Filter pipelines
 Use the filter options **All**, **Scheduled**, and **Realtime** to view only the type of pipelines you want to work with.
