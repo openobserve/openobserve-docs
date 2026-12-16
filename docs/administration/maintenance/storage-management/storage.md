@@ -201,7 +201,7 @@ Then set the following environment variables:
 | Environment Variable | Value | Description |
 | -------------------- | ----- | ----------- |
 | ZO_LOCAL_MODE_STORAGE | s3 | Use S3-compatible storage |
-| ZO_S3_SERVER_URL | https://your-bucket.your-region.your-objectstorage.com | Hetzner Object Storage endpoint |
+| ZO_S3_SERVER_URL | `https://your-bucket.your-region.your-objectstorage.com` | Hetzner Object Storage endpoint |
 | ZO_S3_REGION_NAME | your-region | Region name (e.g., hel1, nbg1, fsn1) |
 | ZO_S3_BUCKET_NAME | your-bucket | Bucket name |
 | ZO_S3_ACCESS_KEY | your-access-key | Access key |

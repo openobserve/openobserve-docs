@@ -107,7 +107,7 @@ app.get('/', (req, res) => {
 });
 ```
 
-> Want to test quickly? Use the [cloudrun-openobserve-demo](https://github.com/openobserve/cloudrun-openobserve-demo) sample app.
+> Want to test quickly? Deploy a minimal Cloud Run service that sends logs to OpenObserve using the setup steps above.
 :::
 
 
