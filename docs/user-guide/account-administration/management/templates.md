@@ -140,6 +140,7 @@ Apply a function to a placeholder with `{field|function}`. Modifiers work in the
 | `humanSize` | Bytes to size units | `1536` → `1.5 KiB` |
 | `formatTimestamp` | Unix seconds to a date | `0` → `1970-01-01T00:00:00Z` |
 | `formatTimestampMicros` | Microseconds to a date | `1700000000123456` → `2023-11-14T22:13:20.123456Z` |
+| `map` | A value to the text paired with it | `critical` → `#D63232` |
 
 Both timestamp functions take an optional [strftime format](https://docs.rs/chrono/latest/chrono/format/strftime/index.html) followed by an optional timezone. To set a timezone, also pass a format. Without arguments, they output an ISO 8601 timestamp in UTC:
 
@@ -148,6 +149,18 @@ Both timestamp functions take an optional [strftime format](https://docs.rs/chro
 ```
 
 The timezone can be `UTC`, an offset such as `+08:00`, or an IANA name such as `Asia/Kolkata`. Use IANA names rather than abbreviations: `CST` is rejected because it is ambiguous, and most other abbreviations are not recognized. If a value or argument cannot be parsed, the placeholder is left unchanged.
+
+`map` takes a comma-separated list of `value=text` pairs and outputs the text paired with the placeholder's value. For example, to color a Slack attachment by severity:
+
+```json
+{
+  "attachments": [
+    { "color": "{alert_level|map(critical=#D63232, warning=#F2A93B, ok=#36a64f, no_data=#9E9E9E)}" }
+  ]
+}
+```
+
+Values are matched exactly and are case-sensitive. If no pair matches, the placeholder is left unchanged, and an empty value never matches. `alert_level` is empty for single-level alerts, so use this example only with multi-level alerts. To use `,` or `=` inside a value or its text, wrap it in double quotes, for example `map(critical="Sev 1, page now", warning=Sev 2)`; inside a JSON string, write those quotes as `\"`. The text may be empty, for example `map(ok=)`.
 
 ## Row templates
 

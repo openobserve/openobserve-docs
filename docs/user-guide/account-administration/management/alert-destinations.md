@@ -67,6 +67,37 @@ This allows you to define the content and layout of the alert message.
         ```
     - **Skip TLS Verify**: Enable this option if the endpoint uses self-signed certificates or if you want to bypass SSL verification.
 6. Click **Save** to create the Webhook destination.
+
+### Message format for content templates
+
+When a Webhook destination uses a [content template](templates.md#content-templates), OpenObserve renders the message in the format of the destination's type: a destination created as Slack, Microsoft Teams, Discord, PagerDuty, Opsgenie or ServiceNow gets that service's format, and a **Custom Destination** gets a generic JSON body. For Microsoft Teams, the URL decides between an Adaptive Card and a legacy MessageCard. Raw payload templates are sent as written, whatever the type.
+
+To use a different format, for example to post through a Slack-compatible incoming webhook created as a **Custom Destination**, set `render_format` in the destination's `metadata` when you create or update it through the API (`POST /api/{org}/alerts/destinations` or `PUT /api/{org}/alerts/destinations/{name}`):
+
+```json
+{
+  "name": "team_chat",
+  "type": "http",
+  "url": "https://hooks.slack.com/services/...",
+  "method": "post",
+  "template": "my_content_template",
+  "metadata": { "render_format": "slack" }
+}
+```
+
+| `render_format` | Message format |
+| --------------- | -------------- |
+| `auto` | Follow the destination's type (same as leaving it unset) |
+| `slack` | Slack |
+| `teams_adaptivecard` | Microsoft Teams Adaptive Card |
+| `teams_messagecard` | Microsoft Teams MessageCard |
+| `discord` | Discord |
+| `pagerduty` | PagerDuty |
+| `opsgenie` | Opsgenie |
+| `servicenow` | ServiceNow |
+| `webhook` | Generic JSON body |
+
+Any other value is treated as `auto`.
 ::::
 ::::tab[Email]
 ## Email

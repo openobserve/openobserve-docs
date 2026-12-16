@@ -76,6 +76,22 @@ Admins can create custom user roles in OpenObserve to define more granular acces
 
 ![IAM Roles list with the docs_viewer and docs_editor custom roles](../../../images/rbac1-custom_roles-v2.png)
 
+## Alert Permissions
+
+Alerts take their permissions from the folder they are in. In the role editor, alerts are not a module of their own: grant access in the **Alert Folders** module, either on **All Alert Folders**, on one folder, or on single alerts inside a folder.
+
+An action on one alert needs the matching permission on that alert's folder or on the alert itself:
+
+| Action on one alert | API call | Permission needed |
+| ------------------- | -------- | ----------------- |
+| Open it | `GET /api/v2/{org}/alerts/{alert_id}` | **Get** |
+| Edit it | `PUT /api/v2/{org}/alerts/{alert_id}` | **Update** |
+| Delete it | `DELETE /api/v2/{org}/alerts/{alert_id}` | **Delete** |
+
+A permission on a folder covers every alert in it, wherever the request comes from. A permission granted on a single alert is checked against the folder named by the `folder` query parameter, for example `?folder=<folder_id>`; without it, OpenObserve assumes the `default` folder. Pass the alert's folder in API calls when the role grants single alerts.
+
+For example, to let a service account used by Terraform create, update and delete every alert, grant **All** on **All Alert Folders**. Saving an alert also checks access to the stream it queries, and the alert form lists destinations, so also grant **List** and **Get** on those streams and destinations. The role editor offers to add these when you grant write access to alert folders.
+
 ## LLM Evaluations (AI Observability) Permissions
 
 OpenObserve also supports fine-grained RBAC for LLM Evaluations (AI Observability) resources. When you edit a custom role, these resources appear as modules in the **AI** group of the module list, alongside other modules such as streams, dashboards, and folders:
