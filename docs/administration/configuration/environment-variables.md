@@ -141,7 +141,7 @@ In high-load environments, alerts or reports can run large, resource-intensive q
 |---------------------|---------------|-------------|
 | ZO_UI_SQL_BASE64_ENABLED | false | Enable base64 encoding for SQL in UI. |
 | ZO_WEB_URL | http://localhost:5080 | UI access URL. For example, http://localhost:5080 is used as redirect URL and alert URL. |
-| ZO_BASE_URI | - | If OpenObserve is hosted under a subpath, set the path prefix. Use this for deployments with a Kubernetes NGINX ingress or any reverse proxy that serves OpenObserve under a subpath such as www.example.com/openobserve. |
+| ZO_BASE_URI | - | If OpenObserve is hosted under a subpath, set the path prefix. Use this for deployments with a Kubernetes NGINX ingress or any reverse proxy that serves OpenObserve under a subpath such as `www.example.com/openobserve`. |
 | ZO_SWAGGER_ENABLED | true | Generate SWAGGER API documentation by default. |
 | ZO_EXPERIMENTAL | false | Shows experimental features in the UI. In the Enterprise edition, `true` adds **AutoObserve** to the sidebar. |
 | ZO_SAMPLE_DATA_ONBOARDING_ENABLED | false | Greets a new user with a first-run welcome dialog that loads sample data in one click. When false, a new cloud user gets the full-page onboarding instead, and other builds show Home as usual. |
@@ -168,7 +168,7 @@ In high-load environments, alerts or reports can run large, resource-intensive q
 | Environment Variable | Default Value | Description |
 |---------------------|---------------|-------------|
 | ZO_TELEMETRY | true | Sends anonymous telemetry data to help improve OpenObserve. Set to false to disable telemetry. |
-| ZO_TELEMETRY_URL | https://e1.zinclabs.dev | OpenTelemetry report URL. You can report to your own server. |
+| ZO_TELEMETRY_URL | - | OpenTelemetry report URL. Set this to send telemetry data to your own server. |
 | ZO_TELEMETRY_HEARTBEAT | 1800 | Telemetry report interval in seconds. Default is 1800 (30 minutes). |
 | ZO_PROMETHEUS_ENABLED | true | Enables prometheus metrics on /metrics endpoint |
 | ZO_CALCULATE_STATS_INTERVAL | 600 | In seconds. How often stream stats (total size) is calculated |
