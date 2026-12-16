@@ -57,7 +57,20 @@ The **Configuration** tab provides options to configure stream-level limits and 
 ![Configuration tab with Data Retention (days), Max Query Range (hours), Flatten Level and the stream toggles](../../../images/stream-details-configuration-v2.png)
 
 ### Data Retention (days)
-Sets how long data is retained in this stream. If not configured, the global retention period applies. The global default is 3650 days, set by `ZO_COMPACT_DATA_RETENTION_DAYS`.
+Sets how long data is retained in this stream. If you leave it empty, the stream inherits a default, and the text under the field shows it, for example **Leave empty to use the default for this stream type: 14 days** (14 is an example only). It shows **keep forever** when no retention applies.
+
+![Configuration tab with Data Retention (days) empty and the inherited default shown under the field](images/stream-details-inherited-retention.png)
+
+The inherited default is the first value set, in this order: the organization's [data retention defaults](../../account-administration/management/general-settings.md#data-retention-defaults) (Enterprise) row for the stream's type, the organization **Default**, the global value for the stream's type, then the global default set by `ZO_COMPACT_DATA_RETENTION_DAYS` (3650 days unless changed). A value you enter here overrides all of them. To go back to inheriting, clear the field and save: the stream's own value becomes `0`, the inherited default applies straight away, and the old number is not kept anywhere. A stream that already has its own value keeps it, and organization defaults change only streams that have none. This includes streams created with the **New stream** form in version 1.2.0 or earlier, which was pre-filled with `14` and saved it as the stream's own value whenever the field was shown (it was shown while the global value was above 0, which the built-in 3650 is); streams created from version 1.3.0 are not pre-filled. To make such a stream inherit, clear the field and save (or send `"data_retention": 0` in the [stream settings API](../../../reference/api/stream/setting.md)). Data older than the inherited period is deleted on the next compactor retention run, and deleted data cannot be restored. An index stream, and a derived metadata stream with no value of its own, follow the stream they come from. See [Which retention a stream gets](../../account-administration/management/general-settings.md#which-retention-a-stream-gets).
+
+**What you can enter.** The stream's own value has a different minimum from the organization defaults, which need at least 3 days:
+
+- **Empty or `0`**: the stream inherits.
+- **`1` or more**: accepted, with no 3-day minimum. The same holds for `data_retention` in the [stream settings API](../../../reference/api/stream/setting.md). A very short value deletes the older data on the next retention run, with no confirmation.
+- **Negative**: the UI refuses it (**Invalid Data Retention Period: Retention period must be at least 1 day.**). The API accepts it but treats it as no value of its own, so use `0` to inherit.
+- **Compliance streams** (storage class `compliance`): at least 30 days when you set a value on the stream, otherwise the API returns `400`. A value inherited from an organization default or the global setting is not checked against that minimum.
+
+Example: to keep one stream's data for 30 days, type `30` in **Data Retention (days)** and select **Update Settings**, or send `{"data_retention": 30}` with `PUT /api/<org_id>/streams/<stream_name>/settings?type=logs`.
 
 ### Max Query Range (hours)
 Sets the maximum time span allowed per query. This can help reduce query load. Note that this is stream and org specific.   

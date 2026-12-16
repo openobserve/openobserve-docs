@@ -88,7 +88,7 @@ Deletion is asynchronous and does not happen immediately:
 
 :::note[Environment variables]
 - You can change the `compactor` run interval with `ZO_COMPACT_INTERVAL` (unit: seconds, default `10`).
-- You can configure data life cycle to auto delete old data: for example `ZO_COMPACT_DATA_RETENTION_DAYS=30` deletes data after `30` days (default `3650`). The value must be greater than `0`.
+- You can configure data life cycle to auto delete old data: for example `ZO_COMPACT_DATA_RETENTION_DAYS=30` deletes data after `30` days (default `3650`). A positive value must be at least `3`, and `0` means no global limit: a stream's own retention, a per-type value or an organization value still deletes data past it. You can also set per-type values, for example `3650,logs:21`; a plain number applies to every type you do not list, so `30,logs:21` also shortens traces and profiles to 30 days. A stream's own retention overrides this value; see [Data retention defaults](../../../user-guide/account-administration/management/general-settings.md#data-retention-defaults) for the order.
 :::
 
 ### Delete stream data by time range

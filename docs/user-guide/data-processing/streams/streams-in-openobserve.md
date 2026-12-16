@@ -72,7 +72,8 @@ The following steps vary for **Cloud** and **Self-hosted** deployment:
 
     - Enter a unique stream **Name**. Use letters, numbers, underscores and colons only.   
     - Select the **Stream Type**.  
-    - Specify the **Data Retention** in days. For example, enter 14 to keep data for 14 days after ingestion. When the period ends, OpenObserve removes the data automatically.  
+    - Optionally, specify the **Data Retention** in days. For example, enter 14 to keep data for 14 days after ingestion. When the period ends, OpenObserve removes the data automatically.  
+        Leave it empty to use the default for the stream type. The text under the field shows that default and changes when you select another **Stream Type**. See [Data retention defaults](../../account-administration/management/general-settings.md#data-retention-defaults).  
         To keep data longer, select **Extended Retention** in the Stream Details sidebar.  
     - (Optional) In the **Fields** section, click **Add Field** to define fields for your stream:
         - **Field Name**: Name of the field
@@ -98,7 +99,8 @@ The new stream appears on the Streams page. Ingest data into the stream to popul
 
     - Enter a unique stream **Name**. Use letters, numbers, underscores and colons only.   
     - Select the **Stream Type**.  
-    - Specify the **Data Retention** in days. For example, enter 14 to keep data for 14 days after ingestion. When the period ends, OpenObserve removes the data automatically.  
+    - Optionally, specify the **Data Retention** in days. For example, enter 14 to keep data for 14 days after ingestion. When the period ends, OpenObserve removes the data automatically.  
+        Leave it empty to use the default for the stream type. The text under the field shows that default and changes when you select another **Stream Type**. See [Data retention defaults](../../account-administration/management/general-settings.md#data-retention-defaults).  
         To keep data longer, select **Extended Retention** in the Stream Details sidebar.  
     - (Optional) In the **Fields** section, click **Add Field** to define fields with:
         - **Field Name**: Name of the field
