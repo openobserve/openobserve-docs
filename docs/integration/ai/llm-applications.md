@@ -174,7 +174,7 @@ When the first span arrives, the tab runs the **AI data health** checks:
 
 | Check | What it flags |
 | ----- | ----- |
-| **Unpriced models** | Models without a price, whose spans count as $0. Shown only when model pricing is enabled. |
+| **Unpriced models** | Models without a price. Their spans keep their token counts but get no cost, so totals read `≥` and **tokens unpriced**. Shown only when model pricing is enabled. See [Pricing gaps](model-pricing.md#pricing-gaps). |
 | **Missing agent identity** | LLM spans without `gen_ai.agent.name`, which agent views miss. |
 | **Zero-duration spans** | LLM spans that report 0 ms, so latency reads too low. |
 | **Spans without session id** | LLM spans without `gen_ai.conversation.id`, which Sessions misses. |
@@ -245,6 +245,8 @@ The cost fields are filled from the span's own reported cost when it has one; ot
 * Run: `uv pip install openobserve-python-sdk`
 
 ## Read More
+- [AI Observability Guide, Part 1](ai-observability-journey.md): A hands-on guide from the first trace to sessions, prices, and a cost alert.
+- [AI Observability Guide, Part 2](ai-observability-journey-evaluate.md): Evaluators with a daily budget and a model comparison (Enterprise and Cloud).
 - [OpenObserve Python SDK](https://openobserve.ai/docs/user-guide/data-processing/opentelemetry/openobserve-python-sdk/)
-- [LLM Evaluations](https://openobserve.ai/docs/integration/ai/llm-evaluations/): Continuously score live LLM traces using LLM-as-a-judge or remote scorers.
+- [LLM Evaluations](https://openobserve.ai/docs/integration/ai/llm-evaluations/): Continuously score live LLM traces using code scorers, LLM-as-a-judge, or remote scorers.
 - [LLM Experiments](https://openobserve.ai/docs/integration/ai/llm-experiments/): Run offline, batch evaluations against versioned datasets and compare results.

@@ -1,6 +1,6 @@
 ---
 title: Model Pricing
-description: Define per-organization LLM model pricing in OpenObserve to compute token costs on traces, enriching every LLM span with input, output, and total cost fields.
+description: "Define LLM model prices in OpenObserve to compute token costs on traces: custom prices, attribute rules, pricing gaps, and built-in price sync status."
 ---
 
 # Model Pricing
@@ -25,7 +25,20 @@ Spans that use prompt caching also get `gen_ai_usage_cost_cache_read_input`, `ge
 
 OpenObserve only calculates a cost for spans that do not already report one. If your instrumentation sends its own cost attributes, those values are kept.
 
-> **Note**: When Model Pricing is disabled, no cost is calculated: spans keep only the costs they report themselves. The pricing lookup, the periodic sync job, and the **LLM Model Pricing** settings page are all gated behind the enable flag.
+> **Note**: When Model Pricing is disabled, no cost is calculated: spans keep only the costs they report themselves. The pricing lookup, the periodic sync job, and the **LLM model pricing** page are all gated behind the enable flag.
+
+### Priced, unpriced, approximate, and free spans
+
+A span that is not priced exactly also gets a `gen_ai_usage_cost_status` field. Pages read it to tell a real zero from a missing price. A span priced by an exact match has no status field:
+
+| Status | When | Cost fields |
+|---|---|---|
+| (no status) | The model matched a definition exactly. | Filled. |
+| `approximate` | A definition matched only part of the model name, so its price may belong to a different model. | Filled. Flagged on **Pricing gaps**. |
+| `unpriced` | No definition matched, or the span has tokens but no model name. | **Not written.** The span keeps its token counts, and shows no cost rather than $0. |
+| `free` | You muted the model, or priced it at zero. | Written as zero. |
+
+Insights marks a total that contains unpriced spans with `≥` and a **tokens unpriced** link. If a span reports a prompt but no token counts, OpenObserve estimates the tokens from the message text before it prices the span.
 
 ## Key features
 
@@ -53,7 +66,7 @@ Before relying on a definition, test how a given model name resolves against you
 
 ### Prerequisites
 
-- OpenObserve Enterprise or Cloud. The **LLM Model Pricing** page is not shown in the open-source edition.
+- A running OpenObserve instance. Model Pricing is on by default (`ZO_MODEL_PRICING_ENABLED`) and its page, **AI Observability > Configure > LLM model pricing**, is available in all editions.
 - LLM traces being ingested (see [LLM Observability](llm-applications.md))
 
 ### Enabling Model Pricing
@@ -78,21 +91,85 @@ The flag controls three behaviors: it shows the **LLM Model Pricing** page in th
 
 ## Managing pricing in the UI
 
-Manage pricing from **Settings** > **Data & AI** > **LLM Model Pricing**. The page is hidden when `ZO_MODEL_PRICING_ENABLED` is `false`.
+Manage pricing from **AI Observability** > **Configure** > **LLM model pricing**. The page is hidden when `ZO_MODEL_PRICING_ENABLED` is `false`.
+
+![LLM model pricing list with two custom definitions followed by the built-in catalog](images/ai-obs-pricing-list.png)
 
 From this tab you can:
 
-- **List**: Review all pricing definitions, including the read-only built-in catalog, and search by model name.
-- **Sync built-in prices**: Trigger an on-demand sync from the configured source URL.
+- **List**: Review all pricing definitions, including the read-only built-in catalog, and search by model name. The tabs **All**, **Custom**, and **System** filter the list.
+- **Pricing gaps**: Find models that were not priced. See [Pricing gaps](#pricing-gaps).
+- **Sync built-in prices**: Trigger an on-demand sync from the configured source URL. See [Built-in price status](#built-in-price-status).
 - **Import**: Bring in pricing definitions from a file, JSON, or a URL.
 - **New model**: Create custom pricing definitions in the editor, including the match pattern and pricing tiers. Use **Clone to this org** to start from a built-in or global definition.
-- **Test model match**: Enter a model name to see which definition it matches and preview the computed cost.
+- **Test match**: Enter a model name, an optional UTC time, and optional span attributes to see which definition and tier it matches.
 
 ### How matching works
 
 For each LLM span, OpenObserve evaluates pricing definitions by their regex `match_pattern` against the model name. The priority is: your organization's definitions, then global definitions, then built-in ones. Within a matched definition, the first tier is the default; additional tiers apply when their usage condition, UTC time window, and attribute rules are all met. Once any tier uses an attribute rule or a priority, the matching tier with the highest priority wins, then the most specific; otherwise the first matching tier in list order wins.
 
 Per-token rates are keyed by usage type, for example `input` and `output`, and are expressed as the price for a single token (for example, `0.000003` equals $3 per 1M tokens).
+
+### Attribute rules
+
+A tier can apply only when a span's attributes say so, for example a provider's batch or priority service tier, a speed mode, or a region. In the tier's **Apply this tier when** box, click **Add attribute rule** and choose an attribute, an operator, and values. All rules of a tier must hold. The operators are **is one of**, **is not one of**, **is set**, **is not set**, and for token counts the comparisons `>`, `≥`, `<`, and `≤`.
+
+![Acme Large with a Default tier and a Batch tier that applies when acme.service_tier is batch](images/ai-obs-pricing-tiers.png)
+
+| Part | Description |
+|---|---|
+| `keys` | One or more attribute names. They are tried in order and the first one the span carries is used. Names match without regard to case, `_`, `-`, and `.`. A key that starts with `usage.` reads a token count, for example `usage.input`. |
+| `op` | `in`, `not_in`, `exists`, `not_exists`, `gt`, `gte`, `lt`, or `lte`. `exists` and `not_exists` cannot test a `usage.` key, because a missing count reads as 0. |
+| `values` or `value` | The values to compare. Numeric operators take one number. |
+
+When tiers use attribute rules or a **Priority**, the matching tier with the highest priority wins, then the one with the most restrictions. When no tier has a rule or a priority, the first matching tier in list order wins, so put the more specific tier above the default. A definition still needs one tier with no condition, window, or rule as the fallback. Limits: 32 tiers per definition, 8 rules per tier, 16 keys and 64 values per rule, and a priority between -1000 and 1000.
+
+An example rule in the API, for a tier named `Batch`:
+
+```json
+{
+  "name": "Batch",
+  "prices": { "input": 0.00000125, "output": 0.000005 },
+  "rules": [ { "keys": ["acme.service_tier"], "op": "in", "values": ["batch"] } ]
+}
+```
+
+Use **Test match** to check a rule. Enter the model name, click **Add attribute**, and enter the key and value:
+
+![Test model match showing acme-large with acme.service_tier batch resolved to the Batch tier at $1.25 and $5.00](images/ai-obs-pricing-test-match.png)
+
+The same check through the API returns the matched tier and the cost for a usage you give it:
+
+```shell
+curl -s -X POST "$OPENOBSERVE_URL/api/$OPENOBSERVE_ORG/llm/models/test" \
+  -H "Authorization: $OPENOBSERVE_AUTH_TOKEN" -H "Content-Type: application/json" \
+  -d '{"model_name":"acme-large","usage":{"input":2100,"output":1750},"attributes":{"acme.service_tier":"batch"}}'
+```
+
+With the example prices ($2.50 and $10 per 1M tokens by default, $1.25 and $5 for `Batch`), 2,100 input and 1,750 output tokens cost $0.02275 on the default tier and $0.011375 on the `Batch` tier.
+
+### Pricing gaps
+
+**Pricing gaps** lists the models in a traces stream that had no price, or only an approximate one, when their spans were ingested. Click **Pricing gaps** on the pricing page, or **Add a price** on the cost alerts page.
+
+![Pricing gaps listing acme-preview with no match, 720 tokens and 3 spans](images/ai-obs-pricing-gaps.png)
+
+| Column | Description |
+|---|---|
+| **Model seen in traces** | The model name, with the agent and the span count. A span with tokens but no model name is listed as **(no model name)**. |
+| **Priced as** | **No match**, or **Approximate** with the definition that matched part of the name. A model that has a price now reads **Priced for new spans**. |
+| **Tokens**, **Cost recorded** | Tokens and the cost stored on those spans. |
+| **Actions** | **Create price** opens the editor with the model name filled in. **Keep prices** prices this exact name with the matched definition's prices. **Mute** prices new spans of the model as free. |
+
+Choose the stream at the top. The window is the last 24 hours, or the range you came from. Adding a price fixes new spans only. The rows for the old window stay as history, and the page says so. The page is also available through `GET /api/{org_id}/llm/models/unpriced`.
+
+### Built-in price status
+
+Hover the information icon next to the page title to see where the built-in prices come from.
+
+![The information tooltip with the matching priority, the seed list date and the last online sync](images/ai-obs-pricing-sync-status.png)
+
+It shows the matching priority, the date of the seed list that shipped with your release, and the time of the last online sync. If the server has not synced since it started, it says **Online sync has not run since the server started**. Click **Sync built-in prices** to sync now. A sync is refused if the last sync, manual or automatic, ran less than 60 seconds ago. The API answers HTTP 429 with `Rate limit: wait 60s between refreshes`.
 
 ### Time-based pricing
 
@@ -118,8 +195,9 @@ All endpoints are scoped to an organization (`{org_id}`) and use the `model_pric
 | `GET` | `/api/{org_id}/llm/models/built-in` | Get the read-only built-in pricing catalog |
 | `POST` | `/api/{org_id}/llm/models/refresh-built-in` | Refresh built-in pricing from the source URL |
 | `POST` | `/api/{org_id}/llm/models/test` | Test how a model name matches and preview its cost |
+| `GET` | `/api/{org_id}/llm/models/unpriced` | List the models in a stream that were unpriced or approximately priced (the Pricing gaps page) |
 
-A pricing definition includes a display `name`, a regex `match_pattern` used to match incoming model names, an `enabled` flag, and a list of pricing `tiers`. A tier restricted to time windows lists them in `utc_windows`, each with a `start_minute` and an `end_minute` in minutes past UTC midnight (`0` to `1440`); the end is exclusive. The test endpoint accepts a `model_name`, an optional `usage` map of token counts (for example, `{"input": 1000, "output": 500}`), and an optional `timestamp` so only definitions valid at that time are considered. The timestamp also selects the time-based tier that applies.
+A pricing definition includes a display `name`, a regex `match_pattern` used to match incoming model names, an `enabled` flag, and a list of pricing `tiers`. A tier restricted to time windows lists them in `utc_windows`, each with a `start_minute` and an `end_minute` in minutes past UTC midnight (`0` to `1440`); the end is exclusive. The test endpoint accepts a `model_name`, an optional `usage` map of token counts (for example, `{"input": 1000, "output": 500}`), an optional `attributes` map of span attributes for attribute rules, and an optional `timestamp` so only definitions valid at that time are considered. The timestamp also selects the time-based tier that applies.
 
 > **Note**: Built-in definitions are read-only. They cannot be created, edited, or deleted directly. Use the refresh endpoint to sync them from the upstream source, and clone a built-in definition if you need to customize it.
 
@@ -133,27 +211,33 @@ A pricing definition includes a display `name`, a regex `match_pattern` used to 
 
 ### Cost fields are empty on LLM traces
 
-**Problem**: Traces show token usage but `gen_ai_usage_cost*` fields are zero or missing.
+**Problem**: Traces show token usage but `gen_ai_usage_cost*` fields are missing. Insights shows `≥` and **tokens unpriced** for the total.
 
 **Solution**:
 1. Confirm `ZO_MODEL_PRICING_ENABLED` is not set to `false`.
+   Open **Pricing gaps** to see which models had no price.
 2. Verify the model name on the span matches a definition's `match_pattern` using the test model match tool.
 3. Check that the matched tier defines a per-token price for the usage keys present on the span (for example, `input` and `output`).
 
+### A span is marked approximate
+
+**Problem**: Insights or **Pricing gaps** lists a model as **Approximate**, and the span has `gen_ai_usage_cost_status` set to `approximate`.
+
+**Solution**: A definition matched only part of the model name, for example a dated name such as `acme-large-2025-06-01` that matches the price of `acme-large`. The span is priced, but the price may belong to another model. Open **Pricing gaps** and click **Keep {name} prices** to price that exact name with the matched prices, or **Create price** to set your own. Both fix new spans only.
+
 ### The LLM Model Pricing page is not visible
 
-**Problem**: **LLM Model Pricing** does not appear under **Settings** > **Data & AI**.
+**Problem**: **LLM model pricing** does not appear under **AI Observability** > **Configure**.
 
 **Solution**:
-1. Check that you are on Enterprise or Cloud; the open-source edition does not show the page.
-2. Ensure `ZO_MODEL_PRICING_ENABLED` is not `false`, and restart the instance after changing it.
+1. Ensure `ZO_MODEL_PRICING_ENABLED` is not `false`, and restart the instance after changing it.
 
 ### Built-in catalog is out of date
 
 **Problem**: Built-in pricing does not reflect the latest upstream values.
 
 **Solution**:
-1. Click **Sync built-in prices** on the **LLM Model Pricing** page, or call `POST /api/{org_id}/llm/models/refresh-built-in`.
+1. Hover the information icon next to the page title to see the seed date and last sync time, then click **Sync built-in prices** on the **LLM model pricing** page, or call `POST /api/{org_id}/llm/models/refresh-built-in`.
 2. Confirm `ZO_MODEL_PRICING_SOURCE_URL` points to a reachable source.
 3. Review `ZO_MODEL_PRICING_SYNC_INTERVAL_SECS` if you expect more frequent automatic syncs.
 
