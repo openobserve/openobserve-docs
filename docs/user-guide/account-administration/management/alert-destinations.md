@@ -67,6 +67,41 @@ This allows you to define the content and layout of the alert message.
         ```
     - **Skip TLS Verify**: Enable this option if the endpoint uses self-signed certificates or if you want to bypass SSL verification.
 6. Click **Save** to create the Webhook destination.
+
+### Message format for content templates
+
+When a Webhook destination uses a [content template](templates.md#content-templates) (the built-in default template is one), OpenObserve renders the message in the format of the destination's type: a destination created as Slack, Discord, PagerDuty, Opsgenie or ServiceNow gets that service's format, and a **Custom Destination** gets a generic JSON body.
+
+Raw payload templates are sent as written, with one exception: for PagerDuty, Opsgenie and ServiceNow formats, OpenObserve adds its deduplication key (`dedup_key`, `alias` or `correlation_id`) and, for PagerDuty, the destination's `routing_key` to the body, and on recovery it closes the incident it opened instead of sending the template.
+
+To use a different format, for example to send a content template to a Slack incoming webhook created as a **Custom Destination**, set `render_format` in the destination's `metadata` when you create or update it through the API (`POST /api/{org}/alerts/destinations` or `PUT /api/{org}/alerts/destinations/{name}`):
+
+```json
+{
+  "name": "team_chat",
+  "type": "http",
+  "url": "https://hooks.slack.com/services/...",
+  "method": "post",
+  "template": "my_content_template",
+  "metadata": { "render_format": "slack" }
+}
+```
+
+| `render_format` | Message format |
+| --------------- | -------------- |
+| `auto` | Follow the destination's type (same as leaving it unset) |
+| `slack` | Slack |
+| `teams_adaptivecard` | Microsoft Teams Adaptive Card |
+| `teams_messagecard` | Microsoft Teams MessageCard |
+| `discord` | Discord |
+| `pagerduty` | PagerDuty |
+| `opsgenie` | Opsgenie |
+| `servicenow` | ServiceNow |
+| `webhook` | Generic JSON body |
+
+Any other value is accepted but treated as `auto`.
+
+`PUT` replaces the whole destination, so send every field you want to keep, including `headers` and existing `metadata` keys. Editing a **Custom Destination** in the UI keeps `render_format`; saving a Slack, Microsoft Teams, Discord, PagerDuty, Opsgenie or ServiceNow destination in the UI removes it.
 ::::
 ::::tab[Email]
 ## Email
