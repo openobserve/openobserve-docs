@@ -62,6 +62,10 @@ Click the play button, or anywhere on a session row, to:
 
 See [Session Replay](./session-replay.md) for more details.
 
+#### View Heatmap Button
+
+Sessions that have a replay also show an icon-only button on their row, with the tooltip **Opens the heatmap for the page this session started on** (its accessible name is **View heatmap**). It opens the click heatmap of the page the session started on, so you can see where all users click on that page, not only this session. The session viewer header has the same action as a **View heatmap** button with text. Heatmaps are part of [Product Analytics](./product-analytics.md#heatmaps), which is available in every edition.
+
 ## Session Details View
 
 Opening a session shows its replay page. The header shows the page URL, the start time, the duration, the user, the location, and the browser and device. When the session had rage, dead, or error clicks, the header also shows the number of frustration signals.
