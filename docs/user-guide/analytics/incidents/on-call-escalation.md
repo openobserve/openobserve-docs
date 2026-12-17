@@ -7,8 +7,10 @@ description: "Page on-call responders by email, SMS, and voice with Twilio: set 
 
 On-call escalation routes an alert firing to the people who can fix it, paging each rung of a team's escalation policy until someone acknowledges. In addition to email and webhook destinations, OpenObserve can page responders by **SMS** and **voice call** through Twilio.
 
+This page covers the phone channels, phone verification, reachability and delivery. For teams, schedules, escalation policies, routing and responding to pages, start with [On-Call](../on-call/index.md).
+
 :::note[Note]
-On-call is available in OpenObserve Enterprise and Cloud editions, and must be enabled by your operator (`O2_ONCALL_ENABLED=true`).
+On-call is available in OpenObserve Enterprise and Cloud editions, and needs the **On-Call** feature in your license. The deployment switch `O2_ONCALL_ENABLED` is `true` by default in current releases; your operator can turn it off with `O2_ONCALL_ENABLED=false`. Without the license feature the On-Call screens open locked and no page is sent. See [On-Call](../on-call/index.md#before-you-start).
 :::
 
 ## Paging channels
@@ -39,7 +41,7 @@ An organization account always wins over the deployment account. If an org accou
 
 ### Configure the organization account
 
-Only organization admins can change this setting.
+Only organization admins can change this setting. An Editor can read the telephony status, but saving or removing the account is refused with HTTP 403.
 
 1. Go to **Settings → Telephony**.
 2. Click **Connect Twilio**. If a deployment account is already active, click **Use your own Twilio account instead**.
@@ -110,7 +112,7 @@ A channel is only judged by its own delivery history, so SMS failing leaves Emai
 
 ## Send a test page
 
-To prove the whole path works, open **Reliability → On-Call → Routing**, enter the dimensions an alert would carry in **Where would this route?**, and click **Send a test page** once a team is matched. A test page goes through the real dispatch path, with the same channels and the same resolved recipients as a live page, but opens no response record, runs no escalation, and is clearly marked `TEST` so nobody mistakes it for a real page. A message then reports how many people the test page reached, or why nothing was delivered.
+To prove the whole path works, open **Reliability → On-Call → Routing**, click **Test routing**, enter the dimensions an alert would carry under **Conditions**, choose a **Priority**, and click **Send a test page** once a team is matched. You can also click **Send test page** on a priority in a team's **Escalation Policies** tab. A test page goes through the real dispatch path, with the same channels and the same resolved recipients as a live page, but opens no response record, runs no escalation, and is clearly marked `TEST` so nobody mistakes it for a real page. A message then reports how many people the test page reached, or why nothing was delivered.
 
 ## Delivery behavior
 
@@ -125,10 +127,16 @@ Dispatch is designed to get one page out fast and to keep a broken provider from
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `O2_ONCALL_ENABLED` | `false` | Enable on-call paging and escalation |
+| `O2_ONCALL_ENABLED` | `true` | Enable on-call paging and escalation |
 | `O2_ONCALL_ESCALATION_CONCURRENCY` | `5` | How many escalation jobs one node runs at a time |
 | `O2_ONCALL_ESCALATION_TIMEOUT_SECS` | `60` | How long an escalation job holds its lease before another node may retry it |
 | `O2_ONCALL_ACK_TOKEN_TTL_HOURS` | `24` | How long an acknowledgement link stays valid |
 | `O2_ONCALL_EVENT_RETENTION_DAYS` | `90` | How long a closed response keeps its timeline and delivery ledger |
 | `O2_ONCALL_FLAP_DAMPENING_SECS` | `300` | How long after a record closes a re-firing counts as the same firing |
 | `O2_ONCALL_RECOVERY_GATE_SECS` | `43200` | How long a record whose root cause is fixed waits on impacted teams before closing |
+
+## Related
+
+- [On-Call](../on-call/index.md): the end-to-end walkthrough from setup to the first page.
+- [Teams and schedules](../on-call/teams-and-schedules.md), [Escalation policies](../on-call/escalation-policies.md), [Routing](../on-call/routing.md) and [Pages](../on-call/pages.md).
+- [External alert sources](external-alert-sources.md): page from alerts that start outside OpenObserve.

@@ -1,0 +1,10 @@
+{
+  "title": "On-Call",
+  "pages": [
+    "index",
+    "teams-and-schedules",
+    "escalation-policies",
+    "routing",
+    "pages"
+  ]
+}
