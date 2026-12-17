@@ -10,7 +10,6 @@
     "cloudwatch-logs",
     "cloudwatch-metrics",
     "rds",
-    "lambda",
     "ecs",
     "route-53",
     "waf",
