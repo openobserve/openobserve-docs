@@ -45,7 +45,7 @@ While Auto Run is on, the **Run query** button displays the autorenew icon and t
 With Auto Run on, OpenObserve re-executes the query (debounced) when you:
 
 - Select or change the stream.
-- Change the datetime selection, including committing an absolute time range.
+- Change the datetime selection, including committing an absolute time range. For the ways to set a range, see [Time Range Picker](time-range-picker.md).
 - Add or remove a filter field.
 - Select a saved function.
 
