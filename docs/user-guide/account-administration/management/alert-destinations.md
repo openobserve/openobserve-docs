@@ -9,7 +9,7 @@ In OpenObserve, **Destinations** define how and where alert notifications are de
 
 The **Destinations** section provides the following configuration options. Select a destination type to view configuration instructions.
 
-The **Jira** destination type creates a ticket in Jira Cloud or Jira Data Center when an alert fires. Select **Jira**, choose the **Jira Type**, enter the **Jira URL**, **Email** (Cloud only) and **API Token** (**Personal Access Token** on Data Center), and click **Connect**. Pick the **Project** and **Issue Type**, plus any **Required Jira Fields**. Repeat notifications and recovery add comments to the open ticket. Real-time alerts cannot use Jira, and the **Cooldown period** must be at least 10 minutes.
+The **Jira** destination type creates a ticket in Jira Cloud or Jira Data Center when an alert fires. Select **Jira**, choose the **Jira Type**, enter the **Jira URL**, **Email** (Cloud only) and **API Token** (**Personal Access Token** on Data Center), and click **Connect**. Pick the **Project** and **Issue Type**, plus any **Required Jira Fields**. Repeat notifications and recovery add comments to the open ticket. Real-time alerts cannot use Jira, and **Notify At Most Every** (the **Cooldown period** in earlier versions) must be at least 10 minutes.
 
 :::::tabs
 ::::tab[Webhook]
@@ -277,3 +277,9 @@ After you set up the destination, use **Test** to send a test message to the cha
 ::::
 :::::
      
+
+## Route warning and critical alerts to different destinations
+
+A scheduled alert with a **Warning Level** can send its warning-level firings to different destinations than its critical firings. In the alert form, **Destination** holds the destinations for critical firings, and **Who should hear about it? > Optional Settings > Warning destinations** holds the ones for warnings. If **Warning destinations** is empty, warnings go to **Destination** too. See [Send warnings to their own destinations](../../analytics/alerts/advanced-alert-configuration.md#send-warnings-to-their-own-destinations).
+
+A destination that an alert uses, in either list, is reported as in use. Saving an alert whose warning destination does not exist fails with `Alert destination <name> not found`.

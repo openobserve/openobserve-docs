@@ -52,13 +52,13 @@ An older composite that still references another composite is paused the first t
 2. Click **New alert** in the top-right corner.
 3. In the **Alert Type** selector, choose **Composite**.
 
-The stream type, stream name, condition sentence, and evaluation schedule are replaced by the composite controls: **Sub-alerts**, **Trigger expression**, and **Settings**.
+The stream type, stream name and condition rows are replaced by the composite controls, spread over the same three sections as other alerts: **Watch** (the alerts you combine, with **Add Alert**) in **What should we watch?**, the **Alert when** expression, **Schedule** and **Optional Settings** (**Count Warnings**, **If an Alert Goes Stale**, **Must Last**, **Notify At Most Every**) in **When should we alert you?**, and **Destination** in **Who should hear about it?**. Earlier versions of the form called these controls **Sub-alerts**, **Trigger expression** and **Settings**; the screenshots below show that earlier layout.
 
 ![Composite alert form showing the sub-alert selector, trigger expression builder, and child behavior settings](../../../images/composite-alerts-create-form.png)
 
 ### Step 2: Select sub-alerts (children)
 
-In the **Sub-alerts** section, click **Add alert** to add a child. Each child is shown as a row with:
+In **What should we watch? > Watch** (**Sub-alerts** in earlier versions), click **Add Alert** to add a child. Each child is shown as a row with:
 
 - A **letter badge** (`A`, `B`, `C`, …) that identifies it in the expression.
 - A searchable dropdown to choose any eligible alert in your organization.
@@ -69,7 +69,7 @@ You must select between **2 and 10** children. A counter shows your progress (fo
 
 ### Step 3: Build the trigger expression
 
-The **Trigger expression** section combines the selected children with boolean logic. By default, selecting two children produces `A && B`.
+The **Alert when** row (**Trigger expression** in earlier versions) combines the selected children with boolean logic. By default, selecting two children produces `A && B`.
 
 - The editable input uses letters (`A`, `B`, `C`, …) that map to the children in order.
 - Use the **Insert** palette to add an operand letter, or an **AND**, **OR**, **NOT**, **`(`**, or **`)`** token.
@@ -102,8 +102,8 @@ Names are only a presentation layer. The server stores and matches operands by s
 
 Two settings control how child levels are interpreted:
 
-- **Warning counts as firing** (default **on**): When enabled, a child in the Warning state maps to `true`. When disabled, only Critical children map to `true`.
-- **Stale-child policy**: What to do when a child's state is stale (its level has not been refreshed within its expected cadence). See [Stale-child policies](#stale-child-policies) below.
+- **Count Warnings** (**Warning counts as firing** in earlier versions; default **on**): When enabled, a child in the Warning state maps to `true`. When disabled, only Critical children map to `true`.
+- **If an Alert Goes Stale** (**Stale-child policy** in earlier versions): What to do when a child's state is stale (its level has not been refreshed within its expected cadence). See [Stale-child policies](#stale-child-policies) below.
 
 ### Step 5: Review the live preview
 
@@ -118,9 +118,9 @@ This is an advisory preview; the server re-validates everything on save.
 
 Composite alerts reuse the standard alert settings:
 
-- **Cooldown period**: Minimum time between repeated notifications (default: 10 minutes).
-- **Destination**: Select one or more notification destinations.
-- **Creates Incident**: Toggle on to automatically create an incident when the composite fires.
+- **Notify At Most Every** (**Cooldown period** in earlier versions): Minimum time between repeated notifications (default: 10 minutes).
+- **Destination**: Select one or more notification destinations, in **Who should hear about it?**.
+- **Open an incident** (**Creates Incident** in earlier versions), under **Optional Settings** of **Who should hear about it?**: Toggle on to automatically create an incident when the composite fires.
 
 ### Step 7: Save
 
@@ -178,7 +178,7 @@ The detail view shows:
 - **Current evaluation**: the current result level and a name-resolved expression rendered as pills.
 - **Child cards**: one card per child with its letter, name (linking to the child's own detail), level, type, outcome, and last-computed time.
 - **Status timeline**: a per-child and composite level history over the last 1 hour, 4 hours, or 1 day.
-- **Settings**: the name-resolved expression, warning behavior, stale-child policy, and the level when firing (always Critical).
+- **Settings** (on the detail page): the name-resolved expression, warning behavior, stale-child policy, and the level when firing (always Critical).
 
 The **Alert History** tab shows the composite's trigger history, where the condition column records the boolean result and resulting level (for example, `true → Critical`).
 
