@@ -94,6 +94,10 @@ A permission on a folder covers every alert in it, wherever the request comes fr
 
 For example, to let a service account used by Terraform create, update and delete every alert, grant **All** on **All Alert Folders**, and **Get** on every stream its alerts query: saving an alert is refused if the account cannot read those streams. Users who edit alerts in the UI also need **List** on streams and **List** and **Get** on destinations to fill in the alert form. When you grant write access to alert folders, the role editor offers to add the destination permissions and stream **List**; pick stream **Get** per stream.
 
+:::note[Unsaved changes]
+The role editor keeps unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../profile/unsaved-drafts.md).
+:::
+
 ## LLM Evaluations (AI Observability) Permissions
 
 OpenObserve also supports fine-grained RBAC for LLM Evaluations (AI Observability) resources. When you edit a custom role, these resources appear as modules in the **AI** group of the module list, alongside other modules such as streams, dashboards, and folders:

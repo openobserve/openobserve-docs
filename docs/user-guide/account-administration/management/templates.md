@@ -486,3 +486,7 @@ An alert has been triggered:
 - End Time: {alert_end_time}
 For more details, visit: {alert_url}
 ```
+
+:::note[Unsaved changes]
+The template form on the **Destination Templates** page keeps unsaved changes as a draft in your browser. Drafts exist only on that page. See [Unsaved Drafts in the Browser](../profile/unsaved-drafts.md).
+:::

@@ -95,6 +95,10 @@ When OpenObserve cannot reach the probe, your site is not tested, so the run sho
 
 > **Tip**: A paused check cannot be triggered. Enable it first.
 
+:::note[Unsaved changes]
+The protocol check, browser test and status page editors keep unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../../account-administration/profile/unsaved-drafts.md).
+:::
+
 ## Best practices
 
 - **Assert something on every journey.** A journey with no assertions only proves the steps could be performed, not that your application worked.

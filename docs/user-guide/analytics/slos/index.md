@@ -274,6 +274,10 @@ next to **New SLO**. On the **Import SLOs** page, choose the target folder, then
 give a URL, a file, or pasted JSON with one SLO or an array. Each SLO is created
 separately, and a failed one shows the reason.
 
+:::note[Unsaved changes]
+The SLO form keeps unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../../account-administration/profile/unsaved-drafts.md).
+:::
+
 ## Reading an SLO
 
 Select any row in the list to open the detail page.

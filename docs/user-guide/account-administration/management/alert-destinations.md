@@ -277,3 +277,7 @@ After you set up the destination, use **Test** to send a test message to the cha
 ::::
 :::::
      
+
+:::note[Unsaved changes]
+The destination form on the **Notification Destinations** page keeps unsaved changes as a draft in your browser. Drafts exist only on that page, not for pipeline destinations or Slack app destinations. See [Unsaved Drafts in the Browser](../profile/unsaved-drafts.md).
+:::
