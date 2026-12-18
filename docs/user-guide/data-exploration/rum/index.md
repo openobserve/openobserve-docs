@@ -13,6 +13,7 @@ Real User Monitoring (RUM) is a comprehensive frontend monitoring solution that 
 - [Session Tracking](sessions.md)
 - [Error Tracking](error-tracking.md)
 - [Session Replay](session-replay.md)
+- [Product Analytics](product-analytics.md)
 - [Source Maps](source-map.md)
 - [Mobile RUM](mobile/index.md)
 - [Metrics Reference](metrics-reference.md)
