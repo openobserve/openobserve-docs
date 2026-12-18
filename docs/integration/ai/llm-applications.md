@@ -225,7 +225,19 @@ The cost fields are filled from the span's own reported cost when it has one; ot
 
 ![Attributes table of an openai.chat span with gen_ai token and cost fields](../images/llm-applications/llm-span-attributes-v2.png)
 
+## Act on what you find
 
+Each signal links to a fix:
+
+* Alert on loops and errors: On **Insights**, click the alert icon (tooltip **Catch loops and errors**). On **Agents** > **Agent Behavior**, click **Catch loops and errors**. In **Install AI agent alerts**, pick a **Trace stream** and a **Destination**, then install the rules that show **Runs now**.
+* Cap spend: Go to **Cost & Usage** > **Budgets** > **New budget**. Choose what it limits (**Agent**, **Feature**, **User**, **Each user**, **Model**, or **Session burn rate**), the **Limit (USD)**, the **Period**, and a **Destination**. A budget is one alert: warning at 80%, critical at 100%. OpenObserve never blocks a call; to stop calls on critical, point the destination at your gateway webhook.
+* Score live traffic: Go to **Evaluations** > **Quality** and use **Evaluate an agent**. Pick the checks under **What to check**, a **Trace stream** and a **Sample** rate, then click **Start evaluating**.
+* Limit judge spend: In an eval job, turn on **Limit daily judge spend** and set **Daily budget, all regions**. New jobs start at 5 USD, and the budget resets at 00:00 UTC. Under **When the budget is reached**, choose **Pause until 00:00 UTC** or **Keep running**.
+* Watch a release: When you filter **Insights** by an agent with more than one version, the **Release watch** card compares the newest version with the previous one on **Error rate**, **Cost / session**, and **P95 latency**.
+
+:::note
+Agent Behavior, Evaluations, and Release watch need OpenObserve Cloud or Enterprise.
+:::
 
 ## Troubleshooting
 
