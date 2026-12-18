@@ -1,12 +1,15 @@
 {
   "pages": [
     "index",
+    "create-your-first-alert",
     "scheduled-alerts",
     "real-time-alerts",
     "composite-alerts",
     "alert-conditions",
+    "alerts-list",
     "alert-history",
     "advanced-alert-configuration",
+    "temporary-alerts",
     "anomaly-detection",
     "downtimes",
     "import-export-alerts",
