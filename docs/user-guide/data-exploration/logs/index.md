@@ -1,7 +1,7 @@
 ---
 title: Logs Overview
 metaTitle: Logs Overview - Explore and Query Log Data in OpenObserve
-description: Explore log data in OpenObserve. View and filter logs by time and fields, run SQL queries, transform with VRL, save views, and schedule recurring searches.
+description: Explore log data in OpenObserve. Search one stream or several at once, run SQL queries, transform with VRL, save views, and schedule searches.
 ---
 
 # Logs Overview
@@ -12,6 +12,7 @@ Logs are a type of stream in OpenObserve that record structured event data from 
 You can use the Logs page to:
 
 - View and filter log data by time and fields
+- Search several streams at once (finding a stream by one of its fields is not in a release yet)
 - Write and run SQL queries
 - Transform logs using VRL functions
 - Save views and, in Enterprise and Cloud editions, schedule searches
@@ -26,7 +27,8 @@ You can use the Logs page to:
 ## Next steps
 
 - [Logs in OpenObserve](logs.md): run your first log search and explore the editor.
-- [Search Around](search-around.md): inspect events surrounding a specific log entry.
+- Search several streams, search by field and highlighted terms: [combine streams in one result list](logs.md#search-several-streams-at-once), [find a stream by one of its fields](logs.md#search-by-field-without-choosing-a-stream) (not in a release yet), and [see matched terms highlighted](logs.md#highlighted-search-terms). Stuck? See [troubleshooting](logs.md#troubleshoot-multi-stream-search) and the [FAQ](logs.md#faq).
+- [Search Around](search-around.md): inspect events surrounding a specific log entry, including from a multi-stream search.
 - [Quick Mode and Interesting Fields](quickmode.md): focus the table on the fields that matter.
 - [Explain and Analyze Query](explain-analyze-query.md): understand query plans and performance.
 - [Refresh Cache and Run Query](refresh-cache-run-query.md): re-run a query without cached results.
