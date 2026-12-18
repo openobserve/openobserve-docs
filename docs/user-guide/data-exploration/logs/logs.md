@@ -58,6 +58,8 @@ Click the time range selector to define a time window for your query:
 1. Choose a relative range such as **Past 1 Hour** or **Past 7 Days**, or open the **Absolute** tab and pick a range in the calendar.
 2. The Logs page applies the new range as soon as you select it.
 
+You can also type a range in the text bar at the top of the picker, for example `now-15m`. The bar shows how it reads your text and the resolved start and end. Press <kbd>Enter</kbd> to apply it. If the text has more than one possible reading, pick one from the list below the bar.
+
 Use the arrow buttons on either side of the picker to move the range one step back or forward.
 
 **Relative:**
@@ -80,15 +82,16 @@ The time range picker includes **Copy** and **Paste** buttons so you can transfe
 
 **Copy a time range**
 
-Click the **Copy** (content-copy) icon in the time range picker toolbar. The selected range is copied to your clipboard as a JSON object containing start and end epoch timestamps in microseconds, which avoids any timezone ambiguity when pasted.
+Click the **Copy** (content-copy) icon next to the time range bar. The range is copied to your clipboard as text. A relative range copies as `now-15m`. An absolute range copies as an ISO 8601 pair with the time zone offset at each end, so it means the same thing when pasted elsewhere.
 
 **Paste a time range**
 
-Click the **Paste** (content-paste) icon. If your clipboard contains a valid date range, the picker switches to the **Absolute** tab and applies it. Supported paste formats include:
+Click the **Paste** (content-paste) icon. If your clipboard contains a valid date range, the picker applies it. An absolute range switches the picker to the **Absolute** tab. If the text is not a full range, it goes into the time range bar so you can finish it. Supported paste formats include:
 
 | Format | Example |
 |--------|---------|
-| **Copy-emitted JSON** | `{"start_date":1721557986000000,"end_date":1721565186000000}` |
+| Relative range | `now-15m` |
+| JSON object | `{"start_date":1721557986000000,"end_date":1721565186000000}` |
 | **ISO 8601 range** | `2026-07-21T13:33:06Z - 2026-07-21T15:33:06Z` |
 | **Human log format** | `Jul 21, 2026 13:33:06.000 +0000 - Jul 21, 2026 15:33:06.000 +0000` |
 | **Absolute date range** | `2026/07/21 13:33:06 - 2026/07/21 15:33:06` |
@@ -155,6 +158,8 @@ To save a query and its configuration:
 
 To reopen a saved view, open **Saved Views** in the **More** menu. The list shows **Favorites** and **All Saved Views**. Use the actions next to a view to apply, update, or delete it.
 
+To mark a view as a favorite, select the star next to it. Select the star again to unfavorite it. Favorites move to the **Favorites** group at the top of the list.
+
 ## Share a Search
 Click the **Share Link** button in the search bar to copy a shortened URL for the current search. The link restores the stream, query, time range, and display settings when opened. Relative time ranges are converted to absolute start and end times, so the link opens the same data every time.
 
@@ -166,7 +171,7 @@ Click the **More Actions** menu (the three-bar icon) to access:
 
     ![Logs search history](../../../images/logs-search-history-v2.png)
 
-2. **Download results**: Export the results of the current query as **CSV** or **JSON**.
+2. **Download current page**: Export the rows on the page of results you are viewing as **CSV** or **JSON**.
 3. **Download results for custom range**: Export a chosen number of records, starting from a record number you set, as CSV or JSON, without modifying the active query.
 
     ![Logs download results for custom range](../../../images/logs-download-results-for-custom-range-v2.png)
