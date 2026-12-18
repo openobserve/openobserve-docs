@@ -53,50 +53,32 @@ If a query references a field that does not exist in the stream, the results are
 
 
 ## Set Time Range
-Click the time range selector to define a time window for your query:
+Click the time range button in the toolbar to define a time window for your query. You can:
 
-1. Choose a relative range such as **Past 1 Hour** or **Past 7 Days**, or open the **Absolute** tab and pick a range in the calendar.
-2. The Logs page applies the new range as soon as you select it.
+- Click a relative preset such as **Past 1 Hour** or **Past 7 Days**, or enter your own length in the **Custom** row.
+- Click a calendar preset such as **Today**, **Yesterday** or **Last week**.
+- Open the **Absolute** tab and pick a range in the calendar, with start and end times.
+- Click one of your **Recent** absolute ranges.
+- Type the range in the bar at the top of the picker, for example `2 hours ago` or `yesterday 9am to 5pm`, and press **Enter**.
+- Use the **‹** and **›** buttons on either side of the picker to move the range back or forward by its own length.
 
-Use the arrow buttons on either side of the picker to move the range one step back or forward.
+The Logs page applies the new range as soon as you select it.
 
-**Relative:**
+![Logs time range picker with the typed range bar, the Recent list, Calendar presets and relative presets](../images/time-range-picker-open.png)
 
-![Logs time-range selector relative](../../../images/logs-time-range-selector-relative-v2.png)
+This setting limits the query to logs that fall within the selected time range, which helps reduce the amount of data scanned and improves query speed. If the stream has a **Max Query Range**, presets and typed ranges longer than it are disabled or refused.
 
-**Absolute:**
-
-![Logs time-range selector absolute](../../../images/logs-time-range-selector-absolute-v2.png)
-
-This setting limits the query to logs that fall within the selected time range, which helps reduce the amount of data scanned and improves query speed.
+For every format the bar accepts, how stepping and Recent work, and a worked example, see [Time Range Picker](../time-range-picker.md).
 
 ### Copy and Paste Time Ranges
 
-The time range picker includes **Copy** and **Paste** buttons so you can transfer a time range between browser tabs, share it with a teammate, or reuse a saved time window.
+The **Copy** and **Paste** buttons at the right of the picker's bar transfer a time range between browser tabs, share it with a teammate, or reuse a saved time window.
 
-<kbd>
-![date time picker with copy and paste buttons](images/date-time-picker-copy-paste-1.png)
-</kbd>
-
-**Copy a time range**
-
-Click the **Copy** (content-copy) icon in the time range picker toolbar. The selected range is copied to your clipboard as a JSON object containing start and end epoch timestamps in microseconds, which avoids any timezone ambiguity when pasted.
-
-**Paste a time range**
-
-Click the **Paste** (content-paste) icon. If your clipboard contains a valid date range, the picker switches to the **Absolute** tab and applies it. Supported paste formats include:
-
-| Format | Example |
-|--------|---------|
-| **Copy-emitted JSON** | `{"start_date":1721557986000000,"end_date":1721565186000000}` |
-| **ISO 8601 range** | `2026-07-21T13:33:06Z - 2026-07-21T15:33:06Z` |
-| **Human log format** | `Jul 21, 2026 13:33:06.000 +0000 - Jul 21, 2026 15:33:06.000 +0000` |
-| **Absolute date range** | `2026/07/21 13:33:06 - 2026/07/21 15:33:06` |
-| **Epoch timestamps** | `1721557986000000 - 1721565186000000` (µs, ms, or seconds) |
-
-You can also paste a **single date-time value** (any of the above formats without the ` - second_value` part). The picker applies it to whichever side of the current range it sits closer to and adjusts the start or end accordingly.
-
-If the pasted text cannot be parsed, an error toast appears with the message **Could not parse date range**.
+- **Copy** writes the range in a form that keeps its kind: `now-15m` for a relative range, `calendar:week:-1` for a calendar preset, and `2026-07-21T13:33:06+00:00 - 2026-07-21T15:33:06+00:00` for an absolute range (with the offset of the zone you picked).
+- **Paste** reads the same text, and everything the typed bar accepts, including older copied formats: JSON with epoch microseconds (`{"start_date":1721557986000000,"end_date":1721565186000000}`), ISO 8601 ranges, `Jul 21, 2026 13:33:06.000 +0000 - Jul 21, 2026 15:33:06.000 +0000`, `2026/07/21 13:33:06 - 2026/07/21 15:33:06`, and epoch pairs in seconds, milliseconds or microseconds.
+- A single date-time value is not applied at once. The bar shows it as a window of five minutes either side of that moment, and you press **Enter** to apply it.
+- If the browser blocks the Paste button, press **Ctrl+V** (**⌘V** on a Mac) with the picker open.
+- Text that cannot be read as a range shows the error **Could not parse date range** or opens in the bar so you can correct it.
 
 ## View and Explore Logs
 After the query runs successfully, the results table shows all log entries that match the selected stream, time range, and query conditions.
@@ -137,7 +119,7 @@ Turn on **Function Editor** in the **More** menu, under **Set Once**, to write a
 
     ![Logs wrap table content](../../../images/logs-wrap-table-content-v2.png)
 
-- **Auto Refresh**: Set a refresh interval next to **Run query** to update query results continuously.
+- **Auto Refresh**: Set a refresh interval next to **Run query** to update query results continuously. Relative ranges move with the clock on every refresh; while it is on, Logs shows only the first page of results. See [Auto refresh](../time-range-picker.md#auto-refresh).
 
     ![Auto Refresh interval menu](../../../images/logs-refresh-v2.png)
 
