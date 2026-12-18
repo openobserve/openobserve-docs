@@ -12,6 +12,8 @@ To open alerts, go to **Reliability** in the left navigation and select **All Al
 
 ![All Alerts page with the folder list, type tabs, status counters and the alert table with Last Outcome, Priority, Groups and Tags](../../../images/overview-alerts-list-v2.png)
 
+The list opens on the **Firing** tile, so you see the alerts that are firing now. Click another tile, such as **Active**, **Paused**, or **All states**, to change the view. Click **Acknowledge** on a firing row to mark it as seen. When nothing is firing, click **Show all alerts**.
+
 ## Alert types
 
 OpenObserve supports four types of alerts:
@@ -30,10 +32,9 @@ Header: alert name (click to rename) and the folder it is saved in
 Alert Type: Scheduled, Realtime, Anomaly, Composite; then Stream Type and Stream Name
 ├── Alert Rules tab (required)
 │   ├── Conditions: query mode, condition sentence, filters, schedule
-│   └── Settings: look back window, hold for, cooldown, destinations, incidents
+│   └── Settings: look back window, hold for, cooldown, destinations, incidents, suppress repeats
 └── Advanced tab
     ├── Compare with Past (scheduled only)
-    ├── Deduplication (scheduled only)
     └── Additional Settings (templates, variables, description, priority, tags)
 ```
 
@@ -94,9 +95,17 @@ In Enterprise editions, the destination picker also lists **Workflows** that the
 
 The cooldown period prevents duplicate notifications by temporarily pausing alert triggers after firing. Set this to at least 10 minutes to avoid notification storms during sustained incidents.
 
+To get one notification per state change instead of reminders after each cooldown, turn on **Suppress repeats** in the **Settings** section. See [Suppress repeats](scheduled-alerts.md#suppress-repeats) for details.
+
 ### Creates incident
 
 Toggle this on to automatically create an incident in the **Incidents** page when the alert triggers. This enables incident tracking and correlation across multiple alerts.
+
+### Temporary alerts
+
+Create a temporary alert through the API with a `lease` that ends within 7 days. At the end time the alert is disabled, and 7 days later it is deleted unless someone keeps it. A chip in the alert list and on the alert page reads `Temporary, created by {who}, ends at {time}`.
+
+Incident creation can be timed the same way. Its chip reads `Incident creation turned on by {who} until {time}`, and the earlier setting returns at that time.
 
 ## Live preview and summary
 
@@ -110,7 +119,6 @@ The right panel provides real-time feedback as you configure your alert:
 The **Advanced** tab provides additional configuration for scheduled alerts:
 
 - **Compare with Past**: Compare current alert evaluations against historical reference windows to detect relative changes. See [Compare with Past](scheduled-alerts.md#compare-with-past) for details.
-- **Deduplication**: Group similar alerts by fingerprint fields and time window to reduce notification noise.
 - **Additional Settings**: Override notification templates, add context variables, set a description, customize row templates, and set a **Priority** and **Tags**. See [Advanced Alert Configuration](advanced-alert-configuration.md).
 
 ![Advanced tab with Additional Settings (Template Override, Priority, On-call team, Tags, Description, Row Template) and Compare with Past](../../../images/add-alert-advanced-tab-v3.png)
