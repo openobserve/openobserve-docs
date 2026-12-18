@@ -137,7 +137,7 @@ Options:
 
 How it decides what to delete:
 
-- The effective retention for a stream is its `data_retention` setting, falling back to `ZO_COMPACT_DATA_RETENTION_DAYS`.
+- The effective retention for a stream is its `data_retention` setting, falling back to the organization's [data retention defaults](../../../user-guide/account-administration/management/general-settings.md#data-retention-defaults) (Enterprise), then the global value (`ZO_COMPACT_DATA_RETENTION_DAYS`).
 - It deletes date directories whose data is entirely past the retention cutoff, so the boundary day is always preserved.
 - It preserves any day that overlaps an extended retention range.
 

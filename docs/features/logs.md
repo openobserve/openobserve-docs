@@ -48,7 +48,7 @@ Logs in OpenObserve offer comprehensive observability into your system's behavio
 
 ![Indexing](../images/features/index-v2.png)
 
-- **Retention Policies**: Set [data retention per stream](../user-guide/data-processing/streams/stream-details.md#data-retention-in-days) in the **Configuration** tab of the **Stream Detail** panel to manage storage costs, and use [Extended Retention](../user-guide/data-processing/streams/extended-retention.md) to keep selected data longer
+- **Retention Policies**: Set [data retention per stream](../user-guide/data-processing/streams/stream-details.md#data-retention-days) in the **Configuration** tab of the **Stream Detail** panel to manage storage costs, and use [Extended Retention](../user-guide/data-processing/streams/extended-retention.md) to keep selected data longer
 
 ![Retention Policies](../images/features/data-retention-v2.png)
 
