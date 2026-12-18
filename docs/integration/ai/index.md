@@ -23,13 +23,15 @@ You can also browse these integrations in OpenObserve under **Data** > **Data so
 
 ## Additional Guides
 
+- [AI Observability Guide, Part 1](ai-observability-journey.md): Follow one app from its first trace to Insights, Sessions, Users, model prices, and a cost alert. Works in every edition.
+- [AI Observability Guide, Part 2](ai-observability-journey-evaluate.md): Score answers with code scorers and an LLM judge with a daily budget, then compare two models. Enterprise and Cloud.
 - [LLM Applications](llm-applications.md): Learn how to instrument any LLM-powered app.
-- [LLM Monitoring](llm-monitoring.md): Track cost, tokens, latency, and errors. Replay agent sessions turn by turn.
-- [LLM Evaluations](llm-evaluations.md): Score live traces with LLM-as-a-judge or remote scorers.
+- [LLM Monitoring](llm-monitoring.md): Track cost, tokens, latency, and errors. Find sessions and users, set cost alerts, and replay agent sessions turn by turn.
+- [LLM Evaluations](llm-evaluations.md): Score live traces with code scorers, LLM-as-a-judge, or remote scorers, with a daily budget for judge spend.
 - [LLM Annotations and Datasets](llm-annotations-and-datasets.md): Review traces in queues and build golden datasets.
 - [LLM Prompts](llm-prompts.md): Version prompts and release them with labels.
 - [LLM Playground](llm-playground.md): Try prompts, models, and scorers side by side.
 - [LLM Experiments](llm-experiments.md): Run offline evaluations on datasets and compare runs.
-- [Model Pricing](model-pricing.md): Define how token costs are worked out on LLM spans.
+- [Model Pricing](model-pricing.md): Define how token costs are worked out on LLM spans, find pricing gaps, and check built-in price status.
 - [Claude Code](claude-code-tracing.md): Monitor Claude Code with native OpenTelemetry metrics and events. You can also add per-turn tracing.
 - [GitHub Copilot](github-copilot-tracing.md): Send Copilot CLI and Copilot Chat traces, metrics, and events to OpenObserve.

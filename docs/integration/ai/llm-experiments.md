@@ -26,7 +26,7 @@ Experiments are part of the LLM Evaluations feature in the Enterprise edition an
 O2_EVAL_ENABLED=true
 ```
 
-This adds **AI Observability > Annotate > Datasets** and **AI Observability > Experiment > Experiments** and **Remote Tasks** to the navigation. You'll also need at least one **Provider**, **Score Config**, and **Scorer** (see [LLM Evaluations](llm-evaluations.md)).
+This adds **AI Observability > Annotate > Datasets** and **AI Observability > Evaluate > Experiments** (with a **Remote tasks** tab) to the navigation. You'll also need at least one **Provider**, **Score Config**, and **Scorer** (see [LLM Evaluations](llm-evaluations.md)).
 
 ## Datasets
 
@@ -62,7 +62,7 @@ The Experiments list shows each run's status, progress, and cost, filterable by 
 
 ### Create an experiment
 
-Navigate to **AI Observability > Experiment > Experiments** and click **New Experiment**.
+Navigate to **AI Observability > Evaluate > Experiments** and click **New experiment**.
 
 ![Experiment creation form](images/new-experiment.png)
 
@@ -117,7 +117,55 @@ The detail page shows every slot's status and score, in plan order, including sl
 
 Each slot reports a **task status** (`pending`, `in_progress`, `ok`, `skipped`, `error`) and a score per pinned scorer (plus any client-reported scores for SDK Experiments). Run-level summaries show progress, skip reasons, and per-scorer aggregates, plus an overall scoring status (`pending`/`running`/`completed`/`completed_with_errors`). Comparisons and CI checks should wait for `completed`.
 
-For SDK Experiments, results come back through an ingest API that accepts records one at a time: a bad record doesn't block the rest, and resending an accepted one is a no-op.
+For SDK Experiments, results come back through an ingest API: a bad record doesn't block the rest, and resending an accepted one is a no-op. See [Client-reported scores](#client-reported-scores).
+
+## Client-reported scores
+
+In an SDK experiment your own process runs the task, so it can also compute scores that OpenObserve cannot, such as an exact-match check against your own reference data or a latency target. You send them together with the run's answers. OpenObserve stores them with the experiment's other scores and marks them as reported by your code.
+
+Follow this flow:
+
+1. Create a [score config](llm-evaluations.md#score-configs) for each score, in the UI or through the API, before you post scores. The ingest call refers to it by name or id and rejects an unknown one with `unknown_score_config`. To make **Compare** count the score, give the config a healthy value (see below).
+2. Create the experiment with `"task": {"type": "sdk", "taskFingerprint": "<your app version>", "config": {...}}`. Changed code means a new fingerprint and a new experiment.
+3. Read the dataset's rows (`GET /datasets/{id}/rows`) to get each `rowId`.
+4. Post records and scores:
+
+```shell
+curl -X POST "$OPENOBSERVE_URL/api/$OPENOBSERVE_ORG/experiments/<EXPERIMENT_ID>/records" \
+  -H "Authorization: $OPENOBSERVE_AUTH_TOKEN" -H "Content-Type: application/json" \
+  -d '{
+    "records": [
+      {"rowId": "<ROW_ID>", "trialIndex": 0, "status": "ok",
+       "output": "Here is how to reset your password.",
+       "latencyMs": 900, "tokensIn": 120, "tokensOut": 85, "cost": 0.000069,
+       "taskFingerprint": "support-bot@1.0"}
+    ],
+    "scores": [
+      {"rowId": "<ROW_ID>", "trialIndex": 0, "clientScorerKey": "within_3s",
+       "scoreConfig": "within_3s", "value": true, "reasoning": "latency 0.9s"}
+    ]
+  }'
+```
+
+5. Call `POST /experiments/{id}/finalize` after the last batch.
+
+| Field | Description |
+|---|---|
+| `records[].status` | `ok`, `error`, or `skipped`. |
+| `records[]` | `output`, `latencyMs`, `tokensIn`, `tokensOut`, `cost`, and `taskFingerprint` for the row and trial. |
+| `scores[].clientScorerKey` | A stable key that names your scorer, for example `within_3s`. With the row and the trial it identifies the score, so sending the same key again is a no-op. Two keys on the same score config stay two separate columns in **Compare**, labelled `<key> · client`. Required. |
+| `scores[].scoreConfig` | The score config, by entity id or by name. |
+| `scores[].value` | A boolean, number, or label that matches the config's data type. |
+| `scores[].reasoning`, `metadata` | Optional text and extra data. |
+
+Rules to know:
+
+- A batch accepts at most 500 records and 500 scores.
+- Records and scores are checked separately. The response lists each item as accepted, duplicate, or error, so one bad item does not reject the rest.
+- Sending an accepted item again changes nothing. After the experiment is sealed, only exact duplicates are accepted.
+- `finalize` completes the experiment only when every row and trial has a final record. Otherwise it returns `409`.
+- Client scores are stored in the `_llm_scores` stream with `client_reported` set to true, and shown on the experiment page as **Reported by your code**.
+- A client score takes part in the **Compare** outcome only if its score config has a healthy value (a direction, healthy categories, or `true is healthy` or `false is healthy`). Without one the column shows with the label **Not counted** and the hint "no comparison policy", and it never makes a row improved or regressed.
 
 ## Comparing experiments
 
@@ -131,11 +179,19 @@ On the Experiments list, select two experiments from the same Dataset and click 
 | **Inconclusive** | No gating dimension was scored on both sides. |
 | **New / Missing** | Present only on the candidate or only on the baseline. |
 
-A dimension only "votes" (is gating) if its Score Config declares a direction (`gte`/`lte`), a healthy category, or a healthy boolean. Cost and latency always favor lower. Everything else is descriptive: visible, but not a verdict. Each delta is also checked against the noise between a case's own trials, so you can tell a real change from a fluke.
+A dimension only "votes" (is gating) if its Score Config declares a direction (`gte`/`lte`), a healthy category, or a healthy boolean. Cost and latency favor lower, but they only vote when you select them: by default they are shown with the label **Not counted**. Everything else is descriptive: visible, but not a verdict. Each delta is also checked against the noise between a case's own trials, so you can tell a real change from a fluke.
+
+![The Compare view with Regressed, Improved, and Unchanged buckets and per-row scores, cost, and latency](images/ai-obs-compare.png)
+
+- **Outcome criteria** chooses which columns decide each row's bucket. The default is every score that can vote. **Threshold** (5% by default) sets how big a change must be.
+- A row is **Regressed** when any counted column got worse past the threshold, even if another column got better.
+- Scoring runs on the server after the run, so the comparison is partial until scoring is `completed`. Reload when it is.
+
+For a worked example with expected numbers, see [AI Observability Guide, Part 2](ai-observability-journey-evaluate.md#step-7-compare-two-models-on-the-same-prompts).
 
 ## Remote Tasks
 
-A Remote Task is an HTTP service that produces the output for each row, such as your RAG pipeline or agent behind an endpoint. You publish it once, and every experiment pins the exact version it ran against. Navigate to **AI Observability > Experiment > Remote Tasks** and click **New Task**.
+A Remote Task is an HTTP service that produces the output for each row, such as your RAG pipeline or agent behind an endpoint. You publish it once, and every experiment pins the exact version it ran against. Navigate to **AI Observability > Evaluate > Experiments > Remote tasks** and click **New Task**.
 
 ![the New Remote Task form with the Test Connection panel](images/remote-task-new.png)
 
@@ -169,7 +225,7 @@ See [LLM Evaluations](llm-evaluations.md) for the related Remote scorer type.
 
 ## RBAC
 
-Datasets, Experiments, and Remote Tasks each have their own permissions (GET, LIST, POST, PUT, DELETE). Assign roles in **IAM > Roles**.
+Datasets, Experiments, and Remote Tasks each have their own permissions (GET, LIST, POST, PUT, DELETE). Assign roles in **IAM > Roles**. See [AI Observability: who can do what](../../user-guide/account-administration/identity-and-access-management/role-based-access-control.md#ai-observability-who-can-do-what) for the permission each action needs.
 
 ## API Reference
 
@@ -181,7 +237,7 @@ All endpoints are prefixed with `/api/{org_id}`.
 | **Experiments** | List, create, get, clone, preview, cancel, finalize; retry a row trial; list slots and scorers; set/clear Baseline. |
 | **Experiment results** | Slot results, progress, skip/score summaries, scoring status. |
 | **Comparison** | Compare two Experiments: counts, dimension summaries, per-row buckets. |
-| **Experiment ingest** | (SDK) Report execution records and client scores, idempotently. |
+| **Experiment ingest** | (SDK) `POST /experiments/{id}/records` reports execution records and client scores, idempotently. See [Client-reported scores](#client-reported-scores). |
 | **Remote Tasks** | `/tasks`: list, create, get, update, delete; drafts and versions; test connection and test run; signing key rotate, activate, and end grace; stats. |
 
 Create-Experiment payload highlights: `datasetVersion`, `datasetFilter` (subset filter), `task` (tagged union: `inline_prompt`/`prompt_ref`/`remote`/`sdk`), `scorers` (id + version), `trialCount`, `idempotencyKey`, `confirmCostEstimate` (required above the cost warning threshold).
