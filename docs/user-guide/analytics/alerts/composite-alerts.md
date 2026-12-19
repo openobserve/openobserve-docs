@@ -19,7 +19,7 @@ This reduces alert noise: each child alert remains useful for diagnosis on its o
 
 ## How composite alerts work
 
-A composite alert **never re-runs the queries of its children**. It reads the durable, already-computed level of each child alert (Critical, Warning, Ok, or No data) and evaluates the boolean expression over those levels. Notifications, cooldowns, destinations, incidents, workflows, and history all follow the same behavior as ordinary alerts.
+A composite alert **never re-runs the queries of its children**. It reads the durable, already-computed level of each child alert (Critical, Warning, Ok, or No data) and evaluates the boolean expression over those levels. Notifications, cooldowns, destinations, incidents, and history all follow the same behavior as ordinary alerts.
 
 A firing composite records a **Critical** level; a non-firing composite records **Ok**.
 

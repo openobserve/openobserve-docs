@@ -88,8 +88,6 @@ Where alert notifications are sent. Choose one or combine multiple:
 - **Email**: Send to team members or distribution lists. Requires SMTP configuration.
 - **Webhook**: Send to external systems via HTTP. Prebuilt destinations cover Slack, Microsoft Teams, PagerDuty, Opsgenie, ServiceNow, Jira, and Discord.
 
-In Enterprise editions, the destination picker also lists **Workflows** that the alert can start.
-
 ### Cooldown period
 
 The cooldown period prevents duplicate notifications by temporarily pausing alert triggers after firing. Set this to at least 10 minutes to avoid notification storms during sustained incidents.
