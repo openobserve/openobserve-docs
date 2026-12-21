@@ -713,6 +713,7 @@ OpenObserve refuses to start, with an error that begins with `dex config error:`
 | ------------------------- | ------------- | --------------------------------------------------------------------------------------- |
 | O2_AUDIT_ENABLED          | true | Records non-ingest API calls, with credential fields redacted, in the audit stream of the meta organization. Set to false to opt out.                                                |
 | O2_AUDIT_BATCH_SIZE       | 500           | How many requests should be batched before flushing the audit data from memory to disk. |
+| ZO_SDR_FAIL_CLOSED        | false         | When ingestion-time sensitive data redaction cannot run, refuse logs, traces and RUM ingestion with `503` instead of storing the data unredacted. Search-time redaction always fails closed. See [Sensitive data redaction](../../user-guide/account-administration/management/sensitive-data-redaction.md#refuse-ingestion-when-redaction-cannot-run-fail-closed). |
 | O2_CUSTOM_LOGO_TEXT       |             | Custom logo text that will appear along with the openobserve logo.                      |
 | O2_CUSTOM_SLACK_URL       |            | Custom slack URL that will be used by the `Slack` menu on the openobserve UI.           |
 | O2_CUSTOM_DOCS_URL        |            | Custom docs URL that will be used by the `docs` tab on the openobserve UI.              |

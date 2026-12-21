@@ -16,7 +16,9 @@ OpenObserve Enterprise Edition adds features on top of the open source version. 
 
 - **Audit trails**: Keep audit logs that cannot be changed. You can set how long to keep them.
 
-- **Sensitive Data Redaction (SDR)**: Redact PII and other sensitive data during ingestion and queries.
+- **Sensitive Data Redaction (SDR)**: Redact PII and other sensitive data during ingestion and queries, control which roles read the original values, and refuse ingestion when redaction cannot run. [Learn more](../user-guide/account-administration/management/sensitive-data-redaction.md)
+
+- **Secrets**: Store tokens and passwords once and reference them as `{{secrets.NAME}}` in destinations, pipelines, AI settings and other integrations. [Learn more](../user-guide/account-administration/management/secrets.md)
 
 - **Advanced encryption**: Use AES-256 SIV cipher keys with Google Tink KeySet and Akeyless.
 

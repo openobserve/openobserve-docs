@@ -10,6 +10,7 @@
     "templates",
     "audit-trail",
     "cipher-keys",
+    "secrets",
     "nodes",
     "sso-domain-restrictions",
     "domain-org-mappings",
