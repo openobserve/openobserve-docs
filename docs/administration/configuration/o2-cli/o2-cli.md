@@ -35,10 +35,6 @@ brew uninstall o2
 brew install --cask openobserve/tap/o2
 ```
 
-:::note
-Until the macOS builds are signed, Homebrew prints a deprecation warning about the cask's `postflight` step during install. The step clears macOS's quarantine flag so `o2` can run, and the install succeeds.
-:::
-
 ### Install script (Linux, macOS)
 
 The script downloads the archive for your platform, checks it against the release's `checksums.txt`, and installs `o2` into `/usr/local/bin`:
