@@ -1,303 +1,188 @@
 ---
-title: OpenObserve CLI
-metaTitle: OpenObserve O2 CLI
-description: "Manage OpenObserve alerts, pipelines, destinations, functions, and templates from the command line across environments, with CI/CD-ready workflows."
+title: o2 CLI
+metaTitle: OpenObserve CLI (o2)
+description: "Install and configure o2, the OpenObserve command line, and manage alerts, dashboards, pipelines and more on open source, Enterprise and Cloud."
 keywords: |
-  openobserve cli, o2 cli, openobserve command line, observability cli, openobserve automation, openobserve enterprise cli, observability as code, openobserve devops
+  openobserve cli, o2 cli, openobserve command line, observability cli, openobserve automation, observability as code, openobserve ci cd
 ---
 
-# O2 CLI
+# o2: the OpenObserve CLI
 
-**Enterprise-Grade Command Line Interface for OpenObserve Management**
+`o2` manages OpenObserve from the command line: dashboards, alerts, alert templates, destinations, pipelines, functions, folders, streams, saved views, reports, composite alerts, SLOs, synthetic checks, organizations, users and more. It talks to the OpenObserve HTTP API directly, so it suits ad-hoc work, scripts and CI jobs.
 
-| Version | Status | License |
-|---------|--------|---------|
-| 1.3.1 | Production-Ready | Enterprise |
+It works with OpenObserve open source, Enterprise and Cloud. A command for a feature only Enterprise has fails with `<command> requires OpenObserve Enterprise` against an open source server and changes nothing; everything else works on both.
 
-> **⚠️ Enterprise Requirement:** O2 CLI requires OpenObserve Enterprise edition. It will not work with the community version. For Enterprise access, visit [openobserve.ai/pricing](https://openobserve.ai/pricing).
+`o2` also reads and writes the custom-resource YAML of the [OpenObserve Kubernetes operator](../o2-k8s-operator/o2-operator-overview.md), so one file can serve ad-hoc changes and a GitOps workflow.
 
+Source, releases and the full command reference: [openobserve/o2-cli](https://github.com/openobserve/o2-cli) (Apache License 2.0).
 
-## Overview
+## Install
 
-[O2 CLI](https://github.com/openobserve/o2-cli/tree/main) is a command-line interface for managing OpenObserve resources directly, similar to AWS CLI or kubectl. It provides an imperative way to manage OpenObserve alongside the declarative Kubernetes Operator.
+`o2` runs on Linux and macOS (amd64, arm64) and Windows (amd64, arm64).
 
-## Installation
+### Install script (Linux, macOS)
 
-### Quick Install (macOS/Linux)
+The script downloads the archive for your platform, checks it against the release's `checksums.txt`, and installs `o2` into `/usr/local/bin`:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | sh
 ```
 
-### Homebrew (Recommended)
+Set `VERSION` to pin a release and `INSTALL_DIR` to install elsewhere:
 
 ```bash
-brew tap openobserve/tap
-brew install o2
+curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.0.1 INSTALL_DIR="$HOME/.local/bin" sh
 ```
 
-### Download Binary Directly
+### Release archives
 
-**macOS Apple Silicon:**
+Each [release](https://github.com/openobserve/o2-cli/releases) has one archive per platform and a `checksums.txt` with their SHA-256 sums:
+
+| Platform | Archive |
+|----------|---------|
+| Linux | `o2_linux_amd64.tar.gz`, `o2_linux_arm64.tar.gz` |
+| macOS | `o2_darwin_amd64.tar.gz`, `o2_darwin_arm64.tar.gz` |
+| Windows | `o2_windows_amd64.zip`, `o2_windows_arm64.zip` |
+
 ```bash
-curl -L https://github.com/openobserve/o2-cli/releases/latest/download/o2-darwin-arm64.tar.gz | tar xz
-sudo mv o2 /usr/local/bin/
+VERSION=v2.0.1
+curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/o2_linux_amd64.tar.gz"
+curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/checksums.txt"
+grep ' o2_linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
+tar xzf o2_linux_amd64.tar.gz o2
+sudo mv o2 /usr/local/bin/o2
 ```
 
-**macOS Intel:**
+Releases also carry GitHub build provenance: `gh attestation verify o2_linux_amd64.tar.gz -R openobserve/o2-cli`.
+
+:::note[Upgrading from v1.x]
+Releases up to v1.4.0 named their archives `o2-<os>-<arch>.tar.gz` and had no checksums. Scripts that download a release by name need the new name. Your profiles in `~/.o2/config.yaml` keep working. See [Upgrading to v2](https://github.com/openobserve/o2-cli/blob/main/docs/guides/upgrading.md).
+:::
+
+### From source
+
 ```bash
-curl -L https://github.com/openobserve/o2-cli/releases/latest/download/o2-darwin-amd64.tar.gz | tar xz
-sudo mv o2 /usr/local/bin/
+go install github.com/openobserve/o2-cli/v2/cmd/o2@latest
 ```
 
-**Linux AMD64:**
+Check the result with `o2 --version`.
+
+## Configure
+
+Save a profile in `~/.o2/config.yaml`:
+
 ```bash
-curl -L https://github.com/openobserve/o2-cli/releases/latest/download/o2-linux-amd64.tar.gz | tar xz
-sudo mv o2 /usr/local/bin/
+o2 configure                    # prompts for endpoint, organization, username, and password or token
+o2 configure --profile prod     # a second profile
+o2 status                       # checks the connection and the credentials
 ```
 
-## Quick Start
-
-### Prerequisites
-
-- OpenObserve Enterprise instance
-- Valid credentials (username/password or API token)
-
-### Step 1: Configure
-
-Set up your default profile:
+Or set the connection in the environment, with no config file at all. This suits CI jobs:
 
 ```bash
-o2 configure
-# Enter: endpoint, organization, username, password
+export OPENOBSERVE_ENDPOINT=https://openobserve.example.com
+export OPENOBSERVE_USERNAME=ci-bot@example.com
+export OPENOBSERVE_PASSWORD="$O2_SERVICE_ACCOUNT_TOKEN"   # a password, or a service account token
+export OPENOBSERVE_ORG_ID=default
+o2 status
 ```
 
-Set up additional environments:
+- **User accounts** sign in with a username and password. **Service accounts** use a username and token; the token takes the place of the password. On OpenObserve Cloud, which uses single sign-on, use a service account.
+- Settings come from, highest priority first: command-line flags (`--org`), the `OPENOBSERVE_*` environment variables, then the profile chosen with `--profile`, else `O2_PROFILE`, else `default`.
+- The `OPENOBSERVE_*` names are the ones the OpenObserve Terraform provider reads.
+
+| Variable | Meaning |
+|----------|---------|
+| `OPENOBSERVE_ENDPOINT` | Server URL |
+| `OPENOBSERVE_USERNAME` | User email or service account email |
+| `OPENOBSERVE_PASSWORD` | Password, or a service account token |
+| `OPENOBSERVE_ORG_ID` | Organization identifier (a display name also resolves) |
+| `OPENOBSERVE_TLS_VERIFY` | `false` skips TLS certificate verification (default `true`) |
+| `OPENOBSERVE_MAX_REQUESTS_PER_SECOND` | Same as `--max-rps` |
+| `OPENOBSERVE_MAX_RETRIES` | Same as `--max-retries` |
+| `OPENOBSERVE_READ_ONLY` | Same as `--read-only` |
+| `O2_PROFILE` | Profile to use when `--profile` is not given |
+
+A profile's credentials are sent only to that profile's endpoint. See [Authentication and profiles](authentication.md) for the config file, tokens, TLS and how `OPENOBSERVE_ENDPOINT` interacts with a profile.
+
+## Command structure
+
+Every resource has a resource-first form, `o2 <resource> <verb>`:
 
 ```bash
-o2 configure --profile dev
-o2 configure --profile prod
+o2 dashboard list
+o2 stream list
+o2 synthetic get my-check
 ```
 
-> **Note:** The CLI validates your OpenObserve instance is Enterprise edition on first command.
+Alerts, dashboards, templates, destinations, pipelines, functions and folders also have a verb-first form, `o2 <verb> <resource>`; `o2 list dashboard` and `o2 dashboard list` are the same. Organizations have the verb-first form for `list`, `get` and `create` (`o2 list organizations`). Every other resource, such as `stream` or `synthetic`, has only the resource-first form.
 
-### Step 2: List Resources
+Results go to stdout. Progress, warnings and success messages go to stderr, so `-o json` and `-o yaml` output can be piped. A failed command prints one `Error:` line on stderr and exits with status 1.
+
+Commands that create or change identity, organization-wide or fleet objects (users, service accounts, ingestion tokens, roles, groups, organization settings and similar) send nothing without `--yes`.
+
+## Output formats
+
+`-o`, `--output` takes:
+
+| Format | Output |
+|--------|--------|
+| `table` (default) | A summary table |
+| `wide` | A table with more detail where the command has it |
+| `json`, `yaml` | The summary as JSON or YAML |
+| `crd` | `get` commands only: the full object as operator CRD YAML |
+
+`-o json` prints the summary the CLI shows in a table, not the full API object. To get the full object, use `-o crd` or [`o2 export`](working-with-files.md).
+
+## Global flags
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--profile` | `default` (or `O2_PROFILE`) | Profile to use |
+| `--org` | From `OPENOBSERVE_ORG_ID` or the profile | Organization identifier or name |
+| `-o`, `--output` | `table` | Output format: `table`, `wide`, `json`, `yaml`; `get` commands also take `crd` |
+| `--config` | `~/.o2/config.yaml` | Config file |
+| `--max-rps` | 10 (or `OPENOBSERVE_MAX_REQUESTS_PER_SECOND`) | Most API requests started per second; 0 means no bound |
+| `--max-retries` | 5 (or `OPENOBSERVE_MAX_RETRIES`) | Times a request refused by the server's rate limit (HTTP 429) is sent again, 0 to 100 |
+| `--read-only` | off (or `OPENOBSERVE_READ_ONLY`) | Send only GET and HEAD requests; any other request fails before it is sent, including POST-based reads such as `o2 function test` |
+
+## Command groups
+
+| Area | Commands | Example |
+|------|----------|---------|
+| Connection | `configure`, `status` | `o2 configure list` |
+| Alerts | `alert` (also `alert composite`, `alert calibration`), `template`, `destination`, `slo`, `anomaly-alert`, `downtime` | `o2 alert list --enabled-only` |
+| Prometheus rules | `alert import-prometheus`, `alert export-prometheus`, `alert generate-k8s`, `promrule render` | `o2 alert import-prometheus -f rules.yaml --destination my-slack --dry-run` |
+| Dashboards | `dashboard`, `folder`, `saved-view`, `report` | `o2 dashboard list --folder default` |
+| Data | `stream`, `function`, `pipeline`, `regex-pattern` | `o2 stream list --type metrics -o json` |
+| Synthetics | `synthetic` | `o2 synthetic list --folder Production` |
+| On-call and incidents | `oncall`, `incident-integration` | `o2 oncall team list` |
+| Fleet | `fleet` (also `fleet config`, `fleet token`, `fleet settings`) | `o2 fleet config list` |
+| Identity and access | `user`, `service-account`, `role`, `group`, `ingestion-token`, `resources`, `rum-token` | `o2 service-account create --email ci@example.com --token-file ./ci.token --yes` |
+| Organization | `organization`, `org-settings`, `password-policy`, `cipher-key`, `ratelimit` | `o2 org-settings set --set scrape_interval=30 --yes` |
+| Files | `export`, `apply`, `diff` | `o2 diff -f ./crds --crd` |
+| Shell | `completion` | `source <(o2 completion zsh)` |
+
+Enterprise-only groups include `anomaly-alert`, `downtime`, `regex-pattern`, `oncall`, `incident-integration`, `fleet`, `cipher-key`, `password-policy`, `ratelimit`, `resources` and `alert calibration`; `role` and `group` need Enterprise with OpenFGA. The [command reference](https://github.com/openobserve/o2-cli/blob/main/docs/index.md) lists every command and flag, generated from the CLI's help text.
+
+## Quick start
 
 ```bash
-# List all organizations
+o2 status
 o2 list organizations
-
-# Get organization summary
-o2 organization get default --summary
-
-# List dashboards in a specific folder
-o2 list dashboard --folder production
-
-# List enabled alerts only
-o2 list alert --folder default --enabled-only
+o2 create template -f examples/alerttemplates/raw/http-alert-template.json
+o2 create destination -f examples/destinations/raw/http-alert-destination.json
+o2 create alert -f examples/alerts/raw/scheduled-sql-alert.json --folder team-a
+o2 list alert --folder team-a -o json
+o2 alert disable error-count-raw
+o2 delete alert error-count-raw
 ```
 
-### Step 3: Manage Resources
+The example files are in the CLI repository's [examples](https://github.com/openobserve/o2-cli/tree/main/examples) directory. `create` and `update` read raw OpenObserve API JSON by default and operator CRD YAML with `--crd`; see [Working with files](working-with-files.md).
 
-```bash
-# Create a template
-o2 create template -f slack-alert.yaml
+## Related
 
-# List templates
-o2 list template
-
-# Delete a template
-o2 delete template old-template
-```
-
-
-## Configuration
-
-### Profile Management
-
-Configure multiple environments for seamless switching:
-
-```bash
-o2 configure                    # Default profile
-o2 configure --profile dev      # Dev environment
-o2 configure --profile staging  # Staging environment
-o2 configure --profile prod     # Production environment
-```
-
-List all configured profiles:
-
-```bash
-o2 configure list
-```
-
-### Config File
-
-**Location:** `~/.o2/config.yaml`
-
-**Example Configuration:**
-
-```yaml
-profiles:
-  default:
-    endpoint: https://openobserve.company.com
-    organization: default
-    username: user@company.com
-    password: your-password
-  dev:
-    endpoint: https://dev.openobserve.com
-    organization: dev-org
-    username: dev-user@company.com
-    password: dev-password
-  prod:
-    endpoint: https://prod.openobserve.com
-    organization: prod-org
-    username: prod-user@company.com
-    password: prod-password
-```
-
----
-
-## Supported Resources
-
-| Resource | Create | List | Get | Update | Delete | Sample Files |
-|----------|:------:|:----:|:---:|:------:|:------:|:------------:|
-| Organizations | ✅ | ✅ | ✅ (+summary) | — | — | — |
-| Dashboards | ✅ | ✅ | ✅ | ✅ | ✅ (by ID) | 2 files |
-| Templates | ✅ | ✅ | ✅ | ✅ | ✅ | 6 files |
-| Destinations | ✅ | ✅ | ✅ | ✅ | ✅ | 3 files |
-| Pipelines | ✅ | ✅ | ✅ | ✅ | ✅ | 2 files |
-| Functions | ✅ | ✅ | ✅ | ✅ | ✅ | 5 files |
-| Alerts | ✅ | ✅ | ✅ | ✅ | ✅ | 2 files |
-
-
-## Command Syntax
-
-O2 CLI supports **two syntaxes** — use whichever you prefer.
-
-### kubectl-Style (Verb-First)
-
-```
-o2 <verb> <resource> [name] [flags]
-```
-
-**Examples:**
-
-```bash
-o2 list template
-o2 get dashboard 123456
-o2 create template -f template.yaml
-o2 update pipeline -f pipeline.yaml
-o2 delete function my-function
-```
-
-### Resource-First
-
-```
-o2 <resource> <verb> [name] [flags]
-```
-
-**Examples:**
-
-```bash
-o2 template list
-o2 dashboard get 123456
-o2 template create -f template.yaml
-o2 pipeline update -f pipeline.yaml
-o2 function delete my-function
-```
-
-> **Both syntaxes are equivalent and produce identical results.**
-
-
-## Usage Examples
-
-### Multi-Environment Workflow
-
-Promote resources from development to production:
-
-```bash
-# Create in dev
-o2 create template -f alert.yaml --profile dev
-
-# Test it
-o2 list template --profile dev
-
-# Export from dev
-o2 get template MyAlert --profile dev -o yaml > tested.yaml
-
-# Deploy to prod
-o2 create template -f tested.yaml --profile prod
-```
-
-### Cross-Organization Querying
-
-Query resources across multiple organizations:
-
-```bash
-# List all organizations
-o2 list organizations
-
-# Query different orgs
-o2 list alert --org org1
-o2 list dashboard --org org2 --folder monitoring
-o2 list function --org org3
-```
-
-### Backup and Restore
-
-**Backup all templates:**
-
-```bash
-for t in $(o2 list template --output json | jq -r '.[].name'); do
-  o2 get template $t -o yaml > backups/${t}.yaml
-done
-```
-
-**Restore templates:**
-
-```bash
-for f in backups/*.yaml; do
-  o2 create template -f $f
-done
-```
-
-### Resource Management
-
-```bash
-# Create destination
-o2 create dest -f slack-webhook.yaml
-
-# List HTTP destinations
-o2 list dest --type http
-
-# Update destination
-o2 update dest -f updated-webhook.yaml
-
-# Delete destination
-o2 delete dest slack-webhook
-```
-
-## Global Flags
-
-Available on all commands:
-
-| Flag | Short | Default | Description |
-|------|:-----:|---------|-------------|
-| `--profile` | | `default` | Use specific profile |
-| `--org` | | From profile | Override organization |
-| `--output` | `-o` | `table` | Output format: `table`, `json`, `yaml`, `wide` |
-| `--config` | | `~/.o2/config.yaml` | Custom config file path |
-
-
-## Getting Help
-```bash
-o2 --help
-```
-Find the detailed list of commands and troubleshooting guide in the [o2-cli documentation](https://github.com/openobserve/o2-cli/tree/main/docs).
-### Community Feedback
-
-We welcome community input on upcoming features. Please share your use cases and requirements through:
-- GitHub Issues for feature requests [open an issue](https://github.com/openobserve/o2-cli/issues)
-- Community forums for discussions [Start the conversation →](https://short.openobserve.ai/community)
-
-
+- [Working with files](working-with-files.md): export, apply and diff; raw JSON and CRD YAML
+- [Authentication and profiles](authentication.md)
+- [Support matrix](../support-matrix.md): what the Terraform provider, the operator and this CLI each manage
+- On GitHub: [command reference](https://github.com/openobserve/o2-cli/blob/main/docs/index.md), [Troubleshooting](https://github.com/openobserve/o2-cli/blob/main/docs/guides/troubleshooting.md), [CHANGELOG](https://github.com/openobserve/o2-cli/blob/main/CHANGELOG.md)

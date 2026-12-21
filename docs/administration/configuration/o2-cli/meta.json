@@ -1,5 +1,7 @@
 {
   "pages": [
-    "o2-cli"
+    "o2-cli",
+    "authentication",
+    "working-with-files"
   ]
 }

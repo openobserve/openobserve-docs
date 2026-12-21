@@ -1,116 +1,125 @@
 ---
 title: Manual Deployment
-description: Manually deploy the OpenObserve Kubernetes operator with kubectl by applying the namespace, CRDs, RBAC, ConfigMap, deployment, and webhook manifests in order.
+metaTitle: Install the OpenObserve Operator from Manifests
+description: "Install the OpenObserve Kubernetes operator with kubectl from the release install.yaml or the numbered manifests, with or without cert-manager."
 ---
 
+# Install from manifests
 
-## Manual Deployment Process
+:::warning[To be deprecated]
+The plain-manifest install keeps working in v2 and will be deprecated in a future release. [Helm](installation.md#helm) is the recommended install, and [Installation](installation.md#moving-from-the-manifests-to-helm) explains how to move an existing install to it.
+:::
 
-If you prefer to deploy the operator manually without using the deployment script, follow these steps:
+There are two ways to install with `kubectl` alone:
 
-### Step 1: Create Namespace
+- **The release `install.yaml`** (simplest). It needs cert-manager for the webhook certificate.
+- **The numbered files in `manifests/`**, applied one by one. Use this to change a file before applying it, or to supply your own webhook certificate without cert-manager.
+
+To install without cert-manager and without generating the certificate yourself, use [`deploy.sh`](deploy-script.md).
+
+## Release install.yaml
+
+Each operator release attaches `install.yaml` (everything except the optional Secret-write binding) and `crds.yaml` (CRDs only), with the operator image set to that release's tag. Install [cert-manager](https://cert-manager.io) first, then:
+
+```bash
+kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.1/install.yaml
+kubectl -n o2operator patch configmap openobserve-operator-config --type merge \
+  -p '{"data":{"O2_ALLOWED_ENDPOINTS":"https://openobserve.example.com"}}'
+kubectl -n o2operator rollout restart deployment/openobserve-operator
+```
+
+The patch sets the [endpoint allowlist](security.md#endpoint-allowlist); without it every `Config` is refused. Re-applying `install.yaml`, for example to upgrade, resets the ConfigMap, so run the patch again afterwards.
+
+cert-manager issues the serving certificate into the Secret `openobserve-webhook-server-cert`, and its CA injector fills the webhook's `caBundle`.
+
+## Numbered manifests
+
+Clone the repository at the release you want (`git clone https://github.com/openobserve/o2-k8s-operator`, then `git checkout v2.0.1`). The files in `manifests/` are the sources; `crds.yaml` and `install.yaml` there are generated from them.
+
+| File | Contents |
+|------|----------|
+| `00-namespace.yaml` | Namespace `o2operator` |
+| `01-o2*.crd.yaml`, or `crds.yaml` | One CRD per kind, or all of them in one file |
+| `02-rbac.yaml` | ServiceAccount, ClusterRole and ClusterRoleBinding `openobserve-operator`; the Secret-read ClusterRole, bound cluster-wide; the Secret-write ClusterRole, unbound |
+| `02-configmap.yaml` | ConfigMap `openobserve-operator-config` with the operator's settings |
+| `03-deployment.yaml` | Deployment (2 replicas, leader election), PodDisruptionBudget, metrics Service and webhook Service |
+| `04-webhook.yaml` | `ValidatingWebhookConfiguration` `openobserve-validating-webhook` |
+| `05-cert-manager.yaml` | cert-manager `Issuer` and `Certificate` for the webhook serving certificate |
+| `06-secrets-write.yaml` | Optional: binds the Secret-write ClusterRole for the token kinds |
+
+Set `O2_ALLOWED_ENDPOINTS` in `02-configmap.yaml`, then apply in this order:
+
 ```bash
 kubectl apply -f manifests/00-namespace.yaml
-```
-
-### Step 2: Install Custom Resource Definitions (CRDs)
-```bash
-kubectl apply -f manifests/01-o2configs.crd.yaml
-kubectl apply -f manifests/01-o2alerts.crd.yaml
-kubectl apply -f manifests/01-o2alerttemplates.crd.yaml
-kubectl apply -f manifests/01-o2destinations.crd.yaml
-kubectl apply -f manifests/01-o2pipelines.crd.yaml
-kubectl apply -f manifests/01-o2functions.crd.yaml
-kubectl apply -f manifests/01-o2dashboards.crd.yaml
-kubectl apply -f manifests/01-o2prometheusrulebindings.crd.yaml
-```
-
-### Step 3: Set up RBAC
-```bash
+kubectl apply -f manifests/crds.yaml
 kubectl apply -f manifests/02-rbac.yaml
-```
-
-### Step 4: Apply ConfigMap for Operator Configuration
-```bash
 kubectl apply -f manifests/02-configmap.yaml
-```
-
-This ConfigMap contains configuration for:
-- Controller concurrency settings
-- API rate limiting
-- HTTP connection pool settings
-- Logging level
-
-**Note:** You can edit the ConfigMap values before applying to tune the operator performance based on your requirements. After modifying, restart the operator deployment for changes to take effect.
-
-### Step 5: Deploy the Operator
-```bash
+kubectl apply -f manifests/05-cert-manager.yaml   # with cert-manager; see below otherwise
 kubectl apply -f manifests/03-deployment.yaml
-```
-
-### Step 6: Configure Webhook (Optional)
-
-**Note:** The deploy.sh script handles certificate generation automatically and updates the caBundle in the webhook configuration file. For manual setup:
-
-```bash
-# Generate self-signed certificates for webhook
-openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/tls.key -out /tmp/tls.crt -days 365 \
-  -subj "/CN=openobserve-webhook.o2operator.svc"
-
-# Create secret with certificates
-kubectl -n o2operator create secret tls openobserve-webhook-server-cert \
-  --cert=/tmp/tls.crt --key=/tmp/tls.key
-
-# Get the CA bundle and update the webhook configuration
-CA_BUNDLE=$(cat /tmp/tls.crt | base64 | tr -d '\n')
-# Update the caBundle field in manifests/04-webhook.yaml with the CA_BUNDLE value
-
-# Apply webhook configuration
 kubectl apply -f manifests/04-webhook.yaml
 ```
 
-### Step 7: Verify Installation
+`manifests/03-deployment.yaml` uses `public.ecr.aws/zinclabs/o2operator:latest`. Change the `image:` line to pin a release, for example `ghcr.io/openobserve/o2-k8s-operator:v2.0.1`.
+
+### Without cert-manager
+
+The pods need the TLS Secret `openobserve-webhook-server-cert`, and every `caBundle` in `04-webhook.yaml` needs the CA that signed it. Instead of `05-cert-manager.yaml`:
+
 ```bash
-# Check if operator pod is running
-kubectl get pods -n o2operator
+dir=$(mktemp -d)
+openssl genrsa -out "$dir/ca.key" 2048
+openssl req -new -x509 -key "$dir/ca.key" -out "$dir/ca.crt" -days 3650 -subj "/CN=openobserve-webhook-ca"
+openssl genrsa -out "$dir/tls.key" 2048
+cat > "$dir/csr.conf" <<EOF
+[req]
+distinguished_name = dn
+req_extensions = v3_req
+[dn]
+[v3_req]
+subjectAltName = DNS:openobserve-webhook-service.o2operator.svc,DNS:openobserve-webhook-service.o2operator.svc.cluster.local
+EOF
+openssl req -new -key "$dir/tls.key" -out "$dir/server.csr" \
+  -subj "/CN=openobserve-webhook-service.o2operator.svc" -config "$dir/csr.conf"
+openssl x509 -req -in "$dir/server.csr" -CA "$dir/ca.crt" -CAkey "$dir/ca.key" -CAcreateserial \
+  -out "$dir/tls.crt" -days 3650 -extensions v3_req -extfile "$dir/csr.conf"
 
-# Verify CRDs are installed
-kubectl get crds | grep openobserve
+kubectl -n o2operator create secret tls openobserve-webhook-server-cert \
+  --cert="$dir/tls.crt" --key="$dir/tls.key"
 
-# Check operator logs
-kubectl logs -n o2operator deployment/openobserve-operator
+# Put this value in every caBundle field of 04-webhook.yaml before applying it
+base64 < "$dir/ca.crt" | tr -d '\n'
 ```
 
-### Manual Uninstallation
-
-To manually uninstall the operator:
+## Verify
 
 ```bash
-# 1. Remove any custom resources (this example removes all in all namespaces)
-kubectl delete configs.openobserve.ai,alerts.openobserve.ai,alerttemplates.openobserve.ai,destinations.openobserve.ai,pipelines.openobserve.ai,functions.openobserve.ai,dashboards.openobserve.ai,prometheusrulebindings.openobserve.ai --all -A
+kubectl -n o2operator rollout status deployment/openobserve-operator
+kubectl get crds | grep openobserve.ai
+kubectl get validatingwebhookconfiguration openobserve-validating-webhook
+kubectl -n o2operator logs deployment/openobserve-operator
+```
 
-# 2. Delete webhook configuration
-kubectl delete -f manifests/04-webhook.yaml
+## Upgrade
 
-# 3. Delete operator deployment
-kubectl delete -f manifests/03-deployment.yaml
+- **Release `install.yaml`**: apply the new release's `install.yaml`, then set `O2_ALLOWED_ENDPOINTS` again.
+- **Numbered manifests**: apply `manifests/crds.yaml` from the new version first, then the rest.
 
-# 4. Delete ConfigMap
-kubectl delete -f manifests/02-configmap.yaml
+Both re-create the ClusterRoleBinding `openobserve-operator-secrets`. If you narrowed Secret access with per-namespace RoleBindings, delete it again; see [Security](security.md#reading-secrets).
 
-# 5. Delete RBAC resources
-kubectl delete -f manifests/02-rbac.yaml
+## Uninstall
 
-# 6. Delete CRDs
-kubectl delete -f manifests/01-o2configs.crd.yaml
-kubectl delete -f manifests/01-o2alerts.crd.yaml
-kubectl delete -f manifests/01-o2alerttemplates.crd.yaml
-kubectl delete -f manifests/01-o2destinations.crd.yaml
-kubectl delete -f manifests/01-o2pipelines.crd.yaml
-kubectl delete -f manifests/01-o2functions.crd.yaml
-kubectl delete -f manifests/01-o2dashboards.crd.yaml
-kubectl delete -f manifests/01-o2prometheusrulebindings.crd.yaml
+Delete the custom resources first, while the operator is still running, as in [Uninstalling](installation.md#uninstalling). Then:
 
-# 7. Delete namespace (this will also delete the webhook secret)
+```bash
+# release install.yaml
+kubectl delete -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.1/install.yaml
+
+# numbered manifests
+kubectl delete -f manifests/04-webhook.yaml -f manifests/03-deployment.yaml \
+  -f manifests/02-configmap.yaml -f manifests/02-rbac.yaml
+kubectl delete -f manifests/05-cert-manager.yaml --ignore-not-found
+kubectl delete -f manifests/crds.yaml
 kubectl delete -f manifests/00-namespace.yaml
 ```
+
+Deleting the CRDs deletes every remaining custom resource. To move to Helm instead, keep the CRDs and follow [Moving from the manifests to Helm](installation.md#moving-from-the-manifests-to-helm).

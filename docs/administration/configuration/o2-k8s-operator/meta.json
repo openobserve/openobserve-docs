@@ -1,9 +1,12 @@
 {
   "pages": [
     "o2-operator-overview",
-    "deploy-script",
-    "manual-deployment",
+    "installation",
     "o2-operator-features",
-    "o2-operator-troubleshoot"
+    "security",
+    "o2-operator-troubleshoot",
+    "---Manifest install (to be deprecated)---",
+    "deploy-script",
+    "manual-deployment"
   ]
 }
