@@ -16,7 +16,7 @@ keywords: openobserve operator helm, install kubernetes operator, o2-k8s-operato
 
 Every method installs the CRDs, a least-privilege ClusterRole, a ConfigMap with the operator's settings, a two-replica Deployment with leader election and a PodDisruptionBudget, a metrics Service, a webhook Service and the validating admission webhook.
 
-Images are published to `ghcr.io/openobserve/o2-k8s-operator` and `public.ecr.aws/zinclabs/o2operator` for `linux/amd64` and `linux/arm64`.
+Images are published to `ghcr.io/openobserve/o2-k8s-operator` for `linux/amd64` and `linux/arm64`.
 
 :::note
 Helm is the recommended install. The plain-manifest install (`install.yaml`, `deploy.sh`, `manifests/`) keeps working in v2 and will be deprecated in a future release. See [Moving from the manifests to Helm](#moving-from-the-manifests-to-helm).
@@ -98,7 +98,7 @@ kubectl -n o2operator logs deployment/o2-k8s-operator
 Each operator release on GitHub attaches `install.yaml` (everything) and `crds.yaml` (CRDs only), with the operator image set to that release's tag. `install.yaml` includes a cert-manager `Issuer` and `Certificate`, so install [cert-manager](https://cert-manager.io) first.
 
 ```bash
-kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.1/install.yaml
+kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.2/install.yaml
 kubectl -n o2operator patch configmap openobserve-operator-config --type merge \
   -p '{"data":{"O2_ALLOWED_ENDPOINTS":"https://openobserve.example.com"}}'
 kubectl -n o2operator rollout restart deployment/openobserve-operator

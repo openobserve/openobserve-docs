@@ -22,7 +22,7 @@ To install without cert-manager and without generating the certificate yourself,
 Each operator release attaches `install.yaml` (everything except the optional Secret-write binding) and `crds.yaml` (CRDs only), with the operator image set to that release's tag. Install [cert-manager](https://cert-manager.io) first, then:
 
 ```bash
-kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.1/install.yaml
+kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.2/install.yaml
 kubectl -n o2operator patch configmap openobserve-operator-config --type merge \
   -p '{"data":{"O2_ALLOWED_ENDPOINTS":"https://openobserve.example.com"}}'
 kubectl -n o2operator rollout restart deployment/openobserve-operator
@@ -34,7 +34,7 @@ cert-manager issues the serving certificate into the Secret `openobserve-webhook
 
 ## Numbered manifests
 
-Clone the repository at the release you want (`git clone https://github.com/openobserve/o2-k8s-operator`, then `git checkout v2.0.1`). The files in `manifests/` are the sources; `crds.yaml` and `install.yaml` there are generated from them.
+Clone the repository at the release you want (`git clone https://github.com/openobserve/o2-k8s-operator`, then `git checkout v2.0.2`). The files in `manifests/` are the sources; `crds.yaml` and `install.yaml` there are generated from them.
 
 | File | Contents |
 |------|----------|
@@ -59,7 +59,7 @@ kubectl apply -f manifests/03-deployment.yaml
 kubectl apply -f manifests/04-webhook.yaml
 ```
 
-`manifests/03-deployment.yaml` uses `public.ecr.aws/zinclabs/o2operator:latest`. Change the `image:` line to pin a release, for example `ghcr.io/openobserve/o2-k8s-operator:v2.0.1`.
+`manifests/03-deployment.yaml` uses `ghcr.io/openobserve/o2-k8s-operator:latest`. Change the `image:` line to pin a release, for example `ghcr.io/openobserve/o2-k8s-operator:v2.0.2`.
 
 ### Without cert-manager
 
@@ -112,7 +112,7 @@ Delete the custom resources first, while the operator is still running, as in [U
 
 ```bash
 # release install.yaml
-kubectl delete -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.1/install.yaml
+kubectl delete -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.0.2/install.yaml
 
 # numbered manifests
 kubectl delete -f manifests/04-webhook.yaml -f manifests/03-deployment.yaml \

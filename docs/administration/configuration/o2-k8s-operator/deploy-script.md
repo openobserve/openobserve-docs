@@ -27,7 +27,7 @@ cd o2-k8s-operator
 | `--allowed-endpoints "<url>,<url>"` | The value already in the cluster, else empty | Writes `O2_ALLOWED_ENDPOINTS`. Required on a first install: with no allowlist every `Config` is refused |
 | `--allow-insecure-endpoints` | The value already in the cluster, else off | Writes `O2_ALLOW_INSECURE_ENDPOINTS=true`, which allows `http://` endpoints and `tlsVerify: false` |
 | `--enable-secret-write` | Off | Applies `manifests/06-secrets-write.yaml`, which binds `create` and `update` on Secrets. Needed by the kinds that store a token in a Secret, such as `IncidentIntegration` |
-| `--image <repo>` | The image in `manifests/03-deployment.yaml` (`public.ecr.aws/zinclabs/o2operator:latest`) | Sets the operator image to `<repo>:<tag>` |
+| `--image <repo>` | The image in `manifests/03-deployment.yaml` (`ghcr.io/openobserve/o2-k8s-operator:latest`) | Sets the operator image to `<repo>:<tag>` |
 | `--tag <tag>` | `latest` | Image tag; used only together with `--image` |
 | `--image-pull-policy <policy>` | From the manifest | `Always`, `IfNotPresent` or `Never` |
 | `--namespace <name>` | `o2operator` | Namespace for the operator and its resources |
@@ -36,7 +36,7 @@ cd o2-k8s-operator
 | `--uninstall` | Off | Removes the operator; see [Uninstall](#uninstall) |
 | `-h`, `--help` | | Prints usage |
 
-To pin a release image, for example: `./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.0.1 --allowed-endpoints https://openobserve.example.com`.
+To pin a release image, for example: `./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.0.2 --allowed-endpoints https://openobserve.example.com`.
 
 ## What it does
 
@@ -52,8 +52,8 @@ To pin a release image, for example: `./deploy.sh --image ghcr.io/openobserve/o2
 Running the script again regenerates the certificate and re-applies every manifest, so it also upgrades. Check out the new version first, and pass `--image` and `--tag` if you pin the image:
 
 ```bash
-git fetch --tags && git checkout v2.0.1
-./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.0.1
+git fetch --tags && git checkout v2.0.2
+./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.0.2
 ```
 
 Re-running `deploy.sh` also re-creates the cluster-wide ClusterRoleBinding `openobserve-operator-secrets`. If you replaced it with per-namespace RoleBindings, delete it again; see [Security](security.md#reading-secrets).

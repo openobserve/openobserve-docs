@@ -50,7 +50,7 @@ curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh 
 Set `VERSION` to pin a release and `INSTALL_DIR` to install elsewhere:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.0.1 INSTALL_DIR="$HOME/.local/bin" sh
+curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.0.3 INSTALL_DIR="$HOME/.local/bin" sh
 ```
 
 ### Release archives
@@ -64,7 +64,7 @@ Each [release](https://github.com/openobserve/o2-cli/releases) has one archive p
 | Windows | `o2_windows_amd64.zip`, `o2_windows_arm64.zip` |
 
 ```bash
-VERSION=v2.0.1
+VERSION=v2.0.3
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/o2_linux_amd64.tar.gz"
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/checksums.txt"
 grep ' o2_linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
