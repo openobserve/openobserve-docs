@@ -1,7 +1,7 @@
 ---
 title: Blocked Organizations
 metaTitle: Blocked organizations in OpenObserve Cloud
-description: What happens to an OpenObserve Cloud organization that the platform operator has blocked: refused requests, selector behavior, sign-in, and who to contact.
+description: What happens when the platform operator blocks an OpenObserve Cloud organization, including refused requests, the selector, sign-in and who to contact.
 ---
 
 # Blocked Organizations
