@@ -20,6 +20,25 @@ Source, releases and the full command reference: [openobserve/o2-cli](https://gi
 
 `o2` runs on Linux and macOS (amd64, arm64) and Windows (amd64, arm64).
 
+### Homebrew (macOS, Linux)
+
+```bash
+brew install --cask openobserve/tap/o2
+```
+
+`brew upgrade --cask o2` updates it to the latest release.
+
+If you installed v1.x with Homebrew, that was a formula of the same name. Remove it before installing the cask:
+
+```bash
+brew uninstall o2
+brew install --cask openobserve/tap/o2
+```
+
+:::note
+Until the macOS builds are signed, Homebrew prints a deprecation warning about the cask's `postflight` step during install. The step clears macOS's quarantine flag so `o2` can run, and the install succeeds.
+:::
+
 ### Install script (Linux, macOS)
 
 The script downloads the archive for your platform, checks it against the release's `checksums.txt`, and installs `o2` into `/usr/local/bin`:
