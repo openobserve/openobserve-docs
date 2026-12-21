@@ -10,7 +10,7 @@ Monitor your AWS Lambda functions by collecting function logs, invocation metric
 
 ## Overview
 
-The [OpenObserve Lambda Extension](https://github.com/openobserve/openobserve-lambda-extension) runs next to your AWS Lambda function. It forwards the function's logs straight to OpenObserve.
+The OpenObserve Lambda Extension runs next to your AWS Lambda function. It forwards the function's logs straight to OpenObserve.
 You no longer need to store or process Lambda logs in CloudWatch. Instead, you get log analysis, dashboards, and alerts in one place in OpenObserve.
 
 <img src="../../images/aws-integrations/lambda/workflow.png" alt="OpenObserve Lambda Extension Workflow" style="height:300px">
