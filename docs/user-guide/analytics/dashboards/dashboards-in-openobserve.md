@@ -114,12 +114,20 @@ The **Table** chart supports a pivot mode: add a **Pivot Field** (the **+P** but
 
 The **Logs** chart shows a read-only log list from a custom SQL query, styled like the Logs page. Set the **Message field**, **Level field**, and **Time field**, the **Order** (**Newest first** or **Oldest first**), and turn on **Show time**, **Wrap lines**, or **Prettify JSON**. Expand a row to see its JSON.
 
-The **Box plot** chart draws one box per category, with min, quartiles, median, and max. Set **Whiskers** to **Min to max** or **1.5 × IQR**.
+The **Box plot** chart draws one box per category, with min, quartiles, median, and max. Set **Whiskers** to **Min to max** or **1.5 × IQR**. See [Box plot panel](panels/box-plot.md).
+
+The **Heatmap** chart shows how a value is distributed over time, with log or fixed-size y-axis buckets, palettes and colour scale pins. See [Heatmap panel](panels/heatmap.md).
+
+The **State timeline** chart draws one row per entity, with coloured bars for each state over time. See [State timeline panel](panels/state-timeline.md).
+
+The **Host map** chart draws one coloured cell per host, container or GPU, grouped by rack, cluster or region. See [Host map panel](panels/host-map.md).
 
 Other chart options include:
 
 - **Y-axis soft min** and **Y-axis soft max** widen the axis but never hide data. **Y-axis hard min** and **Y-axis hard max** stop the axis exactly and cut off values beyond it.
 - Line, area, bar, and scatter charts: **Y-axis scale** (**Linear** or **Log**), **Y-axis label**, **Tooltip order**, **Line style**, **Stack mode** (**Percent** for 100% stacking), **Sort bars**, **Bar corner radius**, **Mark areas**, **Connect gaps up to (seconds)**, and **Size by** for bubble scatter charts.
+- Stacked charts add a **Total** row to the tooltip. Pie and donut charts can show values and percentages in the legend. Gauges take a **Fixed** or **Auto** range. Area charts take a **Fill opacity** and **Fill gradient**. See [Chart display options](panels/chart-options.md).
+- Charts with a breakdown can be split into a grid of small charts with [Trellis Layout](config/trellis-layout.md), which can share or separate the Y-axis scale.
 - Heatmaps: **Cell gap** and **Hide cells below**. Tables: **Row density**.
 
 Most options list a **Default** choice first that names the value you get. Pick it to clear the setting.
