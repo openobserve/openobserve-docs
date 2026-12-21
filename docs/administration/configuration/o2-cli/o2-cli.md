@@ -35,10 +35,6 @@ brew uninstall o2
 brew install --cask openobserve/tap/o2
 ```
 
-:::note
-Until the macOS builds are signed, Homebrew prints a deprecation warning about the cask's `postflight` step during install. The step clears macOS's quarantine flag so `o2` can run, and the install succeeds.
-:::
-
 ### Install script (Linux, macOS)
 
 The script downloads the archive for your platform, checks it against the release's `checksums.txt`, and installs `o2` into `/usr/local/bin`:
@@ -50,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh 
 Set `VERSION` to pin a release and `INSTALL_DIR` to install elsewhere:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.0.1 INSTALL_DIR="$HOME/.local/bin" sh
+curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.0.3 INSTALL_DIR="$HOME/.local/bin" sh
 ```
 
 ### Release archives
@@ -64,7 +60,7 @@ Each [release](https://github.com/openobserve/o2-cli/releases) has one archive p
 | Windows | `o2_windows_amd64.zip`, `o2_windows_arm64.zip` |
 
 ```bash
-VERSION=v2.0.1
+VERSION=v2.0.3
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/o2_linux_amd64.tar.gz"
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/checksums.txt"
 grep ' o2_linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
