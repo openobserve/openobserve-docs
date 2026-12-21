@@ -1,176 +1,75 @@
 ---
 title: Deployment Script
-description: Deploy the OpenObserve Kubernetes operator using deploy.sh with options for install, uninstall, custom image and tag, dry-run, and certificate generation.
+metaTitle: Install the OpenObserve Operator with deploy.sh
+description: "Install, upgrade and uninstall the OpenObserve Kubernetes operator with deploy.sh, which generates the webhook certificate without cert-manager."
 ---
 
+# Install with deploy.sh
 
-## Main Deployment Script (deploy.sh)
+:::warning[To be deprecated]
+`deploy.sh` is part of the plain-manifest install, which keeps working in v2 and will be deprecated in a future release. [Helm](installation.md#helm) is the recommended install, and [Installation](installation.md#moving-from-the-manifests-to-helm) explains how to move an existing install to it. `deploy.sh` prints a notice when it runs.
+:::
 
-The `deploy.sh` script handles the complete lifecycle of operator management.
+`deploy.sh` installs the operator from the numbered files in `manifests/` without cert-manager: it generates a self-signed CA and webhook certificate itself. It copies the manifests to a temporary directory and edits only that copy, so your checkout is never changed.
 
-### Usage
+Run it from the repository root, with `kubectl` pointing at the cluster and `openssl` installed:
+
 ```bash
-./deploy.sh [OPTIONS]
+git clone https://github.com/openobserve/o2-k8s-operator
+cd o2-k8s-operator
+./deploy.sh --allowed-endpoints https://openobserve.example.com
 ```
 
-### Options
-- `--uninstall` - Uninstall the operator and all resources
-- `--namespace <name>` - Target namespace (default: o2operator)
-- `--image <repo>` - Custom image repository
-- `--tag <tag>` - Custom image tag (default: latest)
-- `--skip-certs` - Skip certificate generation (use existing)
-- `--dry-run` - Preview changes without applying them
-- `-h, --help` - Show help message
+## Options
 
-### Examples
+| Option | Default | Effect |
+|--------|---------|--------|
+| `--allowed-endpoints "<url>,<url>"` | The value already in the cluster, else empty | Writes `O2_ALLOWED_ENDPOINTS`. Required on a first install: with no allowlist every `Config` is refused |
+| `--allow-insecure-endpoints` | The value already in the cluster, else off | Writes `O2_ALLOW_INSECURE_ENDPOINTS=true`, which allows `http://` endpoints and `tlsVerify: false` |
+| `--enable-secret-write` | Off | Applies `manifests/06-secrets-write.yaml`, which binds `create` and `update` on Secrets. Needed by the kinds that store a token in a Secret, such as `IncidentIntegration` |
+| `--image <repo>` | The image in `manifests/03-deployment.yaml` (`public.ecr.aws/zinclabs/o2operator:latest`) | Sets the operator image to `<repo>:<tag>` |
+| `--tag <tag>` | `latest` | Image tag; used only together with `--image` |
+| `--image-pull-policy <policy>` | From the manifest | `Always`, `IfNotPresent` or `Never` |
+| `--namespace <name>` | `o2operator` | Namespace for the operator and its resources |
+| `--skip-certs` | Off | Do not generate the certificate or its Secret; see below |
+| `--dry-run` | Off | Runs every `kubectl apply` with `--dry-run=client`; no certificates are generated. Refused together with `--uninstall` |
+| `--uninstall` | Off | Removes the operator; see [Uninstall](#uninstall) |
+| `-h`, `--help` | | Prints usage |
+
+To pin a release image, for example: `./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.0.1 --allowed-endpoints https://openobserve.example.com`.
+
+## What it does
+
+1. Applies the namespace and the CRDs, and waits for the CRDs to be established.
+2. Applies RBAC and the `openobserve-operator-config` ConfigMap with the endpoint options above. Without them the values already in the cluster are kept, so a re-deploy does not reset the allowlist. When the ConfigMap changes, the operator is restarted to pick it up.
+3. Unless `--skip-certs` or `--dry-run` is given, generates a CA and a serving certificate (valid for 10 years) for `openobserve-webhook-service.<namespace>.svc`, stores it in the Secret `openobserve-webhook-server-cert`, and writes the CA into every `caBundle`.
+4. Applies the webhook configuration and the Deployment, then waits up to 120 seconds for the rollout.
+
+`--skip-certs` still applies `04-webhook.yaml`, whose `caBundle` is a placeholder. Use it only when cert-manager manages the certificate: apply `manifests/05-cert-manager.yaml` yourself, and cert-manager's CA injector fills `caBundle`. That file names the `o2operator` namespace, so this combination works only in the default namespace.
+
+## Upgrade
+
+Running the script again regenerates the certificate and re-applies every manifest, so it also upgrades. Check out the new version first, and pass `--image` and `--tag` if you pin the image:
+
 ```bash
-# Basic installation
-./deploy.sh
-
-# Preview changes without applying (dry-run)
-./deploy.sh --dry-run
-
-# Install with custom image
-./deploy.sh --image public.ecr.aws/zinclabs/o2operator --tag v1.0.0
-
-# Uninstall operator (handles finalizers automatically)
-./deploy.sh --uninstall
-
-# Skip certificate generation (use existing certificates)
-./deploy.sh --skip-certs
+git fetch --tags && git checkout v2.0.1
+./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.0.1
 ```
 
-## Kubernetes Manifests
+Re-running `deploy.sh` also re-creates the cluster-wide ClusterRoleBinding `openobserve-operator-secrets`. If you replaced it with per-namespace RoleBindings, delete it again; see [Security](security.md#reading-secrets).
 
-### Core Manifests (`manifests/`)
+## Uninstall
 
-1. **00-namespace.yaml** - Creates the `o2operator` namespace
-2. **CRD Files** - Custom Resource Definitions:
-   - `01-o2configs.crd.yaml` - Config for connection settings
-   - `01-o2alerts.crd.yaml` - Alert for alert definitions
-   - `01-o2alerttemplates.crd.yaml` - AlertTemplate for notification templates
-   - `01-o2destinations.crd.yaml` - Destination for alert and pipeline destinations
-   - `01-o2pipelines.crd.yaml` - Pipeline for data pipeline configurations
-   - `01-o2functions.crd.yaml` - Function for VRL transformation functions
-   - `01-o2dashboards.crd.yaml` - Dashboard for dashboard definitions
-   - `01-o2prometheusrulebindings.crd.yaml` - PrometheusRuleBinding for syncing PrometheusRule objects into alerts
-3. **02-configmap.yaml** - ConfigMap for operator configuration:
-   - Controller concurrency settings for each resource type
-   - API rate limiting configuration (RPS and burst)
-   - HTTP connection pool settings
-   - Logging level configuration
-   - Optional stream validation settings
-4. **02-rbac.yaml** - Sets up RBAC:
-   - ServiceAccount for the operator
-   - ClusterRole with required permissions
-   - ClusterRoleBinding
-   - Leader election Role and RoleBinding
-5. **03-deployment.yaml** - Contains:
-   - Operator Deployment (with HA configuration, 2 replicas)
-   - PodDisruptionBudget for high availability
-   - Metrics Service (port 8080)
-   - Webhook Service (port 443)
-6. **04-webhook.yaml** - ValidatingWebhookConfiguration for resource validation
+```bash
+./deploy.sh --uninstall                       # add --namespace <name> if you used one
+```
 
-## Operator Configuration
+Uninstall deletes the webhook configuration, scales the operator to zero, clears finalizers on resources being deleted, and deletes the Deployment, ConfigMap and RBAC, every custom resource, the CRDs and the namespace. With `--namespace`, every manifest it deletes is rewritten for that namespace.
 
-The operator behavior can be tuned via the ConfigMap in `manifests/02-configmap.yaml`:
+:::warning
+Because the operator is stopped first, the objects the custom resources created stay in OpenObserve. To remove those too, delete the custom resources while the operator is still running, as in [Uninstalling](installation.md#uninstalling), and run `--uninstall` afterwards.
+:::
 
-### Performance Tuning Options
+Uninstall has no preview mode: every step deletes or patches, so `--uninstall --dry-run` is refused.
 
-- **Controller Concurrency**: Control parallel processing for each resource type
-  - `ALERT_CONTROLLER_CONCURRENCY`: Default 1, recommended 1-20
-  - `TEMPLATE_CONTROLLER_CONCURRENCY`: Default 1, recommended 1-10
-  - `DESTINATION_CONTROLLER_CONCURRENCY`: Default 1, recommended 1-20
-  - `PIPELINE_CONTROLLER_CONCURRENCY`: Default 1, recommended 1-10
-  - `FUNCTION_CONTROLLER_CONCURRENCY`: Default 1, recommended 1-5
-  - `CONFIG_CONTROLLER_CONCURRENCY`: Default 1, recommended 1-3
-  - `DASHBOARD_CONTROLLER_CONCURRENCY`: Default 1, recommended 1-10
-
-- **API Rate Limiting**: Control API request rates to OpenObserve
-  - `O2_RATE_LIMIT_RPS`: Requests per second (default: 10, max: 100)
-  - `O2_RATE_LIMIT_BURST`: Burst capacity (default: 20, max: 200)
-
-- **HTTP Connection Pool**: Manage HTTP connections
-  - `O2_MAX_CONNS_PER_HOST`: Max concurrent connections (default: 10)
-  - `O2_MAX_IDLE_CONNS`: Total idle connections (default: 100)
-  - `O2_MAX_IDLE_CONNS_PER_HOST`: Idle connections per host (default: 10)
-  - `O2_IDLE_CONN_TIMEOUT`: Idle connection timeout (default: 90s)
-  - `O2_HTTP_TIMEOUT`: HTTP request timeout (default: 30s)
-
-- **Logging**: Control operator log verbosity
-  - `O2OPERATOR_LOG_LEVEL`: Log level (debug, info, error)
-
-## Environment Configuration
-
-### OpenObserve Configuration (`configs/`)
-
-The `configs/` directory contains environment-specific configurations:
-
-- **dev/o2dev-config.yaml** - Development environment configuration
-- **test/o2test-config.yaml** - Test environment configuration
-- **prod/o2prod-config.yaml** - Production environment configuration
-
-Each configuration file contains:
-- Secret definition for OpenObserve credentials
-- Config resource definition
-
-**Important**: Edit the appropriate configuration file before applying to add your actual:
-- OpenObserve endpoint URL
-- Username and password
-- Organization name
-
-## Sample Resources
-
-### Alert Samples (`samples/alerts/`)
-
-11 example alert configurations demonstrating various use cases:
-- **alert9-minimal.template.yaml** - Minimal configuration example
-- **alert1-full.template.yaml** - Full-featured alert with all options
-- **alert2-simple-log.template.yaml** - Basic log monitoring
-- **alert3-sql.template.yaml** - SQL query-based alerts
-- **alert4-promql.template.yaml** - PromQL metrics alerts
-- **alert5-realtime.template.yaml** - Real-time alerting
-- **alert6-deduplication.template.yaml** - Alert deduplication
-- **alert7-multi-time-range.template.yaml** - Multiple time ranges
-- **alert8-traces.template.yaml** - Distributed tracing alerts
-- **alert-aggregation-example.yaml** - Aggregation examples
-- **alert.sample.yaml** - General sample alert
-
-### Alert Template Samples (`samples/alerttemplates/`)
-
-5 alert template examples for different notification formats:
-- **alerttemplate.template.yaml** - Complete template with all available options
-- **email-alert-template.yaml** - Email notification template
-- **http-alert-template.yaml** - Generic HTTP webhook template
-- **http-pagerduty-webhook-template.yaml** - PagerDuty integration template
-- **http-slack-webhook-template.yaml** - Slack notification template
-
-### Destination Samples (`samples/destinations/`)
-
-Multiple destination configurations for alerts and pipelines:
-- **destination.template.yaml** - Complete destination with all available options
-- **email-alert-destination.yaml** - Email destination for alerts
-- **http-alert-destination.yaml** - HTTP webhook destination for alerts
-- **pipeline-custom-destination.yaml** - Custom HTTP destination for pipelines
-- **pipeline-datadog-destination.yaml** - Datadog integration for pipelines
-- **pipeline-dynatrace-destination.yaml** - Dynatrace integration for pipelines
-- **pipeline-elasticsearch-destination.yaml** - Elasticsearch destination
-- **pipeline-newrelic-destination.yaml** - New Relic integration
-- **pipeline-openobserve-desntination.yaml** - OpenObserve to OpenObserve replication
-- **pipeline-splunk-destination.yaml** - Splunk integration
-
-### Pipeline Samples (`samples/pipelines/`)
-
-5 pipeline configuration examples:
-- **pipeline.sample.yaml** - General sample pipeline configuration
-- **srctodest.yaml** - Simple source to destination pipeline
-- **srctodest-two-branches.yaml** - Multi-branch pipeline with conditions
-- **querysrctodest-sql.yaml** - SQL query-based data transformation
-- **querysrctodest-promql.yaml** - PromQL query-based pipeline
-
-### Function Samples (`samples/functions/`)
-
-VRL transformation function examples:
-- **basic-function.yaml** - Basic VRL function example
-- **functions.template** - Template reference for function configuration
+To move to Helm, do **not** use `--uninstall`: it deletes the CRDs and every custom resource. Follow [Moving from the manifests to Helm](installation.md#moving-from-the-manifests-to-helm) instead.

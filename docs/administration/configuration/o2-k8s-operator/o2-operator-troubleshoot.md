@@ -1,391 +1,203 @@
 ---
-title: Troubleshooting Guide
-description: Troubleshoot the OpenObserve operator with kubectl commands to list, patch, and delete stuck resources, remove finalizers, and fix reconciliation failures.
+title: Troubleshooting
+metaTitle: Troubleshoot the OpenObserve Kubernetes Operator
+description: "Read operator resource status and reasons, fix webhook rejections and x509 errors, clear stuck finalizers, and find operator logs and metrics."
+keywords: openobserve operator troubleshooting, kubectl finalizers, webhook x509, EndpointRefused, ConfigNotPermitted, operator logs
 ---
 
-# OpenObserve Operator - Troubleshooting Guide
+# Troubleshoot the operator
 
-This guide provides kubectl commands and procedures for manually managing OpenObserve resources when they become stuck or need manual intervention.
+Commands assume the operator runs in namespace `o2operator`. Object names depend on the install method:
 
-## Table of Contents
-- [Resource Types](#resource-types)
-- [Listing Resources](#listing-resources)
-- [Viewing Resource Details](#viewing-resource-details)
-- [Patching Resources](#patching-resources)
-- [Deleting Stuck Resources](#deleting-stuck-resources)
-- [Common Troubleshooting Scenarios](#common-troubleshooting-scenarios)
-- [Best Practices](#best-practices)
+| | Helm (release `o2-k8s-operator`) | Manifests and `deploy.sh` |
+|---|---|---|
+| Deployment | `o2-k8s-operator` | `openobserve-operator` |
+| ConfigMap | `o2-k8s-operator-config` | `openobserve-operator-config` |
+| Webhook configuration | `o2-k8s-operator-validating-webhook` | `openobserve-validating-webhook` |
+| Webhook certificate Secret | `o2-k8s-operator-webhook-cert` | `openobserve-webhook-server-cert` |
+| Pod label | `app.kubernetes.io/name=o2-k8s-operator` | `app=openobserve-operator` |
 
-## Resource Types
-
-The OpenObserve operator manages the following Custom Resource Definitions (CRDs):
-
-| Short Name | Full Name | Purpose |
-|------------|-----------|---------|
-| `o2config` | `configs.openobserve.ai` | Connection configuration to OpenObserve instance |
-| `o2alert` | `alerts.openobserve.ai` | Alert definitions |
-| `o2pipeline` | `pipelines.openobserve.ai` | Data pipeline configurations |
-| `o2function` | `functions.openobserve.ai` | VRL/JavaScript functions |
-| `o2alerttemplate` | `alerttemplates.openobserve.ai` | Alert notification templates |
-| `o2dest` | `destinations.openobserve.ai` | Alert and pipeline destinations |
-| `o2dash` | `dashboards.openobserve.ai` | Dashboard definitions |
-| `prb` | `prometheusrulebindings.openobserve.ai` | Syncs PrometheusRule objects into alerts |
-
-## Listing Resources
-
-### List all resources of a specific type
+The examples use the Helm names. Use full resource names such as `alerts.openobserve.ai`: other operators may also define a resource called `alerts`. To list every kind the operator defines:
 
 ```bash
-# List in current namespace
-kubectl get alerts.openobserve.ai
-kubectl get o2alert  # Using short name
-
-# List in specific namespace
-kubectl get alerts.openobserve.ai -n o2operator
-
-# List across all namespaces
-kubectl get alerts.openobserve.ai -A
-kubectl get alerts.openobserve.ai --all-namespaces
-
-# List multiple resource types at once
-kubectl get o2alert,o2pipeline,o2function -n o2operator
-
-# List with more details
-kubectl get alerts.openobserve.ai -o wide
-
-# List with custom columns
-kubectl get destinations.openobserve.ai \
-  -o custom-columns=NAME:.metadata.name,TYPE:.spec.type,CATEGORY:.status.destinationCategory,TEMPLATE:.spec.template
+kubectl api-resources --api-group=openobserve.ai
 ```
 
-### Filter resources
+## Read the status
+
+Every resource reports a `Ready` condition. When a sync fails, its reason names the cause and its message is the error from OpenObserve.
 
 ```bash
-# Using label selectors
-kubectl get alerts.openobserve.ai -l environment=production
-
-# Using field selectors
-kubectl get alerts.openobserve.ai --field-selector metadata.name=my-alert
-
-# Using grep for quick filtering
-kubectl get alerts.openobserve.ai | grep critical
-
-# List resources in specific states
-kubectl get alerts.openobserve.ai -o json | jq '.items[] | select(.status.conditions[]? | select(.type=="Ready" and .status=="False")) | .metadata.name'
+kubectl -n o2operator get configs.openobserve.ai,alerts.openobserve.ai,functions.openobserve.ai
+kubectl -n o2operator describe alerts.openobserve.ai my-alert
+kubectl -n o2operator get alerts.openobserve.ai my-alert \
+  -o jsonpath='{.status.conditions[?(@.type=="Ready")].message}'
 ```
 
-## Viewing Resource Details
-
-### Get detailed information about a resource
+Every resource that is not Ready, across all kinds and namespaces:
 
 ```bash
-# Describe a resource (human-readable format)
-kubectl describe alerts.openobserve.ai my-alert -n o2operator
-
-# Get full YAML output
-kubectl get alerts.openobserve.ai my-alert -n o2operator -o yaml
-
-# Get specific fields using JSONPath
-kubectl get alerts.openobserve.ai my-alert -o jsonpath='{.status.conditions[?(@.type=="Ready")].message}'
-
-# Get JSON output and filter with jq
-kubectl get alerts.openobserve.ai my-alert -o json | jq '.status'
-
-# View events related to a resource
-kubectl get events --field-selector involvedObject.name=my-alert -n o2operator
-```
-
-### Check resource status
-
-```bash
-# Check if resource is ready
-kubectl get alerts.openobserve.ai my-alert -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}'
-
-# View last error
-kubectl get functions.openobserve.ai my-function -o jsonpath='{.status.lastError}'
-
-# Check deletion timestamp (for stuck resources)
-kubectl get destinations.openobserve.ai my-dest -o jsonpath='{.metadata.deletionTimestamp}'
-
-# View finalizers
-kubectl get alerts.openobserve.ai my-alert -o jsonpath='{.metadata.finalizers[*]}'
-```
-
-## Patching Resources
-
-### Update resource specifications
-
-```bash
-# Patch using strategic merge
-kubectl patch alerts.openobserve.ai my-alert -n o2operator \
-  --type='merge' -p '{"spec":{"enabled":false}}'
-
-# Patch using JSON patch
-kubectl patch alerts.openobserve.ai my-alert -n o2operator \
-  --type='json' -p='[{"op": "replace", "path": "/spec/enabled", "value": false}]'
-
-# Update multiple fields
-kubectl patch destinations.openobserve.ai my-dest -n o2operator \
-  --type='merge' -p '{
-    "spec": {
-      "url": "https://new-webhook-url.com",
-      "skipTlsVerify": true
-    }
-  }'
-
-# Add labels
-kubectl label alerts.openobserve.ai my-alert environment=staging
-
-# Add annotations
-kubectl annotate alerts.openobserve.ai my-alert description="Critical CPU alert"
-```
-
-### Remove finalizers (for stuck resources)
-
-```bash
-# Remove all finalizers
-kubectl patch destinations.openobserve.ai stuck-dest -n o2operator \
-  -p '{"metadata":{"finalizers":[]}}' --type=merge
-
-# Remove specific finalizer
-kubectl patch alerts.openobserve.ai stuck-alert -n o2operator \
-  --type='json' -p='[{"op": "remove", "path": "/metadata/finalizers/0"}]'
-
-# Alternative method using kubectl edit
-kubectl edit alerts.openobserve.ai stuck-alert -n o2operator
-# Then manually remove the finalizers section and save
-```
-
-## Deleting Stuck Resources
-
-### Standard deletion
-
-```bash
-# Delete a single resource
-kubectl delete alerts.openobserve.ai my-alert -n o2operator
-
-# Delete using a manifest file
-kubectl delete -f alert-definition.yaml
-
-# Delete multiple resources
-kubectl delete alerts.openobserve.ai alert1 alert2 alert3 -n o2operator
-
-# Delete all resources of a type
-kubectl delete alerts.openobserve.ai --all -n o2operator
-
-# Delete with grace period
-kubectl delete alerts.openobserve.ai my-alert --grace-period=30
-
-# Force immediate deletion (use with caution)
-kubectl delete alerts.openobserve.ai my-alert --grace-period=0 --force
-```
-
-### Handling stuck resources
-
-When a resource is stuck in "Terminating" state:
-
-```bash
-# 1. Check why it's stuck
-kubectl describe destinations.openobserve.ai stuck-dest -n o2operator
-
-# 2. Check for finalizers
-kubectl get destinations.openobserve.ai stuck-dest -n o2operator -o yaml | grep -A 5 finalizers
-
-# 3. Check operator logs for errors
-kubectl logs -n o2operator -l app=openobserve-operator --tail=50 | grep stuck-dest
-
-# 4. Remove finalizers if the external resource is already deleted
-kubectl patch destinations.openobserve.ai stuck-dest -n o2operator \
-  -p '{"metadata":{"finalizers":null}}' --type=merge
-
-# 5. If still stuck, edit and remove finalizers manually
-kubectl edit destinations.openobserve.ai stuck-dest -n o2operator
-```
-
-## Common Troubleshooting Scenarios
-
-### Scenario 1: Resource stuck in deletion due to "in use" error
-
-```bash
-# Example: Alert template can't be deleted because it's used by a destination
-
-# 1. Identify what's using the resource
-kubectl get destinations.openobserve.ai -A -o json | \
-  jq '.items[] | select(.spec.template=="my-template") | {name: .metadata.name, namespace: .metadata.namespace}'
-
-# 2. Delete the dependent resources first
-kubectl delete destinations.openobserve.ai dependent-dest -n o2operator
-
-# 3. If the dependent resource is also stuck, remove its finalizer
-kubectl patch destinations.openobserve.ai dependent-dest -n o2operator \
-  -p '{"metadata":{"finalizers":[]}}' --type=merge
-
-# 4. Now delete the original resource
-kubectl delete alerttemplates.openobserve.ai my-template -n o2operator
-```
-
-### Scenario 2: Resource out of sync with OpenObserve
-
-```bash
-# When Kubernetes resource exists but OpenObserve resource doesn't
-
-# 1. Check resource status
-kubectl get alerts.openobserve.ai my-alert -n o2operator -o jsonpath='{.status}'
-
-# 2. Force reconciliation by updating a label
-kubectl label alerts.openobserve.ai my-alert reconcile=true --overwrite
-
-# 3. If reconciliation fails, check operator logs
-kubectl logs -n o2operator deployment/openobserve-operator --tail=100 | grep my-alert
-
-# 4. As last resort, delete and recreate
-kubectl delete alerts.openobserve.ai my-alert -n o2operator
-kubectl apply -f my-alert.yaml
-```
-
-### Scenario 3: Webhook validation blocking operations
-
-```bash
-# When webhook prevents deletion/updates
-
-# 1. Check webhook configuration
-kubectl get validatingwebhookconfigurations | grep openobserve
-
-# 2. Temporarily disable webhook (emergency only!)
-kubectl delete validatingwebhookconfiguration openobserve-webhook-config
-
-# 3. Perform the operation
-kubectl delete alerttemplates.openobserve.ai stuck-template -n o2operator
-
-# 4. Reinstall webhook
-kubectl apply -f manifests/04-webhook.yaml
-```
-
-### Scenario 4: Mass cleanup of failed resources
-
-```bash
-# Delete all resources in Failed state
-
-# 1. List failed resources
-kubectl get alerts.openobserve.ai -n o2operator -o json | \
-  jq '.items[] | select(.status.conditions[]? | select(.type=="Ready" and .status=="False")) | .metadata.name'
-
-# 2. Delete them
-kubectl get alerts.openobserve.ai -n o2operator -o json | \
-  jq -r '.items[] | select(.status.conditions[]? | select(.type=="Ready" and .status=="False")) | .metadata.name' | \
-  xargs -I {} kubectl delete alerts.openobserve.ai {} -n o2operator
-
-# 3. Clean up stuck resources with finalizers
-for resource in $(kubectl get alerts.openobserve.ai -n o2operator -o name | grep terminating); do
-  kubectl patch $resource -n o2operator -p '{"metadata":{"finalizers":[]}}' --type=merge
+for kind in $(kubectl api-resources --api-group=openobserve.ai -o name); do
+  kubectl get "$kind" -A -o json | jq -r --arg k "$kind" \
+    '.items[] | select(any(.status.conditions[]?; .type=="Ready" and .status=="False"))
+     | "\($k) \(.metadata.namespace)/\(.metadata.name)"'
 done
 ```
 
-### Scenario 5: Debugging reconciliation failures
+If `metadata.generation` is ahead of `status.observedGeneration`, the latest spec has not been synced yet; the `Ready` message says why.
+
+## Common reasons
+
+| Reason | Cause | Fix |
+|--------|-------|-----|
+| `EndpointRefused` | The `Config` endpoint is not in the allowlist, or uses `http://` or `tlsVerify: false` without insecure endpoints allowed | Add it to `config.allowedEndpoints` (`O2_ALLOWED_ENDPOINTS`), or use `https://`. See [Security](security.md#endpoint-allowlist) |
+| `ConfigNotPermitted` | `configRef` points at a `Config` in another namespace that does not list this namespace in `spec.allowedNamespaces` | Add the namespace to the `Config`'s `allowedNamespaces` |
+| `forbidden` (in the message) | The operator may not read Secrets in this namespace | Add the namespace to `rbac.secretNamespaces` |
+| `SecretWriteForbidden` | A token kind needs to write its Secret and Secret writes are off | Set `rbac.secretsWrite=true` (or `deploy.sh --enable-secret-write`) |
+| `EnterpriseRequired` | An Enterprise kind against an open source server | Use an Enterprise server or Cloud |
+| `FeatureDisabled` | The feature is switched off on the Enterprise server | Turn the feature on in OpenObserve |
+| `KindDisabled` | An opt-in kind is not turned on in the operator | `config.orgKinds` or `config.identityKinds`. See [Resources](o2-operator-features.md#opt-in-kinds) |
+| `OrgWideNotAllowed` | The `Config` lacks the consent annotation | Add `openobserve.ai/org-wide-kinds: org` or `identity` to the `Config` |
+| `UnresolvedCredentials` | The spec or a Secret still holds `REDACTED_BY_O2_EXPORT` from an `o2 export` | Put the real value in the spec or Secret |
+| `StreamExists`, `FolderExists`, `SavedViewExists`, other `...Exists` | The object already exists in OpenObserve | Set `spec.adopt: true` to take it over, or choose another name |
+| `AmbiguousName` | Several pipelines have the name and none is recorded | Remove the duplicates in OpenObserve |
+| `LookupFailed` | Looking up an existing object failed (for example HTTP 503) | Retried automatically; check OpenObserve's health |
+| `DuplicateSingleton` | A second org singleton for the same organization | Delete one; the older object wins |
+| `AlertInUse`, `FolderNotEmpty` | A delete OpenObserve refuses while something still uses the object | Delete the dependants; retried every minute |
+| `CrossNamespaceNotAllowed` | A `PrometheusRuleBinding` selects rules in other namespaces | Add its namespace to `config.promruleCrossNamespaceBindings` |
+
+## The Config is not Ready
 
 ```bash
-# 1. Check resource events
-kubectl describe alerts.openobserve.ai my-alert -n o2operator | tail -20
-
-# 2. Check operator logs with increased verbosity
-kubectl logs -n o2operator deployment/openobserve-operator --tail=100 -f
-
-# 3. Check resource generation vs observed generation
-kubectl get alerts.openobserve.ai my-alert -n o2operator \
-  -o jsonpath='{.metadata.generation} vs {.status.observedGeneration}'
-
-# 4. Check retry count for deletion
-kubectl get alerts.openobserve.ai my-alert -n o2operator \
-  -o jsonpath='{.status.deletionRetryCount}'
-
-# 5. Force requeue by changing something trivial
-kubectl annotate alerts.openobserve.ai my-alert force-sync="`date`" --overwrite
+kubectl -n o2operator describe configs.openobserve.ai openobserve-account
 ```
 
-## Best Practices
+- **`EndpointRefused`**: see the table above.
+- **Secret problems**: the Secret must be in the `Config`'s namespace. With `key: token` it needs `username` and `token`; otherwise `username` and `password`. None of them may be empty. `key` must be `token`, `username`, `password` or empty.
+- **`authentication failed: invalid credentials`**: OpenObserve answered 401 or 403 to `GET /api/organizations`. Check the credentials and, on OpenObserve Cloud, that the service account has a role.
+- **Connection errors**: check the endpoint is reachable from the operator pod. For a private or self-signed CA, set `caBundleSecretRef`.
 
-### DO's:
-1. **Always use kubectl delete** for removing resources instead of manually deleting from OpenObserve UI
-2. **Check dependencies** before deleting resources (e.g., templates used by destinations)
-3. **Monitor operator logs** when performing operations to understand any failures
-4. **Use dry-run** to preview changes before applying them:
-   ```bash
-   kubectl delete alerts.openobserve.ai my-alert --dry-run=client
-   ```
-5. **Backup resources** before major changes:
-   ```bash
-   kubectl get alerts.openobserve.ai -n o2operator -o yaml > alerts-backup.yaml
-   ```
+A failed `Config` is re-checked every 5 minutes. Editing it triggers a check sooner, at most once a minute.
 
-### DON'Ts:
-1. **Don't manually delete resources from OpenObserve UI** - This causes sync issues
-2. **Don't remove finalizers unless you understand the consequences** - Data loss may occur
-3. **Don't force delete without checking logs first** - You might miss important errors
-4. **Don't disable webhooks in production** - They provide important validation
-5. **Don't ignore resource dependencies** - Check what uses a resource before deleting it
+## The webhook rejects a resource
 
-## Getting Help
+The message names the problem. Common causes:
 
-### View operator logs
+- **A dependency is missing.** Templates must exist before the destinations that use them, and destinations and functions before alerts and pipelines. Apply in that order, or apply again once the dependency is Ready.
+- **`OpenObserveConfig ... is not ready`**: fix the `Config` first.
+- **`Failed to connect to OpenObserve`**: alert, template and destination requests are validated against the live server and are rejected while it is unreachable.
+- **`spec.name is the object's name in OpenObserve and cannot be changed`**: create a new resource with the new name and delete the old one.
+- **`Stream '...' is already in use by pipeline '...'`**: OpenObserve allows one real-time pipeline per source stream.
+- **`FUNCTION TEST FAILED`**: with `spec.test.enabled: true`, OpenObserve runs the function on `spec.test.events` and it must succeed.
+- **`Alert template '...' does not exist in organization '...'`**: create the template first.
+- **The alert's stream does not exist**: send the stream some data first, or change `streamName`.
+
+Warnings (not rejections) printed by `kubectl apply` point at deprecated fields.
+
+### Every request fails with `failed calling webhook`
+
+- **`connect: connection refused` or `no endpoints available`**: the operator pods are not running or not yet behind the webhook Service. Right after an install this lasts a few seconds.
+- **A TLS or `x509` error**: the webhook's `caBundle` does not match its certificate.
+  - Helm: delete the certificate Secret and run `helm upgrade` to issue a new pair.
+  - cert-manager: check that the `Certificate` is Ready.
+  - `deploy.sh`: run it again without `--skip-certs`.
+
+Right after upgrading the chart from 0.1.0, the certificate is replaced once and admission can fail for about a minute; retry. See [Installation](installation.md#upgrade-with-helm).
+
+## A resource does not update in OpenObserve
+
+- The operator pushes a resource when its spec changes and again every `RESYNC_INTERVAL_SECONDS` (10 minutes by default). Changing a label or annotation does not push it sooner.
+- An alert or dashboard deleted from OpenObserve by hand is recreated at the next spec change or resync.
+- A setting the spec leaves unset is never pushed: the server's value is kept.
+
+## Rate limiting
+
+`rate_limit_exceeded` responses (HTTP 429) are retried up to 5 times with backoff. If syncs still fail with 429, lower `config.rateLimit.rps` or the controller concurrency (`config.concurrency.*`) rather than raising them. See the operator's [Configuration guide](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/guides/configuration.md#rate-limits-and-retries).
+
+## A deletion is stuck
+
+Deletion waits on a finalizer while the operator removes the object from OpenObserve. Some deletions are blocked on purpose:
+
+| Deleting | Blocked while |
+|----------|---------------|
+| `Config` | alerts or pipelines reference it |
+| `AlertTemplate` | a destination uses it |
+| `Destination` | an alert uses it |
+| `Function` | OpenObserve reports pipelines using it |
+| `Folder` | the folder still holds objects (`FolderNotEmpty`, retried every minute) |
+| `Stream` with `deletionPolicy: Delete` | OpenObserve refuses the delete (`DeleteFailed`, retried every minute) |
+| `Alert` | a composite alert uses it, or an SLO measures it (`AlertInUse`, retried every minute) |
+| Any resource whose `Config` is not Ready or no longer grants its namespace | the `Config` is fixed or the grant returns |
+| An opt-in kind that was turned off (`KindDisabled`) | the kind is turned on again |
+
+Delete the dependants first. If a resource stays in `Terminating`:
+
 ```bash
-# Current logs
-kubectl logs -n o2operator deployment/openobserve-operator
-
-# Follow logs
-kubectl logs -n o2operator deployment/openobserve-operator -f
-
-# Previous container logs (if crashed)
-kubectl logs -n o2operator deployment/openobserve-operator --previous
-
-# Logs with timestamps
-kubectl logs -n o2operator deployment/openobserve-operator --timestamps
+kubectl -n o2operator describe alerts.openobserve.ai my-alert
+kubectl -n o2operator get alerts.openobserve.ai my-alert -o jsonpath='{.status.deletionRetryCount}'
+kubectl -n o2operator logs deployment/o2-k8s-operator --tail=200 | grep my-alert
 ```
 
-### Check operator status
+As a last resort, remove the finalizer. The object is then left in OpenObserve and must be deleted there by hand.
+
 ```bash
-# Operator pod status
-kubectl get pods -n o2operator -l app=openobserve-operator
-
-# Operator deployment status
-kubectl rollout status deployment/openobserve-operator -n o2operator
-
-# Operator resource usage
-kubectl top pods -n o2operator -l app=openobserve-operator
+kubectl -n o2operator patch alerts.openobserve.ai my-alert \
+  -p '{"metadata":{"finalizers":[]}}' --type=merge
 ```
 
-### Export resources for support
-```bash
-# Export all OpenObserve resources
-for crd in alerts pipelines functions alerttemplates destinations configs; do
-  kubectl get ${crd}.openobserve.ai -A -o yaml > openobserve-${crd}-export.yaml
-done
+### When the operator is gone
 
-# Create a support bundle
-kubectl cluster-info dump --namespaces o2operator --output-directory ./support-bundle
-```
-
-## Emergency Recovery
-
-If the operator is completely broken and resources need emergency cleanup:
+If the operator was removed but custom resources remain with finalizers, or the webhook blocks every change, remove the webhook configuration and then the finalizers on every kind. Objects in OpenObserve are not deleted.
 
 ```bash
-#!/bin/bash
-# Emergency cleanup script - USE WITH EXTREME CAUTION
+kubectl delete validatingwebhookconfiguration o2-k8s-operator-validating-webhook
 
-NAMESPACE="o2operator"
-
-# Remove all finalizers from all OpenObserve resources
-for resource_type in alerts.openobserve.ai pipelines.openobserve.ai functions.openobserve.ai alerttemplates.openobserve.ai destinations.openobserve.ai; do
-  echo "Cleaning up $resource_type..."
-  kubectl get $resource_type -n $NAMESPACE -o name | while read resource; do
-    echo "  Removing finalizers from $resource"
-    kubectl patch $resource -n $NAMESPACE -p '{"metadata":{"finalizers":[]}}' --type=merge
+for kind in $(kubectl api-resources --api-group=openobserve.ai -o name); do
+  kubectl get "$kind" -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name --no-headers |
+  while read -r ns name; do
+    kubectl patch "$kind" "$name" -n "$ns" -p '{"metadata":{"finalizers":[]}}' --type=merge
   done
 done
-
-echo "Emergency cleanup complete. Resources should now delete normally."
 ```
 
----
+`./deploy.sh --uninstall` does this cleanup as part of removing a manifest install.
 
-**Note**: This guide assumes you have appropriate RBAC permissions to perform these operations. Always test commands in a development environment before running in production.
+## The operator is not running
+
+```bash
+kubectl -n o2operator get pods -l app.kubernetes.io/name=o2-k8s-operator
+kubectl -n o2operator describe pods -l app.kubernetes.io/name=o2-k8s-operator
+kubectl -n o2operator logs deployment/o2-k8s-operator --previous
+```
+
+- **Pods stay in `ContainerCreating`**: the webhook certificate Secret does not exist. With cert-manager, check the `Certificate`; with the manifests, install cert-manager and `manifests/05-cert-manager.yaml`, or run `deploy.sh`.
+- **`cannot read the kube-system namespace`**: the operator reads the `kube-system` namespace UID at start to identify the cluster. Grant that, or set `config.clusterName` (`CLUSTER_NAME`).
+- **The operator stops at start naming `O2_ENABLE_ORG_KINDS` or `O2_ENABLE_IDENTITY_KINDS`**: the value lists a kind it does not know.
+- **Image pull errors**: check `image.repository`, `image.tag` and `imagePullSecrets`.
+- **`helm install` fails on a values error**: the chart's schema rejects unknown keys and wrong types; the message names the key.
+
+## Logs
+
+```bash
+kubectl -n o2operator logs deployment/o2-k8s-operator -f
+kubectl -n o2operator logs -l app.kubernetes.io/name=o2-k8s-operator --prefix --tail=200
+```
+
+Only the leader replica reconciles, so reconcile messages appear in one pod; webhook requests are served by any pod. At start the operator logs its version, git commit and build date.
+
+Set the log level with `config.logLevel` (`O2OPERATOR_LOG_LEVEL`): `error`, `info` (default), `debug` (adds rate-limit retries) or `debug2` (adds every HTTP request the client sends).
+
+## Metrics
+
+Prometheus metrics are served on port 8080 at `/metrics` through the metrics Service (`o2-k8s-operator-metrics`, or `openobserve-operator-metrics` for the manifests). Besides the controller-runtime metrics such as `controller_runtime_reconcile_total` and `controller_runtime_reconcile_errors_total`, the operator exports `o2_operator_promrule_alerts`, `o2_operator_promrule_rule_failures`, `o2_operator_promrule_ready` and `o2_operator_promrule_sync_total`.
+
+```bash
+kubectl -n o2operator port-forward svc/o2-k8s-operator-metrics 8080:8080
+curl -s localhost:8080/metrics | grep o2_operator
+```
+
+No `ServiceMonitor` is shipped; create one for the metrics Service, port `metrics`, if you use the Prometheus Operator.
+
+## Report a problem
+
+Open an issue at [openobserve/o2-k8s-operator](https://github.com/openobserve/o2-k8s-operator/issues) with the operator version (logged at start), the chart version if you used Helm, the OpenObserve version, the resource YAML with secrets removed, its status, and operator logs at `config.logLevel=debug`.
