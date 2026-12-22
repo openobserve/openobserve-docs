@@ -21,7 +21,7 @@ Sensitive Data Redaction applies to log streams and trace streams. During trace 
 
 **Ingestion time**
 
-> **Note**: Use ingestion time redaction, hash, or drop when you want to ensure sensitive data is never stored on disk. This is the most secure option for compliance requirements, as the original sensitive data cannot be recovered once it is redacted, hashed, or dropped during ingestion.
+> Use ingestion-time redaction, hashing or dropping to keep matching values off disk. Configure each destination stream separately. If storing unredacted data during an outage is unacceptable, [enable fail-closed ingestion](#refuse-ingestion-when-redaction-cannot-run-fail-closed).
 
 - **Redact**: Sensitive data is masked before being stored on disk.
 - **Hash**: Sensitive data is replaced with a [searchable](#search-hashed-values-using-match_all_hash) hash before being stored on disk.  
@@ -38,8 +38,8 @@ Sensitive Data Redaction applies to log streams and trace streams. During trace 
 
 | | Ingestion time | Query time |
 |---|---|---|
-| Original value on disk | Never stored | Stored as it arrived |
-| Who can read the original later | Nobody, root included | Root and users granted **Logs Unredacted Data** |
+| Original value on disk | Removed from the field when the pattern matches. If the engine is unavailable, ingestion [fails open by default](#refuse-ingestion-when-redaction-cannot-run-fail-closed). | Stored as it arrived |
+| Who can read the original later | Nobody can recover it from the redacted, hashed or dropped field. | Root and users granted **Logs Unredacted Data** |
 | Data that is already stored | Not changed. Only data ingested after you set the pattern is protected. | Protected at once, because the pattern runs on every search |
 | Choose it when | A rule says the value must never reach disk, for example card numbers | Investigators sometimes need the original, or the data is already stored |
 | Fail-closed ingestion (`ZO_SDR_FAIL_CLOSED`) | Applies | Not used. Search always fails closed. |
@@ -90,7 +90,7 @@ Everyone else gets the redacted, hashed or dropped value. This includes users wi
 | Root user | Original values |
 | A user in a role that has **Get** on **Logs Unredacted Data** for this stream | Original values |
 | Admin, Editor, Viewer or a custom role without the grant | Redacted, hashed or dropped values |
-| Alerts, pipelines and other jobs that run without a signed-in user | Redacted values |
+| Scheduled alerts, scheduled pipelines and other searches without a signed-in user | Redacted, hashed or dropped values |
 | Public dashboards | Redacted values always, even when the publisher holds the grant |
 | Traces, metrics and other non-log streams | Original values for root only. The permission covers logs streams only. |
 | Any reader when RBAC is off (`O2_OPENFGA_ENABLED` is not `true`) | Redacted values, except root |
@@ -102,7 +102,7 @@ A reader who gets redacted values also cannot find the originals by other means:
 - The `_original` and `_all_values` columns come back empty.
 - Functions such as `lower()` or `replace()` run on the redacted value.
 
-Ingestion-time redaction is different. The original value is never stored, so no one can read it back, root included.
+Once ingestion-time redaction removes a value from a field, even root cannot recover it from that field. [Real-time alerts and pipelines](#what-a-granted-users-other-surfaces-show) process incoming records outside the search path.
 
 :::note[If you tested query-time redaction as root]
 Root reads the original values. To see query-time redaction, search as a user who is not root and has no **Logs Unredacted Data** grant. Tests 4, 5 and 6 in [Test redact, hash and drop operations](#test-redact-hash-and-drop-operations) are the query-time tests and assume such a reader.
@@ -242,7 +242,7 @@ In the pattern details screen, select when the chosen action (redact, hash, or d
 **Ingestion**: 
 
 - The data is redacted, hashed, or dropped before it is written to disk.  
-- This ensures that sensitive information is never stored in OpenObserve.  
+- If a real-time pipeline writes to several streams, configure ingestion-time patterns on each destination that needs protection.
 - Example: If an email address is redacted at ingestion, only the masked value `[REDACTED]` will be stored in the logs.
 
 **Query**:  
@@ -644,22 +644,24 @@ The grant applies to searches that a signed-in user runs. Other features take th
 |---|---|
 | Logs, the search API, `_search_stream` and `_around` run by the user | Original values for a granted user |
 | Search jobs | Resolved with the submitter at run time. Only the job owner, or a user who may read every protected stream the job reads, can view the stored results. Anyone else gets `403`. If the permission service does not answer, the call fails with `503` and the code `authz_unavailable`. |
-| Alerts, pipelines and anomaly detection | Redacted. A condition or group by on a protected field sees `[REDACTED]`. |
+| Scheduled alerts, scheduled pipelines and anomaly detection | Searches without a signed-in user see redacted, hashed or dropped values. |
+| Real-time alerts | Conditions evaluate incoming records after ingestion-time processing. A query-time pattern alone leaves the original value available to the alert. |
+| Real-time pipelines | The pipeline processes incoming records before ingestion-time redaction. Query-time patterns do not apply to these records. |
 | Scheduled reports | Run as the user set in `ZO_REPORT_USER_NAME` and follow that user's permission. The variable has no default. When no report server is configured, OpenObserve refuses to save a report until `ZO_REPORT_USER_NAME` and `ZO_REPORT_USER_PASSWORD` are set. To see who your reports run as, check the variable on the node that runs reports, for example `printenv ZO_REPORT_USER_NAME`. Use a report user without the grant for redacted reports. Do not use root. |
 | AI assistant and MCP | Follow the user who asks. A granted user sends original values to the language model. |
 | Public dashboards | Always redacted |
-| Streams derived by a pipeline | Store redacted values |
+| Streams written by a real-time pipeline | Each destination applies its own ingestion-time patterns. A source pattern alone can leave the original value on disk in the destination. |
 
 ## Refuse ingestion when redaction cannot run (fail-closed)
 
 Ingestion-time redaction runs in the pattern engine. If the engine cannot run, for example because the metadata store is unreachable during a restart, OpenObserve has to choose between two bad options: store the batch unredacted, or refuse it. That choice is the **fail posture**. In both modes OpenObserve writes an **evidence row**: a record in the `_redaction_evidence` stream of the organization that says what redaction did, or that it could not run. [Evidence](#evidence-rows) below shows how to read these rows.
 
-| Mode | When redaction cannot run | Setting |
+| Mode | When the pattern engine cannot load | Setting |
 |---|---|---|
 | Fail-open (default) | The batch is stored without redaction. An evidence row records that the data landed unredacted. | `ZO_SDR_FAIL_CLOSED=false` |
 | Fail-closed | The batch is refused with `503`. Nothing is stored. | `ZO_SDR_FAIL_CLOSED=true` |
 
-On OpenObserve Cloud you do not set this variable or restart nodes, because OpenObserve operates the service. Ask OpenObserve support which fail posture your organization runs. The `fail_posture` column of the evidence rows below shows it. The rest of this section applies to self-hosted Enterprise.
+On OpenObserve Cloud, ask support which ingestion setting applies to your organization. The `fail_posture` column describes an individual scan failure. The configuration steps below apply to self-hosted Enterprise.
 
 Turn on fail-closed when storing one unredacted record would be worse than a short ingestion gap, for example when a rule requires that card numbers never reach disk.
 
@@ -692,7 +694,7 @@ There is no safe way to force a refusal to test the setting. To prove that it is
 
 - When the pattern engine cannot load, every logs, traces and RUM write is refused, whether or not the stream has patterns. OpenObserve cannot tell which streams are protected.
 - When the engine is up but an ingestion-time pattern of one stream failed to build, only writes to that stream are refused. Other streams are stored normally.
-- The check runs before pipelines. A request that would write to a stream through a pipeline is refused if the destination stream, in the same organization and stream type, cannot be scanned.
+- OpenObserve checks the incoming stream before running real-time pipelines. It also refuses writes to a destination in the same organization and of the same stream type if that destination cannot be scanned. These checks verify that scanning is available. Each destination needs its own ingestion-time patterns.
 - Two kinds of write are still stored, because they come from OpenObserve itself and not from a user:
     - OpenObserve's own self-reporting writer storing its records, for example the `usage`, `triggers` and `_redaction_evidence` streams, in the stream it reports into.
     - OpenObserve's internal jobs writing to internal rollup streams, whose names start with `_o2_` or are `_agent_signals`.
@@ -713,7 +715,7 @@ A `503` is retryable. Most collectors and agents retry it, so no data is lost wh
 
 <a id="evidence-rows"></a>
 
-**Evidence.** Each refusal writes a `scan_unavailable` row to the `_redaction_evidence` stream of the organization that owns the stream you wrote to, with `fail_posture` set to `closed`. In fail-open mode the same kind of row has `fail_posture` set to `open`. Use these rows to show an auditor when redaction was down and what happened to the data. OpenObserve creates the `_redaction_evidence` stream in an organization when it writes the first evidence row there. Rows are written only when a batch is ingested into a stream that has a pattern associated, so an organization where no stream has a pattern may never have the stream. A missing stream therefore means that no ingestion-time scan has run in that organization yet, not that redaction was checked and found clean. Once a stream with patterns receives data, the stream exists.
+**Evidence.** OpenObserve records scan failures as `scan_unavailable` rows in the affected organization's `_redaction_evidence` stream. The first published evidence row creates the stream. If the pattern engine cannot load, writes can produce these rows even for streams with no patterns. An absent stream alone cannot tell you whether scanning ran.
 
 To list them, open **Logs** in that organization, select `_redaction_evidence` and run the query below. Root and admins can read the stream. For anyone else, grant **Get** on the `_redaction_evidence` row of the **Logs** module in that organization's role, and **List** on **All Streams** to let the user pick it in the **Logs** page. The stream keeps data for the default retention, the logs retention from `ZO_COMPACT_DATA_RETENTION_DAYS` (3650 days if you did not set it), unless a retention is set on it in [Stream details](../../data-processing/streams/stream-details.md).
 
@@ -724,7 +726,12 @@ WHERE kind = 'scan_unavailable'
 ORDER BY _timestamp DESC
 ```
 
-Each row says which stream (`stream_type`, `stream_name`) could not be scanned, whether the batch was refused (`closed`) or stored (`open`), how many records it held (`records_scanned`, which can be `0` when the count is not known), the time span of the data (`data_min_ts` and `data_max_ts`, in microseconds) and which node saw it (`node_name`). Rows are published in batches, so a row can take up to `ZO_USAGE_PUBLISH_INTERVAL` seconds (60 by default) to appear.
+Each row identifies the stream (`stream_type`, `stream_name`) and node (`node_name`). When available, `data_min_ts` and `data_max_ts` give the data time range in microseconds. A `records_scanned` count of `0` can mean the count was unavailable or was included in the heartbeat. Rows are published in batches at `ZO_USAGE_PUBLISH_INTERVAL` (60 seconds by default).
+
+- `open` means ingestion continued without the affected scan. Data may have been stored unredacted.
+- `closed` can mean OpenObserve refused the batch. It also applies when a scan fails on an individual value. In that case OpenObserve drops the affected field and continues processing the record, even with `ZO_SDR_FAIL_CLOSED=false`.
+
+To confirm a refusal, check the sender’s response for the redaction error described above, including individual item statuses for `_bulk`.
 
 Every row has a `kind`. Read the stream in this order:
 
@@ -732,12 +739,12 @@ Every row has a `kind`. Read the stream in this order:
 |---|---|---|
 | `redaction` | One field in one batch that a pattern scanned, written whether or not anything matched. | `field`, `policy`, `redacted_regions`, `detected_regions`, `dropped_fields`, `records_affected` |
 | `interval_marker` | A heartbeat: scanning was active on the stream during a time window, even when nothing matched. At most one per stream every `ZO_SDR_EVIDENCE_HEARTBEAT_INTERVAL` seconds (300 by default), and only while data arrives. | `records_scanned`, `window_start_ts`, `window_end_ts` |
-| `scan_unavailable` | Redaction could not run for a batch. | `fail_posture`, `records_scanned`, `data_min_ts`, `data_max_ts` |
+| `scan_unavailable` | A scan failed for a batch or an individual value. | `fail_posture`, `records_scanned`, `data_min_ts`, `data_max_ts` |
 | `gap` | Evidence rows themselves were lost, so a quiet period in the stream is not proof that nothing happened. | `reason` (`queue_full`, `queue_closed`, `persist_failed` or `ingestion_rejected`), `dropped_rows`, `window_start_ts`, `window_end_ts` |
 
 A healthy stream, with data arriving into a stream that has patterns, holds `redaction` rows and an `interval_marker` row about every five minutes with `records_scanned` above zero. It holds no `scan_unavailable` row and no `gap` row. Run `SELECT kind, count(*) AS rows FROM "_redaction_evidence" GROUP BY kind` for a quick check: any count for `scan_unavailable` or `gap` needs a look.
 
-**Alert on stored unredacted data.** In fail-open mode the evidence row is the only sign that a batch landed unredacted. To be told, create a [scheduled alert](../../analytics/alerts/scheduled-alerts.md) in the organization with these settings:
+**Alert on possible unredacted storage.** To be notified when ingestion continues without a scan, create a [scheduled alert](../../analytics/alerts/scheduled-alerts.md) in the organization with these settings:
 
 | Setting | Value |
 |---|---|

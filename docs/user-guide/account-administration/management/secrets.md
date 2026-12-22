@@ -22,7 +22,7 @@ With the secret store:
 - Forms hold only the reference, for example `Bearer {{secrets.WEBHOOK_TOKEN}}`.
 - **Values are write-only.** No screen and no API returns a stored value. You can replace a value, but you can never read it back. A user who may use a secret can still send it to a server they control, so grant that right with care: see [The use right is as strong as a read right](#permissions).
 - OpenObserve stores a local value encrypted with a key that belongs to your organization, hides it in error messages and logs of the send that used it, and never records it in the [audit trail](audit-trail.md).
-- To rotate a token you change it in one place. Every integration that references it uses the new value on its next send.
+- To rotate a token, change it in one place. See [Rotate a secret](#rotate-a-secret) for when each integration picks up the new value.
 
 A secret can hold its value inside OpenObserve (**Local value**), or point to a secret that lives in your own AWS, Google Cloud (**GCP**) or Azure account (**Cloud secret**). See [Read a secret from AWS, Google Cloud or Azure](#read-a-secret-from-aws-google-cloud-or-azure).
 
@@ -191,10 +191,10 @@ Rotate a secret when a token expires, when you suspect a leak, or on a schedule.
 
 ![Edit secret panel with the name and source read-only and a masked value with a Replace link](../../../images/secrets-edit-secret.png)
 
-The old value is replaced and not kept. From the next send on, the new value is used:
+How soon a rotation takes effect depends on how the integration reads the secret.
 
-- Everything else reads the value each time it makes a request: alert and pipeline destinations, AI providers and toolsets, synthetic checks, telephony and Slack. An enrichment table reads it at each refresh, and a cipher key at each login to the Akeyless gateway. They use the new value from then on.
-- A connection that stays open reads the value again at least every 5 minutes: the access keys of your own bucket, and the SMTP password. If a send fails with an authentication error, OpenObserve reads it again at once, at most once per 30 seconds.
+- Alert and pipeline destinations, AI providers and toolsets, synthetic checks, telephony and Slack read the value on each request. An enrichment table reads it at each refresh, and a cipher key at each login to the Akeyless gateway.
+- OpenObserve can reuse the access keys for your own bucket and the SMTP password. It refreshes these credentials on the next use after 5 minutes or after an authentication error, with at least 30 seconds between fetch attempts.
 
 The same call through the API. Send only the fields you change:
 
@@ -205,7 +205,9 @@ curl -u "$O2_USER:$O2_PASSWORD" -X PUT \
   -d '{"value":"new-token-9876543210"}'
 ```
 
-A secret that reads from a cloud vault is rotated in the vault. OpenObserve reads the current version each time, unless you pinned a **Version**. If the provider is unavailable or limits requests, OpenObserve keeps using the last good value for up to 15 minutes. After that the send fails with `fetch_failed:unavailable` or `fetch_failed:throttled`.
+Rotate a cloud secret in the vault. OpenObserve reads the current version unless you pinned a **Version**. If the vault is unavailable or throttles requests, a webhook or other integration that fetches the secret on each request can fail immediately with `fetch_failed:unavailable` or `fetch_failed:throttled`.
+
+Only the bucket access keys and SMTP password have a grace period. For those two errors, OpenObserve can reuse a previously fetched credential for up to 15 minutes after the last successful fetch. The grace period does not apply if the vault denies access or the secret is missing.
 
 ## Delete a secret
 
@@ -314,12 +316,12 @@ Give the credential you enter in the vault the least permission that reads the s
 
 ### Check that a cloud secret resolves
 
-The vault test and the save do not read the secret. To prove that the locator, the version and the permission work before the first real send, use the secret once in a throwaway destination:
+Testing the vault checks sign-in. Saving a cloud secret stores its location. To check that OpenObserve can fetch a value, use a dedicated test secret and an HTTPS receiver you control. Never send a production credential to a test receiver.
 
-1. Create a webhook destination as in [Use a secret in an alert destination](#use-a-secret-in-an-alert-destination), but put the cloud secret in the header value.
-2. Point it at an `https` endpoint that shows the headers it receives, and click **Test**.
-   Expected: the receiver gets the value that your cloud secret holds.
-3. If the test fails, the message ends with a code. Read it as follows:
+1. In your vault, create a test secret with the fake value `demo-cloud-token-0123456789`. Give the vault credential read access to this test secret. In OpenObserve, [create a cloud secret](#create-a-cloud-secret) named `CLOUD_TEST_TOKEN` that points to it.
+2. Configure your receiver to return `200` only for `Authorization: Bearer demo-cloud-token-0123456789` and `401` otherwise. Do not log, display or echo the header.
+3. Follow [Use a secret in an alert destination](#use-a-secret-in-an-alert-destination) through **Test**, using your receiver and `Bearer {{secrets.CLOUD_TEST_TOKEN}}`. Leave the destination unsaved.
+4. Check the status. A `200` verifies the test secret only. A `401` means the receiver did not get the expected token. If OpenObserve reports a fetch error, check the code below.
 
 | Code | What to check |
 |---|---|
@@ -328,7 +330,7 @@ The vault test and the save do not read the secret. To prove that the locator, t
 | `fetch_failed:invalid` | The value is shorter than 4 characters, longer than 64 KiB, or the **JSON key** is missing or not text. |
 | `fetch_failed:unavailable` or `fetch_failed:throttled` | The provider did not answer or is limiting requests. Try again. |
 
-Delete the throwaway destination afterwards.
+Close the form without saving and remove the test secret from OpenObserve and the vault. Verify production credentials only with their intended service.
 
 ## Permissions
 
@@ -414,7 +416,7 @@ ZO_SMTP_PASSWORD={{secrets.SMTP_PASSWORD}}
    ```
 4. Check that the node accepted the reference. At startup, each node checks every platform variable that holds a reference, and logs `[secret store] <VARIABLE>: platform_ref_invalid` for a value that is not exactly one reference, or `[secret store] <VARIABLE> names platform secret <NAME>, which fails: <code>` when the secret is missing or not allowed. This check does not fetch the value, so no log line does not prove that the value can be read. For `ZO_SMTP_PASSWORD`, open an **Email** alert destination and click **Test**: an email that arrives proves that the password works. For the other variables, the first real send is the proof.
 
-The whole value must be one reference and nothing else. Anything else is refused with `platform_ref_invalid`. Platform secrets are read when the value is used, so you rotate one by replacing its value on the **Platform secrets** page. You do not restart the nodes for that. You restart them only when you first set a variable to a reference, or change the variable. A node that holds an SMTP connection open uses the new password within 5 minutes.
+The whole value must be one reference. Anything else is refused with `platform_ref_invalid`. To rotate a platform secret, replace its value on the **Platform secrets** page. Restart nodes only when you first set a variable to a reference or change the variable. For SMTP refresh timing and vault outages, see [Rotate a secret](#rotate-a-secret).
 
 **Before you delete a platform secret:** a node that still reads a deleted secret logs an error at startup and fails every send that uses it, and OpenObserve cannot list which variable names it, so check before you delete. Search your deployment files for `{{secrets.SMTP_PASSWORD}}` (use your secret's name), or run this on each node. It prints the names of the variables that hold a reference and never prints a value:
 
