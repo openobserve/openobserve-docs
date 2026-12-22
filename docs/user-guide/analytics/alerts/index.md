@@ -43,6 +43,10 @@ The right panel displays a live **Preview** of your alert evaluation and an auto
 
 ![New alert form with the Alert Rules and Advanced tabs, the condition sentence, the Preview chart and the Summary](../../../images/add-alert-count-mode-v2.png)
 
+:::note[Unsaved changes]
+The alert editor keeps unsaved changes as a draft in your browser. See [Unsaved Drafts in the Browser](../../account-administration/profile/unsaved-drafts.md).
+:::
+
 ## Core components
 
 ### Stream

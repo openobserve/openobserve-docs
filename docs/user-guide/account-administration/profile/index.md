@@ -8,3 +8,4 @@ The **Profile** section enables users to view their identity information, select
 **Learn more**:
 
 - [UI Languages in OpenObserve](language.md)
+- [Unsaved Drafts in the Browser](unsaved-drafts.md)
