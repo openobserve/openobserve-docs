@@ -24,6 +24,12 @@ Each entry is a URL prefix: scheme, host and port must match exactly, and the pa
 
 `config.allowAnyEndpoint=true` (`O2_ALLOW_ANY_ENDPOINT=true`) accepts any endpoint instead. Anyone who can write a `Config` can then send their namespace's credentials anywhere, so avoid it on shared clusters.
 
+## No credentials in the endpoint
+
+From operator v2.1.0, a `Config` endpoint cannot hold a user name or password. The `Config` CRD (`spec.endpoint` pattern) and the webhook refuse a URL such as `https://user:pass@openobserve.example.com`, because the endpoint is stored in every resource's `status.endpoint` and shown in conditions, events and logs. Put the credentials in the Secret named by `credentialsSecretRef`.
+
+A `Config` created before the upgrade with such an endpoint reports `Ready=False` with reason `EndpointRefused`, and nothing that uses it syncs until the credentials move to `credentialsSecretRef`. Every endpoint the operator stores or prints drops the user name and password, and refusals do not repeat the endpoint as given.
+
 ## TLS and insecure endpoints
 
 `http://` endpoints and `tlsVerify: false` are refused unless the operator runs with `config.allowInsecureEndpoints=true` (`O2_ALLOW_INSECURE_ENDPOINTS=true`). Keep that off in production.
@@ -96,7 +102,7 @@ helm upgrade o2-k8s-operator openobserve/o2-k8s-operator -n o2operator --reuse-v
 With `rbac.secretsClusterWide=false`, each namespace in `rbac.secretNamespaces` gets a Role and RoleBinding `<fullname>-secrets` with `get` on Secrets, and nothing is granted cluster-wide. List every namespace whose Secrets the operator reads:
 
 - each namespace that holds a `Config` (credentials and `caBundleSecretRef` Secrets)
-- each namespace whose resources name a Secret of their own, including namespaces that use a `Config` shared through `allowedNamespaces`: `Synthetic` `auth.secretRef` (and its cookie and variable Secrets), `OncallTeam` `emailFrom`, and the `tokenSecretRef` of `IngestionToken`, `OpenObserveServiceAccount`, `IncidentIntegration` and `FleetToken`
+- each namespace whose resources name a Secret of their own, including namespaces that use a `Config` shared through `allowedNamespaces`: `Synthetic` `auth.secretRef` (and its cookie and variable Secrets), `OncallTeam` `emailFrom`, `StatusPage` `passwordSecretRef`, and the `tokenSecretRef` of `IngestionToken`, `OpenObserveServiceAccount`, `IncidentIntegration` and `FleetToken`
 
 A resource in a namespace without access goes `Ready=False` with a `forbidden` error until the namespace is added.
 
@@ -122,6 +128,7 @@ The operator writes only Secrets it created and owns (`SecretNotOwned` otherwise
 - The Secret can come from any tool that writes Kubernetes Secrets, such as External Secrets Operator or Sealed Secrets. Rotate a credential by updating the Secret.
 - A credentials Secret with an empty `username`, `password` or `token` is refused at admission, and an existing `Config` that uses one reports `Ready=False` naming the Secret and key. The resources that use it send nothing.
 - Tokens the operator issues are written only to Secrets, never to status, events or logs.
+- A `StatusPage` password is read only from a Secret labelled `openobserve.ai/status-page-password: "true"`, so a page cannot publish another Secret, such as a `Config`'s credentials, as its password; any other Secret is refused with `SecretError`. The status records only the Secret's `uid`, `resourceVersion` and key, and status page errors keep only the HTTP status and fixed text, never the reply. See [Resources: Status pages](o2-operator-features.md#status-pages).
 
 ### Exported placeholders are refused
 

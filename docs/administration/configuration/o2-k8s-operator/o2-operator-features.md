@@ -1,13 +1,13 @@
 ---
 title: Resources
 metaTitle: OpenObserve Kubernetes Operator Resources
-description: "Every custom resource the OpenObserve Kubernetes operator manages, the opt-in org-wide and identity kinds, adoption, deletion and status conditions."
-keywords: openobserve operator crd, openobserve.ai v1alpha1, prometheusrulebinding, kubernetes alerts, gitops dashboards, operator adoption, finalizers
+description: "Every custom resource the OpenObserve Kubernetes operator manages: status pages, opt-in org-wide and identity kinds, adoption, deletion and conditions."
+keywords: openobserve operator crd, openobserve.ai v1alpha1, prometheusrulebinding, statuspage, statuspagedomain, pipeline destination, kubernetes alerts, gitops dashboards, operator adoption, finalizers
 ---
 
 # Resources
 
-The operator has 32 kinds. All are in the `openobserve.ai/v1alpha1` API group and are namespaced. Each kind links to its field reference on GitHub; the [examples](https://github.com/openobserve/o2-k8s-operator/tree/main/examples) directory has a working file for every kind.
+The operator has 34 kinds. All are in the `openobserve.ai/v1alpha1` API group and are namespaced. Each kind links to its field reference on GitHub; the [examples](https://github.com/openobserve/o2-k8s-operator/tree/main/examples) directory has a working file for every kind.
 
 Every resource other than `Config` names its `Config` in `spec.configRef` (`name`, plus `namespace` when the `Config` is in another namespace and grants it). Kinds marked Enterprise need an OpenObserve Enterprise server or Cloud; on open source they report `Ready=False` with reason `EnterpriseRequired` and write nothing.
 
@@ -53,6 +53,8 @@ Every resource other than `Config` names its `Config` in `spec.configRef` (`name
 | Kind | Short name | What it manages |
 |------|------------|-----------------|
 | [`Synthetic`](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/resources/synthetic.md) | `o2synthetic` | Synthetic checks (HTTP, TCP, TLS, SSH, browser) with credentials from Secrets |
+| [`StatusPage`](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/resources/status_page.md) | `o2statuspage` | A status page showing the state of synthetic checks, as draft, public or password-protected |
+| [`StatusPageDomain`](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/resources/status_page_domain.md) | `o2statuspagedomain` | Enterprise: a custom hostname for a status page, with the DNS record to publish |
 
 ## On-call and incidents
 
@@ -120,6 +122,96 @@ A `PrometheusRuleBinding` turns existing Prometheus Operator `PrometheusRule` ob
 
 The [o2 CLI](../o2-cli/o2-cli.md) can preview the alerts a binding would create, offline, with `o2 promrule render`. See the operator's [Prometheus rules guide](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/guides/prometheus-rules.md).
 
+## Status pages
+
+`StatusPage` and `StatusPageDomain` need operator v2.1.0 or later, and OpenObserve v1.1.0 or later with synthetics switched on (`ZO_SYNTHETICS_ENABLED`, on by default). Otherwise a page reports `Ready=False` with reason `SyntheticsDisabled`.
+
+### StatusPage
+
+A `StatusPage` manages one status page: its title, visibility, branding, display options and components. Each component is a row that shows one or more synthetic checks, named by `Synthetic` resource in the same namespace (`syntheticRefs`) or by check ID (`syntheticIds`) for checks the operator does not manage.
+
+```yaml
+apiVersion: openobserve.ai/v1alpha1
+kind: StatusPage
+metadata:
+  name: example-status
+  namespace: o2operator
+spec:
+  configRef:
+    name: openobserve-account
+  name: Example status
+  visibility: draft              # draft, public, or password with passwordSecretRef
+  components:
+    - name: Homepage
+      syntheticRefs: [example-homepage]
+```
+
+- **Visibility.** `draft` (the default) publishes nothing, `public` publishes the page, and `password` publishes it behind the password in `passwordSecretRef`. `status.publicURL` is set only while the page is public or password.
+- **Components.** A `syntheticRefs` entry is used once its `Synthetic` has synced, and its `Config` must name the page's server and organization; until then the page reports `ChildNotReady` and nothing is written. Components are matched by name, so renaming one starts its history again, and a component left out of the list is deleted.
+- **Logo and favicon** need OpenObserve Enterprise. An open source server ignores them and the page reports `EnterpriseRequired` while the rest stays synced.
+
+:::warning[A published page goes offline for a few seconds while it changes]
+The operator never edits a published page in place. When anything differs from the spec (settings, components, visibility, password or its Secret), it sets the page to `draft` and confirms that, writes the settings, password and components, reads the whole page back, and only then sets the target visibility. Any failure leaves the page `draft` with `Ready=False`, never more open than intended. A page whose server state already matches the spec is not written at all.
+:::
+
+**Password Secret.** A password page reads its password from a Secret in its own namespace, and that Secret must carry the label `openobserve.ai/status-page-password: "true"`. Any other Secret, such as a `Config`'s credentials, is refused with `SecretError`.
+
+```bash
+kubectl -n o2operator create secret generic partner-status-password --from-literal=password="$(openssl rand -base64 24)"
+kubectl -n o2operator label secret partner-status-password openobserve.ai/status-page-password=true
+```
+
+```yaml
+spec:
+  visibility: password
+  passwordSecretRef:
+    name: partner-status-password
+    key: password
+```
+
+- The operator rereads the Secret every 2 minutes, so a rotation reaches OpenObserve within about 2 minutes. The status records only the Secret's `uid`, `resourceVersion` and key, never the password.
+- Any update to the Secret object, a label or annotation included, changes its `resourceVersion` and runs the offline edit above on a published page. Do not manage the Secret with tooling that rewrites it periodically.
+- A password changed in the OpenObserve UI is not detected, because OpenObserve never returns it.
+- When a change cannot be applied (a component that does not resolve, or a Secret that is missing, unlabelled or still holds an export placeholder), the page is set to `draft` at once with a `Warning` event `Restricted`.
+
+### StatusPageDomain
+
+A `StatusPageDomain` claims a custom hostname for a status page. It needs **OpenObserve Enterprise or Cloud** with custom domains switched on (`ZO_STATUS_PAGE_DOMAIN_TLS`); an open source server reports `EnterpriseRequired`, and a server without the feature reports `FeatureDisabled`.
+
+```yaml
+apiVersion: openobserve.ai/v1alpha1
+kind: StatusPageDomain
+metadata:
+  name: status-example-com
+  namespace: o2operator
+spec:
+  configRef:
+    name: openobserve-enterprise
+  statusPageRef: enterprise-status   # or statusPageId for a page the operator does not manage
+  domain: status.example.com         # cannot be changed; create a new resource to move it
+```
+
+- **Publish the DNS record in `status.dnsRecord`**: a TXT record `_o2-verify.<domain>` in proxy TLS mode, or a CNAME to the target OpenObserve gives with built-in TLS. The verification token appears only there; conditions and events point at it.
+
+  ```bash
+  kubectl -n o2operator get statuspagedomain status-example-com -o jsonpath='{.status.dnsRecord}'
+  ```
+
+- Conditions: `Synced` once the claim exists, `Verified` once OpenObserve found the record and this organization holds the hostname, and `Ready` when both hold. Until then `Ready` is `False` with reason `AwaitingDNS`.
+- While the claim is pending or failed, the operator asks OpenObserve to verify it every 15 minutes, which also keeps the claim from expiring after 7 days.
+- A claim that is gone (expired, released in the UI, or its page deleted) is claimed again with a `Warning` event `DomainReclaimed`. A new claim has a new record, so publish the one now in `status.dnsRecord`.
+- `domain`, `statusPageRef` and `statusPageId` cannot change. An existing claim on the hostname is taken over only with `spec.adopt: true`.
+
+## Pipeline destinations
+
+A `Destination` with `type: http` and a `destinationTypeName` is a pipeline destination: a `Pipeline` sends data to it from a `remote_stream` node whose `destination_name` names it. There is no separate kind.
+
+- **Enterprise or Cloud only.** An open source server refuses it, and the resource reports `Ready=False`.
+- The webhook requires `outputFormat` for every service: `json` for `openobserve`, `datadog`, `dynatrace` and `newrelic`, `nestedevent` for `splunk`, `{esbulk: {index: ...}}` for `elasticsearch`, and `json` or `nestedevent` for `custom`.
+- The webhook refuses to delete a pipeline destination while a `Pipeline` on the same server and organization uses it. A pipeline the operator does not manage is caught by OpenObserve instead: the resource reports `DestinationInUse` and keeps its finalizer.
+
+See the operator's [Destination reference](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/resources/destination.md#pipeline-destinations).
+
 ## How changes are applied
 
 - A resource is pushed when it is created, whenever its spec changes, and again every `RESYNC_INTERVAL_SECONDS` (600 seconds by default, `0` turns it off) to undo changes made outside Kubernetes. Label and annotation changes do not push it.
@@ -144,7 +236,9 @@ Deleting a resource deletes the object it created or adopted in OpenObserve. A f
 | `Alert` | Waits while a composite alert uses it or an SLO measures it (`AlertInUse`) |
 | `Config` | Blocked while alerts or pipelines reference it |
 | `AlertTemplate` | Blocked while a destination uses it |
-| `Destination` | Blocked while an alert uses it |
+| `Destination` | Blocked while an alert or a pipeline uses it |
+| `StatusPage` | Deletes the page, which also releases its custom domains. The finalizer stays until the page list confirms it gone |
+| `StatusPageDomain` | Releases the claim and frees the hostname, once the page's claim list shows the recorded claim |
 | `Function` | Blocked while OpenObserve reports pipelines using it |
 | `IngestionToken` | Disables the token; OpenObserve has no delete API |
 | `FleetToken` | Revokes the token |
@@ -165,6 +259,7 @@ Every resource reports a `Ready` condition. When a sync fails, `Ready=False` and
 | `FieldsDropped` | `Alert` | A setting the spec sets was not kept by the server (an older server drops fields it does not know) |
 | `Validated` | `CompositeAlert` | The expression was checked by OpenObserve |
 | `Drifted` | Org singletons in Observe mode | Fields where the server differs from the spec |
+| `Synced`, `Verified` | `StatusPageDomain` | The hostname is claimed; its DNS record was found and this organization holds the hostname |
 
 If `metadata.generation` is ahead of `status.observedGeneration`, the latest spec has not been synced yet. [Troubleshooting](o2-operator-troubleshoot.md) lists the common reasons and their fixes.
 
