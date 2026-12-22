@@ -19,7 +19,7 @@ The operator manages configuration only. It does not install OpenObserve.
 
 The operator works with OpenObserve open source, OpenObserve Enterprise and OpenObserve Cloud.
 
-Most kinds work on every edition. These need an Enterprise server (or Cloud): `AnomalyAlert`, `Downtime`, `RegexPattern`, `StreamPatternAssociation`, `OncallTeam`, `OncallOwnershipRule`, `IncidentIntegration`, and the org-wide kinds `AlertCalibrationConfig`, `FleetSettings`, `OncallRoutingConfig`, `FleetConfig`, `Fleet` and `FleetToken`. `OpenObserveRole` and `OpenObserveGroup` need Enterprise with OpenFGA.
+Most kinds work on every edition. These need an Enterprise server (or Cloud): `AnomalyAlert`, `Downtime`, `RegexPattern`, `StreamPatternAssociation`, `OncallTeam`, `OncallOwnershipRule`, `IncidentIntegration`, `StatusPageDomain`, and the org-wide kinds `AlertCalibrationConfig`, `FleetSettings`, `OncallRoutingConfig`, `FleetConfig`, `Fleet` and `FleetToken`. `OpenObserveRole` and `OpenObserveGroup` need Enterprise with OpenFGA. `StatusPage` and `StatusPageDomain` need operator v2.1.0 or later and OpenObserve v1.1.0 or later with synthetics switched on; pipeline destinations (a `Destination` with `destinationTypeName`) need Enterprise or Cloud.
 
 Against an open source server, an Enterprise kind reports `Ready=False` with reason `EnterpriseRequired` and writes nothing. On an Enterprise server with the feature switched off, the reason is `FeatureDisabled`. See [Resources](o2-operator-features.md) for every kind.
 

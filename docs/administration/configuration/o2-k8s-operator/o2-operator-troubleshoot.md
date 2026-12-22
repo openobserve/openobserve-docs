@@ -50,7 +50,7 @@ If `metadata.generation` is ahead of `status.observedGeneration`, the latest spe
 
 | Reason | Cause | Fix |
 |--------|-------|-----|
-| `EndpointRefused` | The `Config` endpoint is not in the allowlist, or uses `http://` or `tlsVerify: false` without insecure endpoints allowed | Add it to `config.allowedEndpoints` (`O2_ALLOWED_ENDPOINTS`), or use `https://`. See [Security](security.md#endpoint-allowlist) |
+| `EndpointRefused` | The `Config` endpoint is not in the allowlist, uses `http://` or `tlsVerify: false` without insecure endpoints allowed, or holds a user name or password | Add it to `config.allowedEndpoints` (`O2_ALLOWED_ENDPOINTS`), use `https://`, or move the credentials to `credentialsSecretRef`. See [Security](security.md#endpoint-allowlist) |
 | `ConfigNotPermitted` | `configRef` points at a `Config` in another namespace that does not list this namespace in `spec.allowedNamespaces` | Add the namespace to the `Config`'s `allowedNamespaces` |
 | `forbidden` (in the message) | The operator may not read Secrets in this namespace | Add the namespace to `rbac.secretNamespaces` |
 | `SecretWriteForbidden` | A token kind needs to write its Secret and Secret writes are off | Set `rbac.secretsWrite=true` (or `deploy.sh --enable-secret-write`) |
@@ -122,7 +122,7 @@ Deletion waits on a finalizer while the operator removes the object from OpenObs
 |----------|---------------|
 | `Config` | alerts or pipelines reference it |
 | `AlertTemplate` | a destination uses it |
-| `Destination` | an alert uses it |
+| `Destination` | an alert or a pipeline uses it |
 | `Function` | OpenObserve reports pipelines using it |
 | `Folder` | the folder still holds objects (`FolderNotEmpty`, retried every minute) |
 | `Stream` with `deletionPolicy: Delete` | OpenObserve refuses the delete (`DeleteFailed`, retried every minute) |

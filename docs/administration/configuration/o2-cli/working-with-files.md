@@ -65,9 +65,23 @@ o2 get alert high-error-rate -o crd
 | `--name-prefix` | Only objects whose name (dashboards: title) starts with this |
 | `--config-ref`, `--namespace` | Fill in `spec.configRef` and `metadata.namespace` for the operator |
 
-Identity kinds (`ingestion-token`, `service-account`, `role`, `group`), organization-wide kinds (`org-settings`, `alert-calibration-config`, `oncall-routing-config`, `fleet-settings`), fleets (`fleet-config`, `fleet`) and `incident-integration` are exported only when `--kind` names them. Tokens are never exported, and enrollment tokens, the password policy, cipher keys, organizations and rate limit rules are never exported at all. Objects no CRD can express, such as Slack app destinations, are skipped with a warning.
+Identity kinds (`ingestion-token`, `service-account`, `role`, `group`), organization-wide kinds (`org-settings`, `alert-calibration-config`, `oncall-routing-config`, `fleet-settings`), fleets (`fleet-config`, `fleet`), `incident-integration` and `status-page-domain` are exported only when `--kind` names them. Tokens are never exported, and enrollment tokens, the password policy, cipher keys, organizations and rate limit rules are never exported at all. Objects no CRD can express, such as Slack app destinations, are skipped with a warning.
 
 Exported organization-wide singletons carry `managementPolicy: Observe`, under which `o2 apply` only compares. Switch to `Enforce` to write.
+
+### Status pages
+
+Status pages are read only in `o2`: the operator writes them. `o2 export` writes them as `StatusPage` CRDs for the operator, and custom domain claims as `StatusPageDomain` only with `--kind status-page-domain`, because applying a claim to another server starts a second claim with a new DNS record.
+
+```bash
+o2 export --kind status-page --dir ./crds --config-ref openobserve-prod
+o2 export --kind status-page,status-page-domain --dir ./crds
+```
+
+- A page's components name their checks by ID (`syntheticIds`).
+- OpenObserve never returns a page password, so a password page keeps `visibility: password`, never public, and names a Secret `<page>-<hash of its ID>-password` (key `password`). Create that Secret, with the label `openobserve.ai/status-page-password=true`, before the operator applies the page. The export warns about it.
+- A page whose list entry and read disagree on its visibility or password fails the export. Pages that share a name are exported with a warning, since a page is matched by name when it is applied.
+- A claim names its page by `statusPageRef` when the page is exported with it and no other page has its name, and by `statusPageId` otherwise.
 
 ### Withheld credentials
 
@@ -99,6 +113,7 @@ o2 apply -f alert.json -f dashboard.json      # raw API JSON; the kind is told f
 - An alert, composite alert, SLO or synthetic whose folder differs is moved, and a missing folder is created.
 - A failed object is reported and the others are still applied; the command then exits 1.
 - `--dry-run` prints what would be created and updated, field by field, with secret values hidden, and changes nothing.
+- **Status pages are skipped.** `o2 apply` and `o2 diff` skip every `StatusPage` and `StatusPageDomain` document, and every raw status page or custom domain body, with one warning per document (`<file>: skipped StatusPage <name>: status pages are managed by the o2-k8s-operator; the o2 CLI reads them only`), and write nothing for it. The other documents are still applied, so a default `o2 export` directory, which holds status pages, applies as a whole. Files that hold only status pages, custom domains or Secrets fail with "nothing to apply".
 - **Organization-wide kinds need `--yes`.** A document that changes the whole organization (identity kinds, organization settings, fleets and similar) is created or updated only with `--yes`; without it nothing is sent for it.
 
 ### How apply restores withheld credentials
@@ -123,7 +138,7 @@ o2 diff -f ./crds --crd
 o2 export --kind dashboard --folder Team | o2 diff -f - --crd --org staging
 ```
 
-It exits `0` when everything matches, `1` when an object differs or is missing on the server, and `2` on an error, which suits CI checks. Values the classifiers recognise as credentials show as `REDACTED_BY_O2_EXPORT`, and a field that differs only in a credential reads `differs (secret, not shown)`.
+Status page documents are skipped with a warning, as in `o2 apply`. It exits `0` when everything matches, `1` when an object differs or is missing on the server, and `2` on an error, which suits CI checks. Values the classifiers recognise as credentials show as `REDACTED_BY_O2_EXPORT`, and a field that differs only in a credential reads `differs (secret, not shown)`.
 
 ## Moving objects between environments
 

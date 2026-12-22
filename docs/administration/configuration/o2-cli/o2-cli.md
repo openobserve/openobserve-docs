@@ -8,7 +8,7 @@ keywords: |
 
 # o2: the OpenObserve CLI
 
-`o2` manages OpenObserve from the command line: dashboards, alerts, alert templates, destinations, pipelines, functions, folders, streams, saved views, reports, composite alerts, SLOs, synthetic checks, organizations, users and more. It talks to the OpenObserve HTTP API directly, so it suits ad-hoc work, scripts and CI jobs.
+`o2` manages OpenObserve from the command line: dashboards, alerts, alert templates, destinations, pipelines, functions, folders, streams, saved views, reports, composite alerts, SLOs, synthetic checks, organizations, users and more. It also reads status pages and their custom domains, which the operator writes. It talks to the OpenObserve HTTP API directly, so it suits ad-hoc work, scripts and CI jobs.
 
 It works with OpenObserve open source, Enterprise and Cloud. A command for a feature only Enterprise has fails with `<command> requires OpenObserve Enterprise` against an open source server and changes nothing; everything else works on both.
 
@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh 
 Set `VERSION` to pin a release and `INSTALL_DIR` to install elsewhere:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.0.3 INSTALL_DIR="$HOME/.local/bin" sh
+curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.1.0 INSTALL_DIR="$HOME/.local/bin" sh
 ```
 
 ### Release archives
@@ -60,7 +60,7 @@ Each [release](https://github.com/openobserve/o2-cli/releases) has one archive p
 | Windows | `o2_windows_amd64.zip`, `o2_windows_arm64.zip` |
 
 ```bash
-VERSION=v2.0.3
+VERSION=v2.1.0
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/o2_linux_amd64.tar.gz"
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/checksums.txt"
 grep ' o2_linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
@@ -170,7 +170,7 @@ Commands that create or change identity, organization-wide or fleet objects (use
 | Prometheus rules | `alert import-prometheus`, `alert export-prometheus`, `alert generate-k8s`, `promrule render` | `o2 alert import-prometheus -f rules.yaml --destination my-slack --dry-run` |
 | Dashboards | `dashboard`, `folder`, `saved-view`, `report` | `o2 dashboard list --folder default` |
 | Data | `stream`, `function`, `pipeline`, `regex-pattern` | `o2 stream list --type metrics -o json` |
-| Synthetics | `synthetic` | `o2 synthetic list --folder Production` |
+| Synthetics | `synthetic`, `status-page` (also `status-page domain`; read only) | `o2 status-page get "Acme status" -o crd` |
 | On-call and incidents | `oncall`, `incident-integration` | `o2 oncall team list` |
 | Fleet | `fleet` (also `fleet config`, `fleet token`, `fleet settings`) | `o2 fleet config list` |
 | Identity and access | `user`, `service-account`, `role`, `group`, `ingestion-token`, `resources`, `rum-token` | `o2 service-account create --email ci@example.com --token-file ./ci.token --yes` |
@@ -178,7 +178,24 @@ Commands that create or change identity, organization-wide or fleet objects (use
 | Files | `export`, `apply`, `diff` | `o2 diff -f ./crds --crd` |
 | Shell | `completion` | `source <(o2 completion zsh)` |
 
-Enterprise-only groups include `anomaly-alert`, `downtime`, `regex-pattern`, `oncall`, `incident-integration`, `fleet`, `cipher-key`, `password-policy`, `ratelimit`, `resources` and `alert calibration`; `role` and `group` need Enterprise with OpenFGA. The [command reference](https://github.com/openobserve/o2-cli/blob/main/docs/index.md) lists every command and flag, generated from the CLI's help text.
+Enterprise-only groups include `anomaly-alert`, `downtime`, `regex-pattern`, `oncall`, `incident-integration`, `status-page domain`, `fleet`, `cipher-key`, `password-policy`, `ratelimit`, `resources` and `alert calibration`; `role` and `group` need Enterprise with OpenFGA. The [command reference](https://github.com/openobserve/o2-cli/blob/main/docs/index.md) lists every command and flag, generated from the CLI's help text.
+
+## Status pages
+
+Status pages and their custom domains are read only in `o2`. They are created, changed and deleted through the operator's [`StatusPage` and `StatusPageDomain`](../o2-k8s-operator/o2-operator-features.md#status-pages) resources, or with o2-terraform; `o2` has no `status-page create`, `update` or `delete`.
+
+```bash
+o2 status-page list -o json
+o2 status-page get "Acme status"                         # components and the names of their checks
+o2 status-page get "Acme status" -o crd                  # the StatusPage CRD for the operator
+o2 status-page domain list "Acme status"                 # claims, with the DNS record each needs
+o2 status-page domain verify 2zM0hQ3rVb1nYk8sT5wLd9cXfAe  # check a claim's DNS record now
+```
+
+- Status pages need OpenObserve v1.1.0 or later with synthetics switched on. Pages are given by name or ID; a name several pages share needs the ID.
+- OpenObserve never returns a page password, so `get` and `list` show only whether one is set.
+- `domain list` and `domain verify` need OpenObserve Enterprise or Cloud with custom domains switched on. `verify` asks the server to check the record now, which keeps an unverified claim for 7 more days, and changes nothing else.
+- [`o2 export`](working-with-files.md#status-pages) writes status pages as `StatusPage` CRDs, and custom domains as `StatusPageDomain` only with `--kind status-page-domain`. `o2 apply` and `o2 diff` skip both kinds with a warning.
 
 ## Quick start
 
