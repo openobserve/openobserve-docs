@@ -768,8 +768,8 @@ OpenObserve refuses to start, with an error that begins with `dex config error:`
 
 | Environment Variable | Default Value | Description |
 |---------------------|---------------|-------------|
-| O2_INCIDENTS_ENABLED | false | Enables the incidents management feature for tracking and managing system incidents. |
-| O2_INCIDENTS_RCA_ENABLED | false | Enables root cause analysis (RCA) for incidents to automatically identify potential causes using AI. |
+| O2_INCIDENTS_ENABLED | true | Enables the incidents management feature for tracking and managing system incidents. |
+| O2_INCIDENTS_RCA_ENABLED | true | Enables root cause analysis (RCA) for incidents to automatically identify potential causes using AI. |
 | O2_INCIDENTS_AUTO_RESOLVE_AFTER_MINUTES | 4320 | Time in minutes without new alerts after which incidents are automatically resolved. Default is 4320 (3 days). Set to -1 to disable auto-resolution. |
 | O2_INCIDENTS_RCA_TIMEOUT_SECS | 600 | Time limit in seconds for one RCA run. A run still going after this ends with a timeout unless the report was already submitted. `0` uses the default 600. |
 | O2_INCIDENT_MEMBERSHIP_CHECK | true | Checks whether a different alert that joins an open incident is about the same problem. An alert judged unrelated moves to an incident of its own. |
