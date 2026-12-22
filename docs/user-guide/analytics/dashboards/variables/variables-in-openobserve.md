@@ -83,7 +83,7 @@ The panel is now dynamically filtered using the **Pod** variable. When users sel
 
 ### Variable Substitution Syntax
 
-You can reference a variable in panel queries (and in HTML panels) using any of the following syntaxes, where `var` is the variable name:
+You can reference a variable in panel queries, and in Markdown and HTML panels, using any of the following syntaxes, where `var` is the variable name:
 
 - `$var`
 - `${var}`
@@ -97,6 +97,34 @@ For multi-value variables, you can apply format modifiers to control how the sel
 - `{{var:pipe}}` or `${var:pipe}`: joins the values with pipes.
 - `{{var:doublequote}}` or `${var:doublequote}`: wraps each value in double quotes.
 - `{{var:singlequote}}` or `${var:singlequote}`: wraps each value in single quotes.
+
+### Variables in Markdown and HTML Panels
+
+Markdown and HTML panels accept the same placeholders as panel queries. Write `$var`, `${var}` or `{{var}}` in the panel content, and the panel shows the selected value. For example, in a Markdown panel:
+
+```markdown
+## Logs for {{service}}
+
+Showing **${severity:csv}** from {{start_time}} to {{end_time}}.
+```
+
+These panels also get the following:
+
+- **Time range:** `start_time` and `end_time` hold the dashboard's time range as Unix epoch milliseconds. A dashboard variable with the same name takes precedence.
+- **URL formats:** `${var:percentencode}` URL-encodes the value, and `${var:queryparam}` writes `var-<name>=<value>`, one pair per value joined with `&`. Use them to build links that open another dashboard or page with the same selection.
+- **Date formats:** a date variable accepts the formats described in [Variable Types](variable-types.md), for example `${day:dmy}`.
+- **Multi-value variables:** without a format modifier, the selected values are joined with commas.
+
+Values are always inserted as text, so a variable value cannot add HTML tags or Markdown formatting to the panel.
+
+Markdown and HTML panels differ in how they show the **All** selection or an empty value:
+
+| Panel | All selected or empty value |
+| --- | --- |
+| Markdown | Shows `All`, or nothing for an empty value. |
+| HTML | Shows the internal value `_o2_all_`, so links built by hand with `var-<name>=_o2_all_` keep working. |
+
+In both panel types, a URL format, or a placeholder written as a query value (for example `?var-service=${service}`), keeps `_o2_all_` so the link opens with **All** selected.
 
 ## Apply Variables on Change (Auto Run)
 
