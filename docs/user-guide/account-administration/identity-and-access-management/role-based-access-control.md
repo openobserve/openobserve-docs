@@ -117,6 +117,35 @@ Each of these resources supports entity-level permissions, so you can grant acce
 
 List views respect these permissions: when a user lists providers, score configs, scorers, or eval jobs, OpenObserve returns only the entities the user is permitted to view.
 
+## RUM Product Analytics Permissions
+
+[Product Analytics](../../data-exploration/rum/product-analytics.md) is available in every edition, but these permissions apply only where RBAC is available, which is Enterprise and Cloud. In Open Source every user has full access to Product Analytics.
+
+Product Analytics has one module of its own in the custom role editor, **RUM Product Analytics** (`rum_analytics`), in the **Other** group of the module list. It controls who can change the definitions that Product Analytics stores, and it works together with read access to the RUM data:
+
+| What the user does | What the role needs |
+|---|---|
+| Open Product Analytics and view named events, saved funnels and app filters | Read access to the `_rumdata` stream. |
+| Open a heatmap with its page picture | Read access to the `_rumdata` and `_sessionreplay` streams. The **RUM Viewer** preset includes both. Without `_sessionreplay` the clicks are ranked but the page picture is missing. |
+| Create a named event or a saved funnel | **Create** on the **RUM Product Analytics** module, for the whole organization. |
+| Edit or rename a named event or a saved funnel, and save app filters | **Update** on the module. App filters are saved with a `PUT`, so they need **Update** only. |
+| Delete a named event or a saved funnel | **Delete** on the module. |
+
+The module has no **List** or **Get** permission, because reading these definitions is checked against the `_rumdata` stream instead. The module permission applies to the organization as a whole, not to a single named event or funnel.
+
+![Role editor with the RUM Product Analytics module open, showing Create, Update and Delete granted and no List or Get](images/rum-product-analytics-role.png)
+
+When you create a custom role, **Start from** offers two presets that set this up for you:
+
+- **RUM Viewer**: Read-only access to the RUM streams, session replays and source maps.
+- **Product Analytics Editor**: **RUM Viewer** plus creating, editing and deleting named events and saved funnels.
+
+A user who can read RUM data but has no module permission can open every Product Analytics view. The app does not know the role is read-only until a save is refused, so the **New event** and **New funnel** buttons are shown at first. After that, the read-only state is kept per list, for that app:
+
+- A refused named-event save shows **Your role can view but not change named events (RUM Product Analytics permission)**. It locks the named events list and the app filters drawer, which share that permission: **New event** is hidden and the edit, delete and duplicate actions are disabled.
+- A refused funnel save shows **Your role can open but not change saved funnels (RUM Product Analytics permission)** and locks the saved funnels list only. **New funnel** stays visible for a role that can read `_rumdata`, because it only starts an unsaved draft, but saving that draft is refused the same way. A role that cannot read `_rumdata` does not see **New funnel**.
+- A refused app filters save turns the drawer into a read-only view.
+
 ## Service Accounts  
 
 A service account in OpenObserve is a non-human account used for API access, automation, and integrations. Each service account is assigned a **token** for authentication.

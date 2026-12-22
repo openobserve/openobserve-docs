@@ -53,7 +53,7 @@ See [Session Replay](../user-guide/data-exploration/rum/session-replay.md) for t
 
 ### Product Analytics
 
-- **Product Analytics** (beta): See what people use, where they drop off in funnels, and who comes back
+- **[Product Analytics](../user-guide/data-exploration/rum/product-analytics.md)** (beta): See what people use, where they drop off in funnels, and who comes back. Available in every edition. On Enterprise and Cloud, `O2_CUSTOM_HIDE_MENUS` can hide it: add `productAnalytics` to hide it alone, or `rum` to hide it together with RUM. Open Source ignores that setting.
 
 
 ## Integration

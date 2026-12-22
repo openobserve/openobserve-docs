@@ -101,4 +101,5 @@ See the [Setup Guide](./setup.md) for detailed installation instructions.
 - [Session Tracking](./sessions.md): Understand session data and user behavior.
 - [Error Tracking](./error-tracking.md): Track and debug frontend errors.
 - [Session Replay](./session-replay.md): Debug issues with session replay.
+- [Product Analytics](./product-analytics.md): Build funnels from named events, and see where people click with heatmaps.
 - [Metrics Reference](./metrics-reference.md): See the full list of metrics collected.
