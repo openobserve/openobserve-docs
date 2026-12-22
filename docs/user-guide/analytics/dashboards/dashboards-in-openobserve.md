@@ -148,6 +148,8 @@ Examples of a Dashboard with Panels organized in different Tabs:
 
 When Auto Run is on, panels with a relative time range show their cached result first, then refresh in the background with the latest data.
 
+The dashboard time picker is the same control as on Logs: you can click a preset or a calendar range, type a range such as `last week` or `2h`, step the window with the arrow buttons, and set an auto refresh interval. See [Time Range Picker](../../data-exploration/time-range-picker.md).
+
 Dashboard time pickers apply the selected range based on Auto Run:
 
 - **Auto Run on**: The range applies immediately.
