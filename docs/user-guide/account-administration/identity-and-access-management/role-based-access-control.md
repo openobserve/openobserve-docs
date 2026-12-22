@@ -117,6 +117,18 @@ Each of these resources supports entity-level permissions, so you can grant acce
 
 List views respect these permissions: when a user lists providers, score configs, scorers, or eval jobs, OpenObserve returns only the entities the user is permitted to view.
 
+## Permissions for sensitive data and secrets
+
+Three modules protect sensitive data. They appear in the role editor and apply to custom roles. Only **Logs Unredacted Data** is left out of the **Read-only** preset. The preset stages **List** and **Get** on every module that offers them, including **Secrets** and **External Vaults**, so a role built from it can use every secret. The same applies to a role you create from **IAM** > **Service Accounts** > **Add** with **Start from** set to **Read-only**.
+
+| Module (group) | What it controls | Columns you can use |
+| -------------- | ---------------- | ------------------- |
+| **Logs Unredacted Data** (**Data**) | Whether a user reads the original values of a logs stream that has query-time redaction patterns. Admin and Editor roles do not carry it. | **All**, **Get** |
+| **Secrets** | Which stored secrets a user can list (**List**), put in a reference (**Get**) and create, change or delete. | The **All Secrets** row has **All**, **List**, **Get**, **Create**, **Update** and **Delete**. The row of one secret has **All**, **Get**, **Update** and **Delete**. |
+| **External Vaults** | Who manages the cloud accounts that secrets can read from, and who creates cloud secrets. One row, no individual vaults. | **All**, **List**, **Get**, **Create**, **Update**, **Delete**. **Update** is the one that is checked. |
+
+See [Let a role read unredacted logs](../management/sensitive-data-redaction.md#let-a-role-read-unredacted-logs) and [Permissions for secrets](../management/secrets.md#permissions).
+
 ## Service Accounts  
 
 A service account in OpenObserve is a non-human account used for API access, automation, and integrations. Each service account is assigned a **token** for authentication.

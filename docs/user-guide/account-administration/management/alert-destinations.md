@@ -66,6 +66,10 @@ This allows you to define the content and layout of the alert message.
         Value: Basic <your_base64_token>  
         ```
     - **Skip TLS Verify**: Enable this option if the endpoint uses self-signed certificates or if you want to bypass SSL verification.
+
+    :::tip[Keep the token out of the form]
+    Instead of pasting a token into a header value, store it once as a secret and click the key icon at the end of the value field to insert `{{secrets.NAME}}`. A secret is sent only over `https` and only when **Skip TLS verify** is off. See [Secrets](secrets.md).
+    :::
 6. Click **Save** to create the Webhook destination.
 
 ### Message format for content templates
