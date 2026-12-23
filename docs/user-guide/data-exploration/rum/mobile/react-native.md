@@ -10,7 +10,7 @@ This guide walks through adding [OpenObserve](https://openobserve.ai) Real User 
 New to mobile RUM in general? Start with the [Mobile RUM Overview](./index.md) for the concepts (sessions, views, actions, resources, errors) that this guide assumes.
 
 :::note[Version (Beta)]
-The React Native SDK is published as `0.1.2` on npm. Pin the exact version and test upgrades deliberately, since configuration details can still change across early `0.1.x` releases. Session Replay's `customEndpoint` handling changed in `0.1.2` — see [Step 10](#step-10-session-replay-optional).
+The React Native SDK is published as `0.2.0` on npm. Pin the exact version and test upgrades deliberately, since configuration details can still change across `0.x` releases. Session Replay's `customEndpoint` handling changed in `0.1.2` — see [Step 10](#step-10-session-replay-optional).
 :::
 
 ## What you get
@@ -50,7 +50,18 @@ npm install @openobserve/mobile-react-native
 yarn add @openobserve/mobile-react-native
 ```
 
-Install iOS native pods (Android autolinks, no extra step):
+Install iOS native pods (Android autolinks, no extra step). Add the helper to your `Podfile` first. CocoaPods Trunk is read-only, so the iOS native pods for `0.2.x` are installed from the SDK's git tag, and the helper declares them for you. Without it, `pod install` fails with `None of your spec sources contain a spec satisfying the dependency: OpenObserveCore (= 0.2.1)`:
+
+```ruby
+require_relative '../node_modules/@openobserve/mobile-react-native/openobserve_pods'
+
+target 'YourApp' do
+  use_openobserve_native_pods
+  # ...use_react_native!, etc.
+end
+```
+
+Then install the pods:
 
 ```bash
 npx pod-install
@@ -341,7 +352,7 @@ If nothing appears, check the SDK logs (`SdkVerbosity.DEBUG`), verify the `custo
 ## Troubleshooting
 
 - **No data in OpenObserve.** Confirm `customEndpoint` is reachable from the device, the client token is valid, and consent is `granted`. Enable `SdkVerbosity.DEBUG` and watch the native logs.
-- **iOS build fails after install.** Run `npx pod-install` again; make sure your `Podfile` platform is iOS 12+.
+- **iOS build fails after install.** Confirm your `Podfile` calls `use_openobserve_native_pods` (see Step 1), then run `npx pod-install` again; make sure your `Podfile` platform is iOS 12+.
 - **Screens not tracked.** Ensure `startTrackingViews` runs after the navigation container is ready, or switch to manual `startView`/`stopView`.
 - **Stack traces are minified.** Upload JavaScript source maps and native mapping/symbol files for the release build — see [Error & Crash Tracking](./error-tracking.md).
 - **Too much data / cost.** Lower `sessionSampleRate` and `replaySampleRate`; see [Best Practices](./best-practices.md).
@@ -362,7 +373,7 @@ The core package is @openobserve/mobile-react-native. It wraps the native Androi
 
 ### Do I need to run pod install after adding the SDK?
 
-Yes, on iOS. The React Native package brings native iOS pods that are linked via autolinking, so after npm install you run 'npx pod-install' (or 'cd ios && pod install'). Android autolinks with no extra step. If you use the New Architecture, the SDK supports it when RCT_NEW_ARCH_ENABLED=1.
+Yes, on iOS. The React Native package brings native iOS pods, which you declare once with use_openobserve_native_pods in your Podfile (the 0.2.x iOS pods are not on CocoaPods Trunk), so after npm install you run 'npx pod-install' (or 'cd ios && pod install'). Android autolinks with no extra step. If you use the New Architecture, the SDK supports it when RCT_NEW_ARCH_ENABLED=1.
 
 ### Where do I get the client token and application id?
 
