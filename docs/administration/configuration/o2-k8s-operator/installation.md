@@ -100,7 +100,7 @@ kubectl -n o2operator logs deployment/o2-k8s-operator
 Each operator release on GitHub attaches `install.yaml` (everything) and `crds.yaml` (CRDs only), with the operator image set to that release's tag. `install.yaml` includes a cert-manager `Issuer` and `Certificate`, so install [cert-manager](https://cert-manager.io) first.
 
 ```bash
-kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.1.0/install.yaml
+kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.2.0/install.yaml
 kubectl -n o2operator patch configmap openobserve-operator-config --type merge \
   -p '{"data":{"O2_ALLOWED_ENDPOINTS":"https://openobserve.example.com"}}'
 kubectl -n o2operator rollout restart deployment/openobserve-operator
@@ -120,12 +120,19 @@ Read the operator [CHANGELOG](https://github.com/openobserve/o2-k8s-operator/blo
 helm repo update
 helm upgrade o2-k8s-operator openobserve/o2-k8s-operator \
   --namespace o2operator --reuse-values
-kubectl -n o2operator rollout status deployment/o2-k8s-operator
+kubectl -n o2operator rollout status deployment -l app.kubernetes.io/instance=o2-k8s-operator,app.kubernetes.io/part-of=o2-k8s-operator --timeout=5m
 ```
 
 - The image follows the chart's `appVersion` unless you set `image.tag` or `image.digest`, so upgrading the chart upgrades the operator.
 - The CRDs are upgraded in the same step (`crds.install=true`).
 - Chart versions that need a manual step are listed in the chart repository's [UPGRADING.md](https://github.com/openobserve/openobserve-helm-chart/blob/main/UPGRADING.md).
+
+:::warning[Operator v2.2.0 and chart 0.3.0]
+- **Wait for the rollout before applying new resources.** Run the `kubectl rollout status` command above after `helm upgrade`, so the new webhook handles them.
+- **Deletes keep their finalizer until OpenObserve confirms them.** A delete that fails for a temporary reason (`DeleteFailed`) or is refused (`DeleteRefused`) now keeps the resource in `Terminating` and is retried, instead of leaving the object in OpenObserve. See [A deletion is stuck](o2-operator-troubleshoot.md#a-deletion-is-stuck).
+- **References are validated.** `configRef.name`, and `passwordSecretRef.name` and `.key` on `StatusPage`, must be valid Kubernetes names; an empty `passwordSecretRef.key` still means `password`.
+- **Worker counts** under `config.concurrency` must not exceed 9007199254740991, the largest value Helm renders exactly.
+:::
 
 :::warning[Operator v2.1.0 and chart 0.2.0]
 - **Apply the CRDs before the new operator starts.** `StatusPage` and `StatusPageDomain` are new, and the `Config` CRD now refuses an endpoint with a user name or password. `helm upgrade` applies the chart's CRDs; with `crds.install=false`, apply the release's `crds.yaml` yourself first. The release `install.yaml` and `deploy.sh` carry the whole `crds.yaml`.
