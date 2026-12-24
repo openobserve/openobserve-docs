@@ -66,7 +66,7 @@ If `metadata.generation` is ahead of `status.observedGeneration`, the latest spe
 | `AlertInUse`, `FolderNotEmpty` and the other `...InUse` reasons | A delete OpenObserve refuses while something still uses the object | Delete the dependants; retried every minute |
 | `DeleteFailed` | A delete failed for a temporary reason; the finalizer stays | Retried every 30 seconds; check OpenObserve and the `Config` |
 | `DeleteRefused` | OpenObserve refused the delete, for example with a 403 | Fix the credentials or permissions; retried every 5 minutes |
-| `SecretError` | A Secret value the resource sends is missing, empty or not valid UTF-8 | Fix the Secret named in the message |
+| `SecretError` | A Secret value the resource sends is missing, empty or not valid UTF-8; for `Destination` `headersFrom`, the Secret also lacks the label `openobserve.ai/destination-headers=true` or the value is shorter than 8 bytes or longer than 8 KiB | Fix the Secret named in the message |
 | `CrossNamespaceNotAllowed` | A `PrometheusRuleBinding` selects rules in other namespaces | Add its namespace to `config.promruleCrossNamespaceBindings` |
 
 ## The Config is not Ready

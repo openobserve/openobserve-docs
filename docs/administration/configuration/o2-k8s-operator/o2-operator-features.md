@@ -202,6 +202,48 @@ spec:
 - A claim that is gone (expired, released in the UI, or its page deleted) is claimed again with a `Warning` event `DomainReclaimed`. A new claim has a new record, so publish the one now in `status.dnsRecord`.
 - `domain`, `statusPageRef` and `statusPageId` cannot change. An existing claim on the hostname is taken over only with `spec.adopt: true`.
 
+## Header values from Secrets
+
+Since operator v2.3.0 a `Destination` can read header values from Secrets with `spec.headersFrom`, so tokens stay out of the manifest and Git:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: webhook
+  labels:
+    openobserve.ai/destination-headers: "true"
+stringData:
+  authorization: "Bearer replace-with-your-token"
+---
+apiVersion: openobserve.ai/v1alpha1
+kind: Destination
+metadata:
+  name: webhook-alert
+spec:
+  configRef:
+    name: openobserve-account
+  name: webhook-alert
+  type: http
+  url: https://hooks.example.com/alerts
+  method: post
+  headers:
+    Content-Type: application/json
+  headersFrom:
+    - name: Authorization
+      valueFrom:
+        name: webhook
+        key: authorization
+  template: prebuilt_slack
+```
+
+- **Which Secrets.** Only a Secret in the Destination's own namespace that carries the label `openobserve.ai/destination-headers: "true"`. Label only Secrets made for destination headers; the label is the only check of a Secret's purpose.
+- **Values.** Valid UTF-8, 8 bytes to 8 KiB, with no control characters. A missing, unlabelled or unusable Secret gives `Ready=False` with reason `SecretError`, naming the Secret and key, never the value, and nothing is sent.
+- **Rules.** A name may not repeat, or appear in both `headers` and `headersFrom`, in any letter case. `headersFrom` works on `type: http` destinations only, not email or SNS. A pipeline destination's required header may come from `headersFrom`.
+- **Rotation.** After a successful sync the operator rereads the Secrets within 5 minutes and writes the destination only when a value changed. It records only Secret names and keys, never values.
+- **Errors.** For a `Destination` with `headersFrom`, nothing the server returns reaches the status, events or logs; errors carry only the HTTP status and a fixed message.
+- **The CLI.** `o2 apply` and `o2 diff` resolve `headersFrom` from a labelled `Secret` document in the same files; `o2 destination create` and `update` refuse such a file.
+
 ## Pipeline destinations
 
 A `Destination` with `type: http` and a `destinationTypeName` is a pipeline destination: a `Pipeline` sends data to it from a `remote_stream` node whose `destination_name` names it. There is no separate kind.
