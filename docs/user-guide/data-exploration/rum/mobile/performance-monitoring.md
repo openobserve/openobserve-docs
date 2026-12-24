@@ -11,7 +11,7 @@ Performance is what your users actually feel: how long the app takes to open, ho
 If you are just getting set up, start with the [Mobile RUM Overview](./index.md) and your platform guide ([React Native](./react-native.md), [Android](./android.md), [iOS](./ios.md)). This page assumes the SDK is already initialized and RUM is enabled.
 
 :::note[Versions (Beta)]
-The mobile SDKs are at React Native `0.1.2`, Android `0.1.0`, and iOS `0.1.0`. The performance metrics described here are collected today; pin your exact SDK version and re-test on upgrades, since defaults and option names may still change across early `0.1.x` releases.
+The mobile SDKs are at React Native `0.2.0`, Android `0.2.1`, and iOS `0.2.1`. The performance metrics described here are collected today; pin your exact SDK version and re-test on upgrades, since defaults and option names may still change across `0.x` releases.
 :::
 
 ## What performance data you get
@@ -260,12 +260,8 @@ val config = Configuration.Builder(
 
 // 2) Instrument OkHttp so requests carry the trace context:
 val client = OkHttpClient.Builder()
-    .configureOpenObserveInstrumentation(
-        rumInstrumentationConfiguration = RumNetworkInstrumentationConfiguration(),
-        apmInstrumentationConfiguration = ApmNetworkInstrumentationConfiguration(
-            tracedHosts = listOf("api.example.com"),
-        ),
-    )
+    .addInterceptor(OpenObserveInterceptor.Builder(listOf("api.example.com")).build())
+    .eventListenerFactory(OpenObserveEventListener.Factory())
     .build()
 ```
 

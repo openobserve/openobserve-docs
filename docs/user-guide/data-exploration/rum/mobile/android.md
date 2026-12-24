@@ -10,7 +10,7 @@ This guide walks through adding [OpenObserve](https://openobserve.ai) Real User 
 New to mobile RUM in general? Start with the [Mobile RUM Overview](./index.md) for the concepts — sessions, views, actions, resources, errors — that this guide assumes.
 
 :::note[Version (Beta)]
-The Android SDK is published as `0.1.0` on Maven Central. Pin the exact version and test upgrades deliberately, since configuration details can still change across early `0.1.x` releases.
+The Android SDK is published as `0.2.1` on Maven Central. Pin the exact version and test upgrades deliberately, since configuration details can still change across `0.x` releases.
 :::
 
 ## What you get
@@ -49,7 +49,7 @@ The SDK is published to Maven Central under the `ai.openobserve` group. Add the 
 ```groovy
 // app/build.gradle
 dependencies {
-    def openobserveVersion = "0.1.0"
+    def openobserveVersion = "0.2.1"
 
     // Required
     implementation "ai.openobserve:o2-sdk-android-core:$openobserveVersion"
@@ -140,7 +140,7 @@ Register the `Application` class in your manifest so it actually runs:
 That is the whole setup. `OpenObserve.initialize` starts the core SDK, `Rum.enable` turns on RUM with the automatic instrumentation you configured, and data begins flowing to your OpenObserve instance.
 
 :::note[The connection model]
-You pass the **client token** to `Configuration.Builder`, the **RUM application id** to `RumConfiguration.Builder`, and point `useCustomEndpoint` at your OpenObserve instance's base URL — the SDK appends the RUM intake path automatically. There is no separate "organization" field; your organization is part of the ingestion endpoint and token. The built-in `useSite(...)` managed-cloud presets (US1, EU1, and so on) are still being wired up for OpenObserve Cloud as of `0.1.0`, so use the custom-endpoint approach for self-hosted and today's setups.
+You pass the **client token** to `Configuration.Builder`, the **RUM application id** to `RumConfiguration.Builder`, and point `useCustomEndpoint` at your OpenObserve instance's base URL — the SDK appends the RUM intake path automatically. There is no separate "organization" field; your organization is part of the ingestion endpoint and token. The built-in `useSite(...)` managed-cloud presets (US1, EU1, and so on) are still being wired up for OpenObserve Cloud, so use the custom-endpoint approach for self-hosted and today's setups.
 :::
 
 :::note[Consent gating]
@@ -248,25 +248,22 @@ GlobalRumMonitor.get().addAction(
 
 ## Step 6 — Track network requests with OkHttp
 
-Add the `o2-sdk-android-okhttp` artifact and instrument your `OkHttpClient` with `configureOpenObserveInstrumentation`. This records every request as a RUM resource — URL, method, status, size, and timing — and, for your traced hosts, injects W3C trace-context headers so the resource links to the backend trace in OpenObserve.
+Add the `o2-sdk-android-okhttp` artifact and add `OpenObserveInterceptor` and `OpenObserveEventListener.Factory` to your `OkHttpClient`. This records every request as a RUM resource — URL, method, status, size, and timing — and, for your traced hosts, injects W3C trace-context headers so the resource links to the backend trace in OpenObserve.
 
 ```kotlin
-import com.openobserve.android.okhttp.configureOpenObserveInstrumentation
-import com.openobserve.android.okhttp.rum.RumNetworkInstrumentationConfiguration
-import com.openobserve.android.okhttp.apm.ApmNetworkInstrumentationConfiguration
+import com.openobserve.android.okhttp.OpenObserveEventListener
+import com.openobserve.android.okhttp.OpenObserveInterceptor
 import okhttp3.OkHttpClient
 
 val tracedHosts = listOf("api.example.com")
 
 val client = OkHttpClient.Builder()
-    .configureOpenObserveInstrumentation(
-        rumInstrumentationConfiguration = RumNetworkInstrumentationConfiguration(),
-        apmInstrumentationConfiguration = ApmNetworkInstrumentationConfiguration(tracedHosts),
-    )
+    .addInterceptor(OpenObserveInterceptor.Builder(tracedHosts).build())
+    .eventListenerFactory(OpenObserveEventListener.Factory())
     .build()
 ```
 
-The RUM instrumentation records the resource; the APM instrumentation propagates distributed tracing to the hosts you list, so a slow screen links straight to the backend trace behind it. Reuse this single instrumented client throughout your app. (Lower-level `OpenObserveInterceptor` and `TracingInterceptor` are also available if you need finer control over interceptor ordering.)
+The interceptor records the resource and propagates distributed tracing to the hosts you list, so a slow screen links straight to the backend trace behind it; the event listener adds the DNS, connect, and TTFB timings. Reuse this single instrumented client throughout your app. (`TracingInterceptor` is also available as a network interceptor if you need finer control over interceptor ordering.)
 
 To record a resource manually — for a non-OkHttp transport, for example:
 
@@ -368,7 +365,7 @@ This installs native signal handlers that capture crashes in your native librari
 If you ship a release build with R8/ProGuard, your stack traces arrive obfuscated, and NDK crashes arrive as raw addresses. To make them readable, OpenObserve publishes an **Android Gradle plugin** (id `io.openobserve.openobserve-sdk-android-gradle-plugin`) that uploads your R8/ProGuard **mapping files** and **NDK symbol files** as part of your build, so OpenObserve can deobfuscate and symbolicate crash reports automatically.
 
 :::note
-The plugin is not yet published alongside the `0.1.0` SDK artifacts, and its build-script configuration DSL is still being finalized. Apply the plugin id above, then follow the current setup instructions in the [SDK's GitHub repository](https://github.com/openobserve) for wiring the upload task and credentials — the exact DSL is documented there and evolving quickly. See [Error & Crash Tracking](./error-tracking.md) for how symbolicated crashes appear in OpenObserve.
+The plugin is not yet published alongside the SDK artifacts, and its build-script configuration DSL is still being finalized. Apply the plugin id above, then follow the current setup instructions in the [SDK's GitHub repository](https://github.com/openobserve) for wiring the upload task and credentials — the exact DSL is documented there and evolving quickly. See [Error & Crash Tracking](./error-tracking.md) for how symbolicated crashes appear in OpenObserve.
 :::
 
 ## Step 12 — Session Replay (optional)
@@ -418,7 +415,7 @@ If nothing appears, raise the SDK log level (`OpenObserve.setVerbosity(Log.VERBO
 
 - **No data in OpenObserve.** Confirm the `useCustomEndpoint` URL is reachable from the device, the client token is valid, and consent is `GRANTED`. Enable verbose logging and watch Logcat.
 - **Screens not tracked.** Make sure you passed a `useViewTrackingStrategy`, and that it matches your navigation style (Activity vs. Fragment vs. Navigation). For custom flows, fall back to manual `startView` / `stopView`.
-- **Network calls missing.** Confirm every request goes through the `OkHttpClient` you built with `configureOpenObserveInstrumentation` — requests on an uninstrumented client are invisible to RUM.
+- **Network calls missing.** Confirm every request goes through the `OkHttpClient` you built with `OpenObserveInterceptor` — requests on an uninstrumented client are invisible to RUM.
 - **Stack traces are obfuscated.** Apply the OpenObserve Gradle plugin and upload your R8/ProGuard mapping and NDK symbol files for the release build — see Step 11 and [Error & Crash Tracking](./error-tracking.md).
 - **Build fails on Java version.** Set `sourceCompatibility`/`targetCompatibility` to Java 11 and `jvmTarget = "11"`; the SDK requires Java 11.
 - **Too much data / cost.** Lower `setSessionSampleRate` and the Session Replay sample rate; see [Best Practices](./best-practices.md).
@@ -435,7 +432,7 @@ If nothing appears, raise the SDK log level (`OpenObserve.setVerbosity(Log.VERBO
 
 ### Which Gradle dependencies do I need for Android RUM?
 
-At minimum you add the core and RUM artifacts from the ai.openobserve Maven group: ai.openobserve:o2-sdk-android-core and ai.openobserve:o2-sdk-android-rum. Optional artifacts add the features you need — o2-sdk-android-okhttp for network tracking, o2-sdk-android-ndk for native crash reporting, o2-sdk-android-logs and o2-sdk-android-trace for logs and tracing, and o2-sdk-android-session-replay for Session Replay. Pin the same version (currently 0.1.0) across all of them.
+At minimum you add the core and RUM artifacts from the ai.openobserve Maven group: ai.openobserve:o2-sdk-android-core and ai.openobserve:o2-sdk-android-rum. Optional artifacts add the features you need — o2-sdk-android-okhttp for network tracking, o2-sdk-android-ndk for native crash reporting, o2-sdk-android-logs and o2-sdk-android-trace for logs and tracing, and o2-sdk-android-session-replay for Session Replay. Pin the same version (currently `0.2.1`) across all of them.
 
 ### What are the minimum requirements to use the Android SDK?
 
@@ -455,7 +452,7 @@ JVM crashes are captured by default through the core configuration. For native C
 
 ### How do I make stack traces readable after R8/ProGuard obfuscation?
 
-OpenObserve publishes an Android Gradle plugin (id io.openobserve.openobserve-sdk-android-gradle-plugin) that uploads your R8/ProGuard mapping files and NDK symbol files so obfuscated stack traces are deobfuscated in OpenObserve. The plugin is not yet published alongside the `0.1.0` SDK artifacts and its build-script DSL is still being finalized, so check the SDK's GitHub repository for the current configuration.
+OpenObserve publishes an Android Gradle plugin (id io.openobserve.openobserve-sdk-android-gradle-plugin) that uploads your R8/ProGuard mapping files and NDK symbol files so obfuscated stack traces are deobfuscated in OpenObserve. The plugin is not yet published alongside the SDK artifacts and its build-script DSL is still being finalized, so check the SDK's GitHub repository for the current configuration.
 
 ### How do I reduce the volume of RUM data sent to OpenObserve?
 

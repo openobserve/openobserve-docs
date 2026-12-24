@@ -47,7 +47,7 @@ OpenObserve ships one SDK per mobile ecosystem. They are independent packages bu
 The React Native SDK wraps the native Android and iOS SDKs, so a React Native app gets native crash reporting, native view tracking, and native network instrumentation underneath the JavaScript layer.
 
 :::note[Versions (Beta)]
-The mobile SDKs are at React Native `0.1.2`, Android `0.1.0`, and iOS `0.1.0`. Pin exact versions and expect small configuration details to change across early `0.1.x` releases.
+The mobile SDKs are at React Native `0.2.0`, Android `0.2.1`, and iOS `0.2.1`. Pin exact versions and expect small configuration details to change across `0.x` releases.
 :::
 
 ## How it connects to OpenObserve
@@ -68,7 +68,7 @@ The built-in managed-cloud `site` presets (US1, EU1, and so on) are still being 
 
 The flow is the same on every platform, and each guide walks through it end to end:
 
-1. **Install** the SDK (npm, Gradle, or Swift Package Manager / CocoaPods).
+1. **Install** the SDK (npm, Gradle, or Swift Package Manager / CocoaPods git tag).
 2. **Initialize** the SDK early in app startup with your client token, application id, and endpoint.
 3. **Enable RUM** and choose what to auto-instrument — views, user interactions, and network requests.
 4. **Add context** — user identity, global attributes, and manual views/actions/errors where the automatic instrumentation needs help.
@@ -104,7 +104,7 @@ The SDKs are built for production: data is collected asynchronously off the main
 
 ### Are the mobile SDKs production-ready?
 
-The mobile SDKs are in Beta, at React Native 0.1.2, Android 0.1.0, and iOS 0.1.0. The API surface is settled and the data model matches OpenObserve's browser RUM, but you should pin exact versions, test upgrades, and expect some configuration details — particularly managed-cloud endpoint presets and build-time symbol upload — to be finalized in upcoming 0.1.x releases.
+The mobile SDKs are in Beta, at React Native 0.2.0, Android 0.2.1, and iOS 0.2.1. The API surface is settled and the data model matches OpenObserve's browser RUM, but you should pin exact versions, test upgrades, and expect some configuration details — particularly managed-cloud endpoint presets and build-time symbol upload — to be finalized in upcoming releases.
 
 ### How is Mobile RUM different from OpenObserve's browser RUM?
 

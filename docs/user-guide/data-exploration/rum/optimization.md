@@ -51,7 +51,7 @@ openobserveRum.init({
     h=h[d]=h[d]||{q:[],onReady:function(c){h.q.push(c)}}
     d=o.createElement(u);d.async=1;d.src=n
     n=o.getElementsByTagName(u)[0];n.parentNode.insertBefore(d,n)
-  })(window,document,'script','https://browsersdk.openobserve.ai/0.4.3/openobserve-rum.js','O2_RUM')
+  })(window,document,'script','https://browsersdk.openobserve.ai/0.4.4/openobserve-rum.js','O2_RUM')
 
   window.O2_RUM.onReady(function() {
     window.O2_RUM.init({
@@ -81,7 +81,7 @@ The agent should never be the reason a page feels slow. Three rules:
 
 ### Version Pinning
 
-Pin the CDN URL to an explicit version (`.../0.4.3/openobserve-rum.js`) rather than a floating alias, so a new release can never change behavior under you mid-incident. For NPM, pin the exact version in `package.json` and upgrade deliberately: read the changelog, bump in a branch, and confirm that sessions, replays, and errors still arrive in OpenObserve before you ship.
+Pin the CDN URL to an explicit version (`.../0.4.4/openobserve-rum.js`) rather than a floating alias, so a new release can never change behavior under you mid-incident. For NPM, pin the exact version in `package.json` and upgrade deliberately: read the changelog, bump in a branch, and confirm that sessions, replays, and errors still arrive in OpenObserve before you ship.
 
 ---
 

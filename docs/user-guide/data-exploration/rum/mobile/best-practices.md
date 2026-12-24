@@ -8,7 +8,7 @@ description: Production guidance for mobile RUM — sampling strategy, batch siz
 This guide collects the decisions that separate a mobile RUM setup that just works in a demo from one that is healthy, affordable, and trustworthy in production — across React Native, Android, and iOS. It assumes you have a working integration from one of the [platform guides](./index.md) and focuses on the choices you make around it: how much to sample, how to batch, how to keep cost and volume under control, how to keep releases comparable, and how to verify everything before you ship. Every setting mentioned here maps to a real SDK option; where a platform differs, that is called out.
 
 :::note[Versions (Beta)]
-The mobile SDKs are at React Native `0.1.2`, Android `0.1.0`, and iOS `0.1.0`. Pin exact versions, test upgrades deliberately, and watch release notes — the version-management section below covers this in detail.
+The mobile SDKs are at React Native `0.2.0`, Android `0.2.1`, and iOS `0.2.1`. Pin exact versions, test upgrades deliberately, and watch release notes — the version-management section below covers this in detail.
 :::
 
 ## Sampling strategy — pick each rate for what it costs
@@ -309,10 +309,8 @@ Configuration.Builder(clientToken, env = "production", service = "com.example.ap
     .build()
 
 val client = OkHttpClient.Builder()
-    .configureOpenObserveInstrumentation(
-        rumInstrumentationConfiguration = RumNetworkInstrumentationConfiguration(),
-        apmInstrumentationConfiguration = ApmNetworkInstrumentationConfiguration(listOf("api.example.com")),
-    )
+    .addInterceptor(OpenObserveInterceptor.Builder(listOf("api.example.com")).build())
+    .eventListenerFactory(OpenObserveEventListener.Factory())
     .build()
 ```
 
@@ -343,26 +341,26 @@ Raise verbosity in non-prod builds and lower or remove it in production — debu
 
 ## Version management — pin, align, and watch release notes
 
-These SDKs are on early `0.1.x` releases, so treat version management as part of your production hygiene:
+These SDKs are on `0.x` releases, so treat version management as part of your production hygiene:
 
-- **Pin exact versions**, not ranges. Configuration details can still change between `0.1.x` releases, and a floating range can pull a breaking change into a build without you noticing.
-- **Keep React Native's layers aligned.** The JavaScript package wraps native Android and iOS code and pins the native versions it needs — these are not the same number as the npm version (React Native `0.1.2` pins Android `0.1.0` and iOS `0.1.0`). Let the package bring its own native versions rather than overriding them, and after upgrading the JS package run `pod install` again and rebuild both platforms so the native side matches.
+- **Pin exact versions**, not ranges. Configuration details can still change between `0.x` releases, and a floating range can pull a breaking change into a build without you noticing.
+- **Keep React Native's layers aligned.** The JavaScript package wraps native Android and iOS code and pins the native versions it needs — these are not the same number as the npm version (React Native `0.2.0` pins Android `0.2.1` and iOS `0.2.1`). Let the package bring its own native versions rather than overriding them, and after upgrading the JS package run `pod install` again and rebuild both platforms so the native side matches.
 - **Test every upgrade in a non-prod build** using the verification steps above before it reaches production.
 - **Read the release notes** for each SDK on every bump and watch for breaking changes to configuration and API surface.
 
 ```bash
 # Pin exact versions — no ^ or ~ ranges
-npm install @openobserve/mobile-react-native@0.1.2
+npm install @openobserve/mobile-react-native@0.2.0
 ```
 
 ```groovy
 // Android — pin the exact coordinate
-implementation "ai.openobserve:o2-sdk-android-rum:0.1.0"
+implementation "ai.openobserve:o2-sdk-android-rum:0.2.1"
 ```
 
 ```swift
 // iOS SPM — pin exactly rather than using a floating range
-.package(url: "https://github.com/openobserve/openobserve-sdk-ios.git", exact: "0.1.0")
+.package(url: "https://github.com/openobserve/openobserve-sdk-ios.git", exact: "0.2.1")
 ```
 
 ## Production readiness checklist
@@ -420,4 +418,4 @@ Mark your backend hosts as first-party and let the SDK inject W3C tracecontext h
 
 ### How should I manage SDK upgrades?
 
-Pin exact versions rather than version ranges, because configuration details can still change between early `0.1.x` releases. On React Native, let the JavaScript package bring in the native pods and Gradle artifacts it pins rather than overriding them. Test each upgrade in a non-production build, read the release notes for breaking changes, and verify data still appears in OpenObserve before you ship.
+Pin exact versions rather than version ranges, because configuration details can still change between `0.x` releases. On React Native, let the JavaScript package bring in the native pods and Gradle artifacts it pins rather than overriding them. Test each upgrade in a non-production build, read the release notes for breaking changes, and verify data still appears in OpenObserve before you ship.

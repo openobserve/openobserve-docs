@@ -225,7 +225,18 @@ Or with yarn:
 yarn add @openobserve/mobile-react-native @openobserve/mobile-react-native-session-replay
 ```
 
-iOS also needs the native pods linked after install:
+iOS also needs the native pods linked after install. Add the helper to your `Podfile` first. CocoaPods Trunk is read-only, so the iOS native pods for `0.2.x` are installed from the SDK's git tag, and the helper declares them for you. Without it, `pod install` fails with `None of your spec sources contain a spec satisfying the dependency: OpenObserveCore (= 0.2.1)`:
+
+```ruby
+require_relative '../node_modules/@openobserve/mobile-react-native/openobserve_pods'
+
+target 'YourApp' do
+  use_openobserve_native_pods
+  # ...use_react_native!, etc.
+end
+```
+
+Then install the pods:
 
 ```bash
 npx pod-install
@@ -328,10 +339,10 @@ Add the OpenObserve dependencies to your Gradle build file.
 
 ```kotlin
 dependencies {
-  implementation("ai.openobserve:o2-sdk-android-rum:0.1.0")
-  implementation("ai.openobserve:o2-sdk-android-logs:0.1.0")
+  implementation("ai.openobserve:o2-sdk-android-rum:0.2.1")
+  implementation("ai.openobserve:o2-sdk-android-logs:0.2.1")
   // Optional — screen recording.
-  implementation("ai.openobserve:o2-sdk-android-session-replay:0.1.0")
+  implementation("ai.openobserve:o2-sdk-android-session-replay:0.2.1")
 }
 ```
 
@@ -339,10 +350,10 @@ dependencies {
 
 ```groovy
 dependencies {
-  implementation "ai.openobserve:o2-sdk-android-rum:0.1.0"
-  implementation "ai.openobserve:o2-sdk-android-logs:0.1.0"
+  implementation "ai.openobserve:o2-sdk-android-rum:0.2.1"
+  implementation "ai.openobserve:o2-sdk-android-logs:0.2.1"
   // Optional — screen recording.
-  implementation "ai.openobserve:o2-sdk-android-session-replay:0.1.0"
+  implementation "ai.openobserve:o2-sdk-android-session-replay:0.2.1"
 }
 ```
 
@@ -448,7 +459,7 @@ On a physical device use your machine's LAN IP.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/openobserve/openobserve-sdk-ios.git", from: "0.1.0"),
+    .package(url: "https://github.com/openobserve/openobserve-sdk-ios.git", from: "0.2.1"),
 ],
 targets: [
     .target(
@@ -469,14 +480,17 @@ Or add the package in Xcode: **File** &rarr; **Add Package Dependencies...** and
 **CocoaPods** (`Podfile`):
 
 ```ruby
-pod 'OpenObserveCore', '0.1.0'
-pod 'OpenObserveRUM', '0.1.0'
-pod 'OpenObserveLogs', '0.1.0'
+openobserve = { :git => 'https://github.com/openobserve/openobserve-sdk-ios.git', :tag => '0.2.1' }
+
+pod 'OpenObserveInternal', openobserve
+pod 'OpenObserveCore', openobserve
+pod 'OpenObserveRUM', openobserve
+pod 'OpenObserveLogs', openobserve
 # Optional — screen recording.
-pod 'OpenObserveSessionReplay', '0.1.0'
+pod 'OpenObserveSessionReplay', openobserve
 ```
 
-Then run `pod install`.
+CocoaPods Trunk is read-only, so the `0.2.x` pods are installed from the git tag (the Trunk pods stay at `0.1.0`). Every pod pins `OpenObserveInternal` to its own version, so list it and each module you use with the same tag. Then run `pod install`.
 
 ### Initialize the SDK
 
@@ -641,7 +655,7 @@ View tracking may not be wired up:
 
 ### Package Resolution Fails (iOS)
 
-Confirm the SPM URL `https://github.com/openobserve/openobserve-sdk-ios.git` and that the version `0.1.0` exists, then in Xcode go to **File** &rarr; **Packages** &rarr; **Reset Package Caches** and resolve again.
+Confirm the SPM URL `https://github.com/openobserve/openobserve-sdk-ios.git` and that the version `0.2.1` exists, then in Xcode go to **File** &rarr; **Packages** &rarr; **Reset Package Caches** and resolve again.
 
 ### Performance Impact
 
