@@ -50,6 +50,45 @@ OpenObserve sends usage events in the Segment format to the endpoint set by `ZO_
 | host_name                 | Instance name (`ZO_INSTANCE_NAME`)    | ziox-router-6f9c6c549f|
 
 
+### Which features are used
+
+The heartbeat also carries the fields below. They are only numbers and true/false values, never names or content. OpenObserve counts them about once a day for the whole installation and sends the same values with each heartbeat until the next count. A field is left out when it could not be counted.
+
+Fields that end in `_24h` cover the 24 hours before the count.
+
+| Metric | Description | Example |
+|---|---|---|
+| num_logs_streams_active_24h, num_metrics_streams_active_24h, num_traces_streams_active_24h | Count of streams of each type with data from the last 24 hours, without the ones OpenObserve creates for itself | 5 |
+| logs_ingested_mb_24h, metrics_ingested_mb_24h, traces_ingested_mb_24h | Uncompressed size of the data ingested per stream type (in MB), over 24 complete hours that end at least an hour before the count | 350 |
+| num_rum_orgs_active_24h, num_session_replay_orgs_active_24h | Count of organizations with RUM data and with session replays from the last 24 hours | 1 |
+| num_rum_funnels, num_rum_named_events | Count of product analytics funnels and named events | 2 |
+| num_public_dashboards | Count of published public dashboard links | 1 |
+| num_composite_alerts | Count of composite alerts | 2 |
+| num_alert_runs_24h, num_alert_run_errors_24h, num_alert_firings_24h | Count of scheduled alert runs, of the runs that failed, and of alert firings | 288 |
+| num_scheduled_pipelines, num_realtime_pipelines | Count of scheduled and real-time pipelines | 3 |
+| num_pipeline_runs_24h, num_pipeline_run_errors_24h | Count of scheduled pipeline runs, and of the runs that failed | 96 |
+| num_reports, num_report_runs_24h, num_report_run_errors_24h | Count of reports, of their runs, and of the runs that failed | 1 |
+| num_slos, num_slo_runs_24h, num_slo_run_errors_24h | Count of SLOs, of their runs, and of the runs that failed | 4 |
+| num_synthetics_checks, num_synthetics_runs_24h | Count of synthetics checks, and of their runs in each location | 2 |
+| num_status_pages | Count of status pages | 1 |
+| mcp_enabled | Is the MCP server turned on | true/false |
+
+Enterprise builds also send:
+
+| Metric | Description | Example |
+|---|---|---|
+| sso_enabled, rbac_enabled | Is SSO or RBAC turned on | true/false |
+| num_external_users | Count of users created by SSO or LDAP | 20 |
+| num_anomaly_detections | Count of anomaly detection configurations | 2 |
+| incidents_enabled, num_incidents_24h | Are incidents available, and count of incidents opened | 3 |
+| oncall_enabled, num_oncall_teams, num_oncall_schedules, num_oncall_pages_24h | Is on-call available, and count of teams, schedules and pages opened | 2 |
+| autobot_enabled, num_ai_toolsets, num_ai_chats_24h | Is the AI assistant available, and count of toolsets and of chats started. The chat count is sent only when chats are saved | 6 |
+| autoinvestigate_enabled, num_autoinvestigate_system_runs_24h, num_autoinvestigate_person_runs_24h | Is AutoInvestigate available, and count of investigations started by the system and by a person | 4 |
+| autoresolve_enabled, num_autoresolves | Is AutoResolve available, and count of saved AutoResolves | 1 |
+| num_autoresolve_person_runs_24h, num_autoresolve_alert_runs_24h | Count of AutoResolve runs started by a person and by an alert. A run a person starts from an incident counts as started by a person | 2 |
+| autoobserve_enabled | Is AutoObserve available | true/false |
+| num_autoobserve_orgs_advise, num_autoobserve_orgs_ask, num_autoobserve_orgs_auto, num_autoobserve_orgs_full | Count of organizations that chose each AutoObserve mode | 1 |
+
 Note: This list may change upon new releases as new features are added.
 
 ## How do I disable telemetry collection
