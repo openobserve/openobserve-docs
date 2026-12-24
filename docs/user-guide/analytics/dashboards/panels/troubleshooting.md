@@ -52,13 +52,30 @@ Update the following environment variable:
 ```  
 ZO_MAX_DASHBOARD_SERIES=<number_of_series>  
 ```  
-Replace <number_of_series> with the maximum number of time series you want each panel to display.
+Replace <number_of_series> with the maximum number of time series you want each panel to display. Set it on the querier nodes and restart them. See [Limits at a glance](index.md#limits-at-a-glance) for every dashboard cap.
 
 **Example**  <br>
 If you set ZO_MAX_DASHBOARD_SERIES=50:
 
 - A panel with a single Y-axis will display up to 50 series.  
 - A panel with two Y-axes will display up to 50 series on each axis.
+::::
+
+::::accordion[Notice: Showing N of M cells or Showing N of M rows on a host map or state timeline]
+## Notice: Showing N of M cells or Showing N of M rows
+
+### Cause
+The host map and the state timeline have their own limits, apart from the series limit above:
+
+| Panel | Limit | Setting |
+|---|---|---|
+| Host map | 5000 cells, and the same number of PromQL series loaded | `ZO_MAX_DASHBOARD_HOSTMAP_CELLS` |
+| State timeline | 500 rows drawn, and 2000 PromQL series loaded | The 2000 is `ZO_MAX_DASHBOARD_STATE_TIMELINE_SERIES`. The 500 is fixed. |
+
+A value below 1 for either setting falls back to its default.
+
+### Resolution
+Filter the query or aggregate it so that fewer entities are returned. To raise a limit, an administrator sets the variable on the querier nodes and restarts them. For details, see [Host map](host-map.md#limits) and [State timeline](state-timeline.md#limits).
 ::::
 
 :::accordion[Warning: The data shown is incomplete because the loading was interrupted]

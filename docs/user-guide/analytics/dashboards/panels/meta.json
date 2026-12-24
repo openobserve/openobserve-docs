@@ -6,6 +6,11 @@
     "panel-management",
     "multi-query-support",
     "exemplars",
+    "host-map",
+    "state-timeline",
+    "box-plot",
+    "heatmap",
+    "chart-options",
     "troubleshooting"
   ]
 }
