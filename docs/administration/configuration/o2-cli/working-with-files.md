@@ -94,6 +94,10 @@ headers:
 
 This covers destination header values, metadata values that may be keys, passwords, tokens and webhook paths in URLs, the credentials in synthetic checks (their Secrets are named `REDACTED_BY_O2_EXPORT`), and credentials in fleet collector YAML. `${env:...}` and `${file:...}` references are exported as they are.
 
+### Destination header values from Secrets
+
+A `Destination` CRD with `headersFrom` (operator v2.3.0 and later) is resolved by `o2 apply` and `o2 diff` from a `Secret` document in the same files: the Secret must be in the Destination's namespace, carry the label `openobserve.ai/destination-headers: "true"`, and hold the key. A value is never taken from the server, a missing Secret or key is refused before any request, and diff shows only `differs (secret, not shown)`. `o2 destination create` and `update` refuse a file with `headersFrom`; use `o2 apply -f FILE --crd`. Secret `data` and `stringData` values must be YAML strings: quote a value such as `'0123'` so it is used exactly as written.
+
 :::warning
 Redaction is classification-based. A credential under a name the classifiers do not recognise, for example in a custom collector component, is exported as it is. Review exported files before sharing or committing them.
 :::

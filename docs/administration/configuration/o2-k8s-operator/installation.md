@@ -100,7 +100,7 @@ kubectl -n o2operator logs deployment/o2-k8s-operator
 Each operator release on GitHub attaches `install.yaml` (everything) and `crds.yaml` (CRDs only), with the operator image set to that release's tag. `install.yaml` includes a cert-manager `Issuer` and `Certificate`, so install [cert-manager](https://cert-manager.io) first.
 
 ```bash
-kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.2.0/install.yaml
+kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.3.0/install.yaml
 kubectl -n o2operator patch configmap openobserve-operator-config --type merge \
   -p '{"data":{"O2_ALLOWED_ENDPOINTS":"https://openobserve.example.com"}}'
 kubectl -n o2operator rollout restart deployment/openobserve-operator
@@ -126,6 +126,11 @@ kubectl -n o2operator rollout status deployment -l app.kubernetes.io/instance=o2
 - The image follows the chart's `appVersion` unless you set `image.tag` or `image.digest`, so upgrading the chart upgrades the operator.
 - The CRDs are upgraded in the same step (`crds.install=true`).
 - Chart versions that need a manual step are listed in the chart repository's [UPGRADING.md](https://github.com/openobserve/openobserve-helm-chart/blob/main/UPGRADING.md).
+
+:::warning[Operator v2.3.0 and chart 0.4.0]
+- **`Destination` `headersFrom` needs both operator v2.3.0 and the chart 0.4.0 CRD.** An older CRD drops the field and an older operator ignores it, with no error either way. Upgrade the chart (or apply the release's `crds.yaml`) before using it.
+- **Label the Secrets.** `headersFrom` reads only Secrets labelled `openobserve.ai/destination-headers=true` in the Destination's namespace; the operator also needs Secret read access there (`rbac.secretNamespaces`). See [Header values from Secrets](o2-operator-features.md#header-values-from-secrets).
+:::
 
 :::warning[Operator v2.2.0 and chart 0.3.0]
 - **Wait for the rollout before applying new resources.** Run the `kubectl rollout status` command above after `helm upgrade`, so the new webhook handles them.
