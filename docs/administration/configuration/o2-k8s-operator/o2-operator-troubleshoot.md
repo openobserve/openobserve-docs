@@ -54,7 +54,7 @@ If `metadata.generation` is ahead of `status.observedGeneration`, the latest spe
 | `ConfigNotPermitted` | `configRef` points at a `Config` in another namespace that does not list this namespace in `spec.allowedNamespaces` | Add the namespace to the `Config`'s `allowedNamespaces` |
 | `forbidden` (in the message) | The operator may not read Secrets in this namespace | Add the namespace to `rbac.secretNamespaces` |
 | `SecretWriteForbidden` | A token kind needs to write its Secret and Secret writes are off | Set `rbac.secretsWrite=true` (or `deploy.sh --enable-secret-write`) |
-| `EnterpriseRequired` | An Enterprise kind against an open source server | Use an Enterprise server or Cloud |
+| `EnterpriseRequired` | An Enterprise kind against an open source server, or a pipeline destination that the open source edition refuses | Use an Enterprise server or Cloud |
 | `FeatureDisabled` | The feature is switched off on the Enterprise server | Turn the feature on in OpenObserve |
 | `KindDisabled` | An opt-in kind is not turned on in the operator | `config.orgKinds` or `config.identityKinds`. See [Resources](o2-operator-features.md#opt-in-kinds) |
 | `OrgWideNotAllowed` | The `Config` lacks the consent annotation | Add `openobserve.ai/org-wide-kinds: org` or `identity` to the `Config` |
@@ -63,7 +63,10 @@ If `metadata.generation` is ahead of `status.observedGeneration`, the latest spe
 | `AmbiguousName` | Several pipelines have the name and none is recorded | Remove the duplicates in OpenObserve |
 | `LookupFailed` | Looking up an existing object failed (for example HTTP 503) | Retried automatically; check OpenObserve's health |
 | `DuplicateSingleton` | A second org singleton for the same organization | Delete one; the older object wins |
-| `AlertInUse`, `FolderNotEmpty` | A delete OpenObserve refuses while something still uses the object | Delete the dependants; retried every minute |
+| `AlertInUse`, `FolderNotEmpty` and the other `...InUse` reasons | A delete OpenObserve refuses while something still uses the object | Delete the dependants; retried every minute |
+| `DeleteFailed` | A delete failed for a temporary reason; the finalizer stays | Retried every 30 seconds; check OpenObserve and the `Config` |
+| `DeleteRefused` | OpenObserve refused the delete, for example with a 403 | Fix the credentials or permissions; retried every 5 minutes |
+| `SecretError` | A Secret value the resource sends is missing, empty or not valid UTF-8 | Fix the Secret named in the message |
 | `CrossNamespaceNotAllowed` | A `PrometheusRuleBinding` selects rules in other namespaces | Add its namespace to `config.promruleCrossNamespaceBindings` |
 
 ## The Config is not Ready
@@ -75,6 +78,7 @@ kubectl -n o2operator describe configs.openobserve.ai openobserve-account
 - **`EndpointRefused`**: see the table above.
 - **Secret problems**: the Secret must be in the `Config`'s namespace. With `key: token` it needs `username` and `token`; otherwise `username` and `password`. None of them may be empty. `key` must be `token`, `username`, `password` or empty.
 - **`authentication failed: invalid credentials`**: OpenObserve answered 401 or 403 to `GET /api/organizations`. Check the credentials and, on OpenObserve Cloud, that the service account has a role.
+- **`... as a custom status page domain, not its API (status 404)`**: an Enterprise server with custom status page domains in proxy mode (`ZO_STATUS_PAGE_DOMAIN_TLS=proxy`) keeps its API only for the host of `ZO_WEB_URL`, the hosts in `ZO_STATUS_PAGE_DOMAIN_APP_HOSTS` and `ZO_STATUS_PAGE_DOMAIN_OPERATIONAL_HOSTS`, IP addresses and `localhost`, and answers every other host as a status page domain. Point the `Config` at one of those hosts, or add the host name the operator uses (such as its in-cluster Service, without scheme or port) to `ZO_STATUS_PAGE_DOMAIN_APP_HOSTS` on the server. Do not change `ZO_WEB_URL` for this: its host would replace the public one, which then gets the same 404.
 - **Connection errors**: check the endpoint is reachable from the operator pod. For a private or self-signed CA, set `caBundleSecretRef`.
 
 A failed `Config` is re-checked every 5 minutes. Editing it triggers a check sooner, at most once a minute.
@@ -116,18 +120,29 @@ Right after upgrading the chart from 0.1.0, the certificate is replaced once and
 
 ## A deletion is stuck
 
-Deletion waits on a finalizer while the operator removes the object from OpenObserve. Some deletions are blocked on purpose:
+Deletion waits on a finalizer while the operator removes the object from OpenObserve. Since operator v2.2.0 the finalizer is released only when:
+
+- the delete succeeds, the object is already gone, or the object was never synced;
+- the `Config` or its credentials Secret was deleted, or the resource's namespace is being deleted and the delete still fails after 2 minutes. The finalizer then goes without the delete, with a `Warning` event `LeftInOpenObserve` naming the object left in OpenObserve.
+
+Every other failure keeps the finalizer, for every kind:
+
+- **Temporary failures** (a timeout, a network error, a reply cut short, HTTP 429 or 5xx, a `Config` that is not ready, or a Secret that exists but cannot be read): `Ready=False`, reason `DeleteFailed`, retried every 30 seconds (every minute for `Folder`, `SavedView` and `Stream`).
+- **Refusals** (for example a 403 from rejected credentials): `Ready=False`, reason `DeleteRefused` with OpenObserve's answer, retried every 5 minutes. Fix the credentials or permissions; the finalizer is not released on its own.
+
+Some deletions are blocked on purpose while something still uses the object:
 
 | Deleting | Blocked while |
 |----------|---------------|
 | `Config` | alerts or pipelines reference it |
 | `AlertTemplate` | a destination uses it |
-| `Destination` | an alert or a pipeline uses it |
-| `Function` | OpenObserve reports pipelines using it |
-| `Folder` | the folder still holds objects (`FolderNotEmpty`, retried every minute) |
-| `Stream` with `deletionPolicy: Delete` | OpenObserve refuses the delete (`DeleteFailed`, retried every minute) |
+| `Destination` | an alert uses it, or pipelines last written to its server and organization send to it |
+| `Function` | OpenObserve reports pipelines or streams using it (`FunctionInUse`, retried every minute) |
+| `Folder` | the folder still holds objects, or OpenObserve refuses the delete with a 400 or 409 (`FolderNotEmpty`, retried every minute) |
+| `Stream` with `deletionPolicy: Delete` | OpenObserve refuses the delete (`DeleteRefused`, retried every 5 minutes) |
 | `Alert` | a composite alert uses it, or an SLO measures it (`AlertInUse`, retried every minute) |
-| Any resource whose `Config` is not Ready or no longer grants its namespace | the `Config` is fixed or the grant returns |
+| `AlertTemplate`, `Function`, `Dashboard`, `Pipeline`, `Destination` | OpenObserve answers 409 because something uses it (`TemplateInUse`, `FunctionInUse`, `DashboardInUse`, `PipelineInUse`, `DestinationInUse`, retried every minute) |
+| `RegexPattern` | a stream field still uses it (`PatternInUse`) |
 | An opt-in kind that was turned off (`KindDisabled`) | the kind is turned on again |
 
 Delete the dependants first. If a resource stays in `Terminating`:
