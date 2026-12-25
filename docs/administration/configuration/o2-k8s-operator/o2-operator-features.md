@@ -261,6 +261,32 @@ See the operator's [Destination reference](https://github.com/openobserve/o2-k8s
 - Updating an `Alert` or `Dashboard` keeps its OpenObserve ID. Changing an alert's or dashboard's folder moves it; it is not recreated.
 - `spec.name` cannot be changed on `Pipeline`, `Function`, `AlertTemplate` and `Destination`. Create a new resource and delete the old one.
 
+## Preview changes with DryRun
+
+Since operator v2.4.0 every kind takes `spec.managementPolicy`. `Enforce` (the default when unset) syncs as before. `DryRun` computes what Enforce would change and writes nothing to OpenObserve:
+
+```yaml
+apiVersion: openobserve.ai/v1alpha1
+kind: Alert
+metadata:
+  name: high-error-rate
+spec:
+  managementPolicy: DryRun
+  configRef:
+    name: openobserve-account
+  # ... the rest of the alert
+```
+
+- **What you see.** `status.plannedChanges` holds the action (`Create`, `Update`, `NoChange` or `Unknown`) and the fields that would change, with the server value and the desired value. Values that come from Secrets (Config credentials, `headersFrom`, synthetic credentials, on-call emails, tokens) are shown only as `secret: true`. A plan lists at most 100 changes and cuts values to 256 characters. `Ready` is `False` with reason `DryRun`, and a short summary such as "would update 3 fields; nothing was written". A `Config` in DryRun keeps its normal `Ready`.
+- **What it guarantees.** Nothing is written: the reconcile uses a client that refuses anything but GET and HEAD, no folder is created, and reads with a side effect are skipped. Deleting a DryRun resource never deletes anything in OpenObserve; if an earlier Enforce created the object, it is left there with a `LeftInOpenObserve` warning.
+- **The plan is best-effort.** It covers the common cases: creates, field updates, folder moves, organization moves, `spec.adopt` refusals and unresolved references. Where it cannot tell, it says `Unknown` and names the reason Enforce would report. Rare cases, such as a server list that lags behind a recent change, are listed in the repository's [AI agents guide](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/guides/ai-agents.md).
+- **Applying the plan.** Change `managementPolicy` to `Enforce`; the spec change syncs at once and `status.plannedChanges` is cleared.
+- **The webhook** validates a DryRun resource exactly as an Enforce one, including the checks against the live server.
+- **Org singletons** (`OrgSettings`, `AlertCalibrationConfig`, `FleetSettings`, `OncallRoutingConfig`) also keep `Observe`, which reports drift; DryRun adds the plan.
+- **The CLI.** `o2 apply` prints the plan of a DryRun document and writes nothing for it.
+
+A typical review flow for changes written by people or AI agents: open the pull request with `managementPolicy: DryRun`, read `status.plannedChanges` once it syncs, then switch to `Enforce`. The [AI agents guide](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/guides/ai-agents.md) also covers installing the operator's skill (`openobserve-k8s-operator-skill.zip`, a release asset) and a least-privilege RBAC example for an agent.
+
 ## Adoption
 
 - `Alert`, `Dashboard`, `Function` and `Pipeline` adopt an existing object with the same name (for alerts and dashboards, in the target folder) on create instead of duplicating it. Several same-name pipelines are refused with `AmbiguousName`.
@@ -303,6 +329,6 @@ Every resource reports a `Ready` condition. When a sync fails, `Ready=False` and
 | `Drifted` | Org singletons in Observe mode | Fields where the server differs from the spec |
 | `Synced`, `Verified` | `StatusPageDomain` | The hostname is claimed; its DNS record was found and this organization holds the hostname |
 
-If `metadata.generation` is ahead of `status.observedGeneration`, the latest spec has not been synced yet. [Troubleshooting](o2-operator-troubleshoot.md) lists the common reasons and their fixes.
+If `metadata.generation` is ahead of `status.observedGeneration`, the latest spec has not been synced yet. [Troubleshooting](o2-operator-troubleshoot.md) lists the common reasons and their fixes. Since v2.4.0 every reason is a stable, exported constant; the full list, with whether each is retried and how to fix it, is in the repository's [condition reasons](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/guides/condition-reasons.md) page.
 
 Tokens the operator issues (ingestion, service account, fleet enrollment and incident integration tokens) are written only to Secrets, never to status, events or logs. A credential error names the field, Secret and key, never the value.

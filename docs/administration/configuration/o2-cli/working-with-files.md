@@ -133,6 +133,10 @@ A create from a file that still holds the placeholder is refused: put the real v
 
 The operator never fills placeholders in: it refuses a spec or Secret that still holds `REDACTED_BY_O2_EXPORT` with reason `UnresolvedCredentials`. Replace them before you apply an exported file with `kubectl`. See [Operator security](../o2-k8s-operator/security.md#exported-placeholders-are-refused).
 
+### DryRun documents
+
+A CRD document with `spec.managementPolicy: DryRun` (operator v2.4.0 and CLI v2.4.0 and later) is planned but never written by `o2 apply`: apply prints that document's plan, marked `(managementPolicy DryRun, nothing written)`, and still applies the other documents. A DryRun `IncidentIntegration` is not read, because listing integrations creates the organization's default one. `o2 diff` never compares the field. A `null`, empty or misspelled `managementPolicy` stops the run before any request.
+
 ## Diff
 
 `o2 diff` takes the same files as `o2 apply` and compares the fields an apply would write, without changing anything.
