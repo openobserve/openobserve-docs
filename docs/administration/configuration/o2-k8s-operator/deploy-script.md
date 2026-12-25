@@ -36,7 +36,7 @@ cd o2-k8s-operator
 | `--uninstall` | Off | Removes the operator; see [Uninstall](#uninstall) |
 | `-h`, `--help` | | Prints usage |
 
-To pin a release image, for example: `./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.3.0 --allowed-endpoints https://openobserve.example.com`.
+To pin a release image, for example: `./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.4.0 --allowed-endpoints https://openobserve.example.com`.
 
 ## What it does
 
@@ -52,8 +52,8 @@ To pin a release image, for example: `./deploy.sh --image ghcr.io/openobserve/o2
 Running the script again regenerates the certificate and re-applies every manifest, so it also upgrades. Check out the new version first, and pass `--image` and `--tag` if you pin the image:
 
 ```bash
-git fetch --tags && git checkout v2.3.0
-./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.3.0
+git fetch --tags && git checkout v2.4.0
+./deploy.sh --image ghcr.io/openobserve/o2-k8s-operator --tag v2.4.0
 ```
 
 Re-running `deploy.sh` also re-creates the cluster-wide ClusterRoleBinding `openobserve-operator-secrets`. If you replaced it with per-namespace RoleBindings, delete it again; see [Security](security.md#reading-secrets).
