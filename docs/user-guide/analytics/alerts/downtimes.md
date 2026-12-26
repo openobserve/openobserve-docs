@@ -3,7 +3,7 @@ title: Downtimes
 description: "Schedule maintenance windows in OpenObserve that keep alerts, anomaly detections, synthetics checks and SLOs evaluating but stop their notifications."
 ---
 
-A downtime is a scheduled maintenance window that keeps your monitoring running but stops the notifications while you work. During a downtime, the alerts, anomaly detections, synthetics checks and SLOs it covers keep evaluating and keep their history. They just don't notify anyone, page anyone or start workflows.
+A downtime is a scheduled maintenance window that keeps your monitoring running but stops the notifications while you work. During a downtime, the alerts, anomaly detections, synthetics checks and SLOs it covers keep evaluating and keep their history. They just don't notify anyone or page anyone.
 
 :::note[Note]
 Downtimes are available in OpenObserve Enterprise and Cloud editions. The feature is in beta.
