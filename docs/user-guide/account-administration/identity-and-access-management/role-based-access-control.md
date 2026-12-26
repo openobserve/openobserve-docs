@@ -100,10 +100,13 @@ OpenObserve also supports fine-grained RBAC for LLM Evaluations (AI Observabilit
 
 - **LLM Providers**: Control access to the LLM providers used for AI evaluations.
 - **Score Configs**: Control access to scoring configurations.
-- **Scorers**: Control access to scorers, such as an LLM judge.
+- **Scorers**: Control access to scorers, such as an LLM judge or a code scorer.
 - **Online Eval Jobs**: Control access to online evaluation jobs.
+- **Datasets**: Control access to evaluation datasets.
+- **Experiments**: Control access to experiments and their comparisons.
+- **Model Pricing**: Control access to LLM model price definitions, the pricing gaps list, and the built-in price sync.
 
-Each of these resources supports entity-level permissions, so you can grant access to a specific provider, scorer, score config, or eval job rather than every entity of that type.
+Each of these resources supports entity-level permissions, so you can grant access to a specific provider, scorer, score config, eval job, dataset, or experiment rather than every entity of that type. For which permission each action in the AI Observability pages needs, see [AI Observability: who can do what](#ai-observability-who-can-do-what).
 
 ![Custom role editor permission list showing the LLM Evaluations resources (LLM Providers, Score Configs, Scorers, Online Eval Jobs)](images/llm-rbac.png)
 
@@ -115,7 +118,27 @@ Each of these resources supports entity-level permissions, so you can grant acce
 
 ![Entity selection for LLM Providers within the custom role editor](images/llm-provider-rbac.png)
 
-List views respect these permissions: when a user lists providers, score configs, scorers, or eval jobs, OpenObserve returns only the entities the user is permitted to view.
+List views respect these permissions: when a user lists providers, score configs, scorers, eval jobs, datasets, or experiments, OpenObserve returns only the entities the user is permitted to view.
+
+### AI Observability: who can do what
+
+In the open-source edition there is no role system: every signed-in user can do everything on the AI Observability pages. On Enterprise and Cloud, the predefined **Admin** and **Editor** roles can do all of it, and **Viewer** can only read. A custom role needs these permissions, set in **IAM** > **Roles**:
+
+| You want to | Permission a custom role needs |
+|---|---|
+| See prices, **Pricing gaps**, and the built-in price status | **Model Pricing**: List |
+| Create, edit, mute, or sync prices (**Create price**, **Keep prices**, **Mute**, **Sync built-in prices**) | **Model Pricing**: Update. Delete a price: Delete. **Test match**: Create |
+| Create a cost alert | **Alert Folders**: Create (the first cost alert creates the **AI budgets** folder) and the permission to add alerts to that folder, plus stream **Get** on the traces stream it reads. See [Alert Permissions](#alert-permissions) |
+| Add or edit an LLM provider, **Test Connection** | **LLM Providers**: Create, Update |
+| Create or edit a score config | **Score Configs**: Create, Update |
+| Create or edit a scorer, **Run test** | **Scorers**: Create (including **Run test**), Update. A judge also needs read access to its provider |
+| Create an eval job | **Online Eval Jobs**: Create, plus read access to the stream and to the scorers it uses |
+| Activate, pause, resume, edit, or run an eval job once | **Online Eval Jobs**: Update |
+| See **Spend today** on the jobs list | Read access to the `_evaluator` stream. Without it the column reads **No access** |
+| Create a dataset and its items, run an experiment, report records, finalize | **Datasets**: Create, Update. **Experiments**: Create, Update (records and `finalize` are updates) |
+| Open an experiment and **Compare** | **Experiments**: Get, List |
+
+An entity-level grant (one scorer, one job) works like a resource-level one for that entity. For a hands-on walk-through of these actions, see the [AI Observability guide](../../../integration/ai/ai-observability-journey.md).
 
 ## Permissions for sensitive data and secrets
 
