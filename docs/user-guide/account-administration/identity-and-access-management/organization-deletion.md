@@ -42,7 +42,7 @@ On **IAM > Organizations**, admins and root users can also click the **Delete or
 
 ## Manage Deletions as an Admin
 
-**_meta** organization administrators can manage deletions across all organizations from **Settings > Organization Management** in the **_meta** organization. This view includes a **Status** column showing the current lifecycle phase (**Active**, **Pending deletion** with the days left, or **Deleting**) for each organization.
+**_meta** organization administrators can manage deletions across all organizations from **Settings > Organization Management** in the **_meta** organization. This view includes a **Status** column showing the current lifecycle phase (**Active**, **Blocked** (see [Blocked Organizations](block-organization.md)), **Pending deletion** with the days left, or **Deleting**) for each organization. To suspend an organization without deleting it, see [Block an Organization](block-organization.md).
 
 ![_meta Organizations page with status column showing pending_deletion and deleting states](images/org-deletion-3.png)
 
