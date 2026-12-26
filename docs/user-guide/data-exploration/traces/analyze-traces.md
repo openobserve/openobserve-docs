@@ -47,4 +47,4 @@ The **Trace Graph** tab of a trace has the same **Tree View | Graph View** toggl
 
 ## Drill down and RED Metrics
 
-After a search in **Spans** or **Traces**, click **Drill down** next to the mode tabs to open the analysis as a full page. Click **Back to results** or press **Escape** to return to your results without re-running the query. The RED metrics charts switch is in the **More** menu as **RED Metrics**.
+After a search in **Spans** or **Traces**, click the **Drill down** tab next to **Spans** and **Traces** to open the analysis as a full page. Click the **Compare** menu to choose what to compare, for example **Window vs the rest**, **Errors vs the rest**, **Slowest 10% vs the rest**, or **Recent vs earlier**. Set the **Baseline** to **Rest of range** or **Before selection**. Drag on the histogram to select a window, and press `Escape` to clear it. To leave Drill down, click the **Spans** or **Traces** tab. The RED metrics charts switch is in the **More** menu as **RED Metrics**.
