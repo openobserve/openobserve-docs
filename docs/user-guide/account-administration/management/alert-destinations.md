@@ -21,6 +21,7 @@ You can use this destination to:
 
   - Create incident tickets in **Jira Service Management** or **ServiceNow**.
   - Send notifications to **Slack** or **Microsoft Teams channels**.
+  - Send notifications to **WhatsApp**. See [Send alerts to WhatsApp](whatsapp-alerts.md).
 :::
 
 :::warning[Private and local network addresses are blocked by default]
