@@ -164,7 +164,7 @@ one slow-burn alert to a ticket queue, both on the same SLO and the same budget.
 | --- | --- |
 | **Check every** | How often the alert re-reads the SLO's measurement. Minutes. |
 | **Silence** | How long the alert holds off after a notification. |
-| **Destination** | One or more destinations, or a workflow on Enterprise. |
+| **Destination** | One or more destinations. |
 
 Silence behaves differently depending on whether the alert has a **warning**
 threshold, and the difference matters during an incident:

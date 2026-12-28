@@ -423,22 +423,6 @@ When set to false, nodes rely on slower failure detection mechanisms and continu
 | ZO_PIPELINE_MAX_FILE_SIZE_ON_DISK_MB       | 256 | Maximum file size on disk for pipeline files in megabytes.                                                                        |
 | ZO_PIPELINE_MAX_FILE_RETENTION_TIME_SECONDS | 600           | Maximum retention time for pipeline files in seconds.                                                                             |
 
-## Workflow HTTP endpoints
-| Environment Variable | Default Value | Description |
-|---------------------|---------------|-------------|
-| O2_WORKFLOW_HOOKS_ENABLED | true | Enterprise edition only. Enables HTTP endpoints that trigger workflows. |
-| ZO_WORKFLOW_HOOK_IP_RPM | 6000 | Requests per minute one client IP may send to workflow HTTP endpoints. |
-| ZO_WORKFLOW_HOOK_PREAUTH_SLOTS | 256 | Number of workflow HTTP endpoint requests read at once before authentication. |
-| ZO_WORKFLOW_HOOK_UNRESOLVED_IP_SLOTS | 16 | Pre-authentication slots shared by requests whose client IP is unknown. |
-| ZO_WORKFLOW_HOOK_ORG_RPM | 1200 | Workflow HTTP endpoint requests per minute per organization. |
-| ZO_WORKFLOW_HOOK_ORG_BYTES_PER_MIN | 16777216 | Workflow HTTP endpoint body bytes per minute per organization. |
-| ZO_WORKFLOW_HOOK_ORG_QUEUE_MAX | 1000 | Queued workflow HTTP runs allowed per organization. |
-| ZO_WORKFLOW_HOOK_ORG_CONCURRENCY | 2 | Workflow HTTP runs executing at once per organization. Cannot exceed `ZO_WORKFLOW_HOOK_CONCURRENCY`. |
-| ZO_WORKFLOW_HOOK_CONCURRENCY | 8 | Workflow HTTP runs executing at once per region. |
-| ZO_WORKFLOW_HOOK_RUN_TIMEOUT | 900 | Number of seconds a workflow HTTP run may take before it is cancelled. |
-| ZO_WORKFLOW_HOOK_QUEUE_TTL | 3600 | Number of seconds a workflow HTTP run may wait in the queue before it expires. |
-| ZO_WORKFLOW_HOOK_WORKER_DISABLED | false | When true, the workflow HTTP worker never runs on this node. |
-
 ## Synthetics
 | Environment Variable | Default Value | Description |
 |---------------------|---------------|-------------|
