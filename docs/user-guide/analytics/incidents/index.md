@@ -16,7 +16,7 @@ When multiple alerts fire across your infrastructure, investigating each one ind
 It brings together alert data, service topology, AI-powered root cause analysis, and correlated telemetry (logs, metrics, traces) into one place — designed for SRE, DevOps, and platform engineering teams who need to quickly triage and resolve production issues.
 
 :::note[Note]
-Incident Management is available in OpenObserve Enterprise and Cloud editions. On self-hosted Enterprise, your operator enables it with `O2_INCIDENTS_ENABLED=true` (default `false`).
+Incident Management is available in OpenObserve Enterprise and Cloud editions. On self-hosted Enterprise, your operator controls it with `O2_INCIDENTS_ENABLED` (default `true`).
 :::
 
 :::note[Note]
@@ -210,3 +210,7 @@ Incidents auto-resolve after a period with no new alerts, set by `O2_INCIDENTS_A
 :::info[Info]
 Severity can upgrade automatically when alert patterns indicate increasing impact. Manual overrides are always respected.
 :::
+
+## Page responders
+
+To page the people who are on call when an alert fires, or to promote a page into an incident, see [On-Call](../on-call/index.md) and [Pages](../on-call/pages.md#promote-to-incident).

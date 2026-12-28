@@ -5,6 +5,7 @@
     "slos",
     "dashboards",
     "incidents",
+    "on-call",
     "reports",
     "autoobserve",
     "autoresolve"

@@ -7,7 +7,7 @@ description: Send alerts from Grafana, Prometheus Alertmanager, or any webhook i
 OpenObserve can receive alerts from external monitoring systems such as Grafana, Prometheus Alertmanager, or any tool that can POST a JSON webhook. It correlates them into incidents alongside the alerts OpenObserve evaluates itself.
 
 :::info[Availability]
-This feature is available in Enterprise and Cloud editions. On self-hosted Enterprise it requires incidents to be enabled with `O2_INCIDENTS_ENABLED=true` (default `false`).
+This feature is available in Enterprise and Cloud editions. On self-hosted Enterprise it requires incidents to be enabled with `O2_INCIDENTS_ENABLED=true` (the default).
 :::
 
 ## Overview
