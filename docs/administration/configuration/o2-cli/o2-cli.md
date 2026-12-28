@@ -46,7 +46,7 @@ curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh 
 Set `VERSION` to pin a release and `INSTALL_DIR` to install elsewhere:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.4.0 INSTALL_DIR="$HOME/.local/bin" sh
+curl -fsSL https://raw.githubusercontent.com/openobserve/o2-cli/main/install.sh | VERSION=v2.5.0 INSTALL_DIR="$HOME/.local/bin" sh
 ```
 
 ### Release archives
@@ -60,7 +60,7 @@ Each [release](https://github.com/openobserve/o2-cli/releases) has one archive p
 | Windows | `o2_windows_amd64.zip`, `o2_windows_arm64.zip` |
 
 ```bash
-VERSION=v2.4.0
+VERSION=v2.5.0
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/o2_linux_amd64.tar.gz"
 curl -fsSLO "https://github.com/openobserve/o2-cli/releases/download/${VERSION}/checksums.txt"
 grep ' o2_linux_amd64.tar.gz$' checksums.txt | sha256sum -c -
@@ -148,6 +148,16 @@ Commands that create or change identity, organization-wide or fleet objects (use
 | `crd` | `get` commands only: the full object as operator CRD YAML |
 
 `-o json` prints the summary the CLI shows in a table, not the full API object. To get the full object, use `-o crd` or [`o2 export`](working-with-files.md).
+
+### Live state
+
+Since CLI v2.5.0, `o2 alert`, `o2 stream` and `o2 slo` `list` and `get` add live columns from one list call per command:
+
+- alerts: `STATE` and `LAST_TRIGGERED`
+- streams: `COMPRESSED_MB` and `LAST_DATA`
+- SLOs: `ATTAINMENT` and `BUDGET_LEFT`
+
+A value OpenObserve does not report shows `-`. In `-o json` and `-o yaml` the same values are extra keys; the SLO figures sit under `live_status`, which `apply`, `diff` and `slo create`/`update -f` ignore, so `o2 slo get -o json` can be applied again unchanged.
 
 ## Global flags
 

@@ -68,6 +68,9 @@ If `metadata.generation` is ahead of `status.observedGeneration`, the latest spe
 | `DeleteRefused` | OpenObserve refused the delete, for example with a 403 | Fix the credentials or permissions; retried every 5 minutes |
 | `DryRun` | `spec.managementPolicy` is `DryRun`: the plan in `status.plannedChanges` was computed and nothing was written | Review the plan, then set `managementPolicy: Enforce` to apply it |
 | `PlanFailed` | A DryRun plan could not be computed, for example the Config is not Ready or a read failed; it is retried after a minute | Fix the cause in the message |
+| `Firing`, `EvaluationFailed` (on `Healthy`) | The alert fires, or its last evaluation or notification failed | Expected for a firing alert; for an error, check the alert's query and destination |
+| `BudgetExhausted`, `NoRecentData` (on `Healthy`) | The SLO's error budget is spent, or the stream received no data in 24 hours | Look at the service or the data source; `Healthy` does not affect `Ready` |
+| `ReadbackFailed`, `StatusUnavailable` (on `Healthy`) | The status read-back could not read the object from OpenObserve | Retried within a minute; check that OpenObserve is reachable |
 | `SecretError` | A Secret value the resource sends is missing, empty or not valid UTF-8; for `Destination` `headersFrom`, the Secret also lacks the label `openobserve.ai/destination-headers=true` or the value is shorter than 8 bytes or longer than 8 KiB | Fix the Secret named in the message |
 | `CrossNamespaceNotAllowed` | A `PrometheusRuleBinding` selects rules in other namespaces | Add its namespace to `config.promruleCrossNamespaceBindings` |
 

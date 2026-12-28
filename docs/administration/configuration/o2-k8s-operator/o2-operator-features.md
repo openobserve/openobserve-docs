@@ -318,6 +318,28 @@ Deleting a resource deletes the object it created or adopted in OpenObserve. A f
 
 An object in Observe mode, or one that never wrote, changes nothing on delete. To leave an object in OpenObserve, remove the resource's finalizer instead of letting the operator delete it; see [Troubleshooting](o2-operator-troubleshoot.md#a-deletion-is-stuck).
 
+## Live status and query validation
+
+Since operator v2.5.0, `Alert`, `SLO` and `Stream` read their live state from OpenObserve into `status` after each successful sync, and the webhook checks queries before they are stored.
+
+| Kind | Live fields | `Healthy=False` when |
+|------|-------------|----------------------|
+| `Alert` | `state` (`firing`, `ok`, `error`, `disabled`, `silenced`), `lastTriggeredAt` and `lastSatisfiedAt` (µs, as OpenObserve reports them), and `lastTriggeredTime` and `lastSatisfiedTime` (dates) | it fires (`Firing`) or its evaluation fails (`EvaluationFailed`) |
+| `SLO` | `attainment`, `errorBudgetRemaining`, `burnRate`, `measuredAt` | the error budget is spent (`BudgetExhausted`) |
+| `Stream` | `docCount`, `storageSizeBytes`, `compressedSizeBytes`, `lastIngestedTime` | no data in the last 24 hours (`NoRecentData`) |
+
+- **`Ready` and `Healthy` are independent.** `Ready` says the spec was written to OpenObserve. `Healthy` says what OpenObserve reports now, and it is `Unknown` when the server cannot say yet, for example an alert that has not run or an SLO not measured yet.
+- **The read-back only reads.** It never writes to OpenObserve and never changes `Ready`. It lists each kind once per organization and pass, at most every `STATUS_READBACK_INTERVAL_SECONDS` (default 300). It writes status only when something changed.
+- **Turning it off.** Set the Helm value `config.statusReadback.enabled: false` for the whole operator, or annotate one resource with `openobserve.ai/status-readback: "false"`. A `DryRun` resource has no live fields.
+- **Printer columns.** `kubectl get` shows `State` and `Last Triggered` for alerts, `Attainment` and `Budget Left` for SLOs, and `Docs` and `Size` for streams.
+- **Query validation.** When an `Alert` or `SLO` query is created or changed, the webhook asks OpenObserve to parse it (`result_schema` for SQL, `parse_tree` for PromQL). No search runs.
+  - A query OpenObserve reports invalid is refused, quoting its message under the field path.
+  - If the check cannot get an answer (an outage, a 5xx, a 403 or 404, or a stream with no data yet), the query is admitted with a warning.
+  - While OpenObserve is down, an `Alert` is still refused by the webhook's earlier organization and destination checks; an `SLO` is admitted with a warning.
+  - Turn it off with the Helm value `webhook.validateQueries: false`.
+
+The repository's [live status guide](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/guides/live-status.md) has the details, including an Argo CD health check that shows a firing `Alert` as `Degraded`.
+
 ## Status and conditions
 
 Every resource reports a `Ready` condition. When a sync fails, `Ready=False` and its message is the error from OpenObserve; the reason names the cause, for example `EndpointRefused`, `ConfigNotPermitted`, `EnterpriseRequired`, `KindDisabled` or `StreamExists`. Some kinds report more:
@@ -327,6 +349,7 @@ Every resource reports a `Ready` condition. When a sync fails, `Ready=False` and
 | `FieldsDropped` | `Alert` | A setting the spec sets was not kept by the server (an older server drops fields it does not know) |
 | `Validated` | `CompositeAlert` | The expression was checked by OpenObserve |
 | `Drifted` | Org singletons in Observe mode | Fields where the server differs from the spec |
+| `Healthy` | `Alert`, `SLO`, `Stream` | What OpenObserve reports now: not firing, budget left, data received recently. See [Live status and query validation](#live-status-and-query-validation) |
 | `Synced`, `Verified` | `StatusPageDomain` | The hostname is claimed; its DNS record was found and this organization holds the hostname |
 
 If `metadata.generation` is ahead of `status.observedGeneration`, the latest spec has not been synced yet. [Troubleshooting](o2-operator-troubleshoot.md) lists the common reasons and their fixes. Since v2.4.0 every reason is a stable, exported constant; the full list, with whether each is retried and how to fix it, is in the repository's [condition reasons](https://github.com/openobserve/o2-k8s-operator/blob/main/docs/guides/condition-reasons.md) page.
