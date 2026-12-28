@@ -13,7 +13,7 @@ Use it when the question is about all your users together. The **Sessions** page
 :::note[Availability]
 Product Analytics, including heatmaps, is available in every edition: Open Source, Enterprise and Cloud. It does not need a license. It carries a **Beta** tag in the app, which tells you the feature is still evolving, so labels and options can change.
 
-The fine-grained [permissions](#permissions) that control who can change named events, saved funnels and app filters apply only on Enterprise and Cloud, where RBAC is available. In Open Source every user has full access. On Enterprise and Cloud, start a viewer from the **RUM Viewer** preset (read-only) and an editor from the **Product Analytics Editor** preset. A viewer can open every view and heatmap but cannot save anything. If your role is read-only, **New event** and **New funnel** are still shown at first, and a save is refused with a message that says your role can view but not change. See [Permissions](#permissions).
+The fine-grained [permissions](#permissions) that control who can change named events, saved funnels and app filters apply only on Enterprise and Cloud, where RBAC is available. In Open Source every user has full access. On Enterprise and Cloud, start a viewer from the **RUM Viewer** preset (read-only) and an editor from the **Product Analytics Editor** preset. A viewer can open every view and heatmap but cannot save anything. See [Permissions](#permissions).
 :::
 
 On this page:
@@ -46,7 +46,7 @@ On Enterprise and Cloud you control who can change named events and funnels with
 - **User identity**: Counting users, retention and the **Active users** strip need an id on the session. `setUser` gives an explicit identity (see [User Context](setup.md#user-context)). When you set none, the browser SDK still records an anonymous id by default (`trackAnonymousUser` is on unless you turn it off), and Product Analytics can count visitors by that id. The tiles then read **Visitors**, **Identified visitors** or **Active visitors** instead of users (see [How users are counted](#how-users-are-counted)). When no identity resolves at all, Product Analytics counts sessions only, and sessions stay available either way.
 - **App version**: To compare releases, set `version` (and `env`) in the SDK options. The **All versions** control and the **Version** breakdown read this field. See [RUM Setup](setup.md#rum-configuration).
 - **Sampling**: Only sessions the SDK keeps (`sessionSampleRate`) reach OpenObserve, so every count on these pages covers those sessions. An info icon next to the line under the page title says so. See [Custom Sampling](setup.md#custom-sampling).
-- **For heatmaps only**: Everything above for click tracking, plus recorded session replay. Turn on recording with `startSessionReplayRecording()` and a non-zero `sessionReplaySampleRate`, as described in [Session Replay](session-replay.md) and [RUM Setup](setup.md#session-replay). The replay has to come from a recent SDK that records the view a replay belongs to, in a `view_id` field of the `_sessionreplay` stream. No release note names the first SDK version that records it, so no minimum version number is published. To see which version you run, read `@openobserve/browser-rum` in your app's `package.json`, or run `npm ls @openobserve/browser-rum`. To see whether the stream has the field, open `_sessionreplay` in **Streams** and look for `view_id` in its schema. When the field is missing, the heatmap shows **Page snapshots need a newer RUM SDK. The session replay recorded here comes from an older SDK, so there is no screenshot to draw on.** Upgrade the SDK, record a new replay and the field appears once it is ingested. Your role also needs read access to the `_sessionreplay` stream (the **RUM Viewer** preset has it).
+- **For heatmaps only**: Everything above for click tracking, plus recorded session replay. Turn on recording with `startSessionReplayRecording()` and a non-zero `sessionReplaySampleRate`, as described in [Session Replay](session-replay.md) and [RUM Setup](setup.md#session-replay). The replay has to come from a recent SDK that records the view a replay belongs to, in a `view_id` field of the `_sessionreplay` stream. To see whether the stream has the field, open `_sessionreplay` in **Streams** and look for `view_id` in its schema. When the field is missing, the heatmap shows **Page snapshots need a newer RUM SDK. The session replay recorded here comes from an older SDK, so there is no screenshot to draw on.** Upgrade the SDK, record a new replay and the field appears once it is ingested. Your role also needs read access to the `_sessionreplay` stream (the **RUM Viewer** preset has it).
 
 ## Verify your setup
 
@@ -68,11 +68,9 @@ Bots, test accounts and your own team's traffic change the numbers you see. A bu
 
 ## Open Product Analytics
 
-Go to **Experience** > **Product Analytics**. The menu item is labeled **Product Analytics**, and the page title reads **Product analytics**. On Enterprise and Cloud an administrator can hide it with `O2_CUSTOM_HIDE_MENUS`: add `productAnalytics` to hide only Product Analytics, or `rum` to hide RUM and Product Analytics together. Open Source ignores this setting, so the menu item is always shown there.
+Go to **Experience** > **Product Analytics**. On Enterprise and Cloud an administrator can hide it with `O2_CUSTOM_HIDE_MENUS`: add `productAnalytics` to hide only Product Analytics, or `rum` to hide RUM and Product Analytics together. Open Source ignores this setting, so the menu item is always shown there.
 
 ![Product Analytics Overview tab with session, user and pages-per-session tiles, the Trends chart and the Pages table, shown for the past 6 hours](images/product-analytics-overview.png)
-
-The screenshots on this page use a short range (the past 6 hours, or the last few days) of sample data from a test app, so the counts are small. The default range in the app is the past 7 days.
 
 The controls above the tabs apply to every tab:
 
@@ -132,13 +130,13 @@ Finish [RUM Setup](setup.md) first, and check your data with [Verify your setup]
 
     The snippet points at a local instance over plain HTTP, so `site` carries the port and `insecureHTTP` is `true`, as in the [RUM Setup](setup.md#initialize-the-sdk) example. For an instance on HTTPS, use your own address (for example `openobserve.example.com:5080`) and leave `insecureHTTP` out or set it to `false`.
 
-    By default a click is named from the element's on-screen text. To name clicks from an attribute instead, add the `actionNameAttribute` option to the same `init` call, for example `actionNameAttribute: 'data-test-id'`, and put the attribute on the elements: `<button data-test-id="add-to-cart">Add to cart</button>` is then recorded as `add-to-cart`. [RUM Setup](setup.md#rum-configuration) does not list this option. See also [Where a click name comes from](#where-a-click-name-comes-from).
+    By default a click is named from the element's on-screen text. To name clicks from an attribute instead, add the `actionNameAttribute` option to the same `init` call, for example `actionNameAttribute: 'data-test-id'`, and put the attribute on the elements: `<button data-test-id="add-to-cart">Add to cart</button>` is then recorded as `add-to-cart`. See also [Where a click name comes from](#where-a-click-name-comes-from).
 
     Browse the shop and click **Add to cart** and **Place order** a few times. Wait about a minute for the SDK to send the events, then open **Product Analytics** > **Overview**, refresh, and confirm the **Clicks** table lists `Add to cart`.
 
 2. **Name the click.** Open the **Named events** tab, select **New event**, enter **Added to cart**, choose the **Click** rule type with **Is one of**, pick `Add to cart` from the list, and check the **Matched N sessions** line under the rules. Select **Create named event**. The event appears in the list. Create a second named event the same way: **Purchase completed**, with a **Page** rule that matches your order-confirmation page (for example `/checkout/success`) or a click rule on the confirm button. You need permission to create named events; on Enterprise and Cloud that is the Create permission in [Permissions](#permissions). See [Create a named event](#create-a-named-event).
 
-3. **Build the funnel.** Open **Funnels** and select **New funnel**. For step 1, if your app has different pages, pick your most common entry page from the list. In this example it is the `/products/:id` entry page. Select **Add step** and pick the named event **Added to cart**, then add the page `/checkout`, then the named event **Purchase completed**. With the sample data of the screenshot below (a range of its own, not the range of the compare example later on this page) you see four rows: 437 sessions, 252 (57.7 percent of the previous step), 141 (56.0 percent), 62 (44.0 percent), and an **Overall conversion** of 14.2 percent. Your numbers will differ.
+3. **Build the funnel.** Open **Funnels** and select **New funnel**. For step 1, if your app has different pages, pick your most common entry page from the list. In this example it is the `/products/:id` entry page. Select **Add step** and pick the named event **Added to cart**, then add the page `/checkout`, then the named event **Purchase completed**. With the sample data of the screenshot below you see four rows: 437 sessions, 252 (57.7 percent of the previous step), 141 (56.0 percent), 62 (44.0 percent), and an **Overall conversion** of 14.2 percent. Your numbers will differ.
 
     ![Funnel with four steps from a product page to a completed purchase, showing sessions, conversion and time per step](images/product-analytics-funnel.png)
 
@@ -148,7 +146,7 @@ Finish [RUM Setup](setup.md) first, and check your data with [Verify your setup]
 
 5. **Save it.** Select **Save**, enter **Checkout conversion** and select **Save**. The funnel now appears on the **Funnels** tab for everyone in the org who can open Product Analytics.
 
-6. **Watch it.** The **Alert** and **Add to dashboard** buttons sit in the toolbar at the top right of the funnel, next to **Recent** and **Save**. Select **Alert** to start an alert that fires when conversion drops below its current value. A confirmation dialog titled **Add alert** opens, with your app's funnel (for example `shop-web funnel`) under the title. It asks you nothing: it shows two notes, that the alert keeps a copy of the funnel's SQL, so later edits to the funnel or its named events do not change it, and that it uses the app's app filters as they are now, so re-create the alert after they change. Select **Continue to alert** (or **Cancel**) and the alert form opens with the `_rumdata` stream, the funnel's SQL and a period taken from your date range already filled in, ready for you to review and save. Select **Add to dashboard** to put the funnel on a dashboard panel. Its dialog asks for a folder, a dashboard and a tab, and the primary button is **Add**. See [Funnel controls](#funnel-controls) for the conditions.
+6. **Watch it.** The **Alert** and **Add to dashboard** buttons sit in the toolbar at the top right of the funnel, next to **Recent** and **Save**. Select **Alert** to start an alert that fires when conversion drops below its current value, then select **Continue to alert**. The alert form opens with the `_rumdata` stream, the funnel's SQL and a period taken from your date range already filled in, ready for you to review and save. The alert keeps a copy of the funnel's SQL and the app filters as they are now, so later edits to the funnel, its named events or the app filters don't change it: re-create the alert after such changes. Select **Add to dashboard** to put the funnel on a dashboard panel in the folder, dashboard and tab you choose. See [Funnel controls](#funnel-controls) for the conditions.
 
 If a step shows zero, see [A step or named event shows zero](#a-step-or-named-event-shows-zero).
 
@@ -198,7 +196,7 @@ Open the **Named events** tab to see the events of the selected app, with their 
 
 4. Optionally set **On page** to match only when the click or error happens on one page.
 5. Select **Add rule** to add alternatives. An event can have up to 10 rules.
-6. Check the line under the rules, for example **Matched 135 sessions in range**. It counts the sessions the definition matched in the last 7 days up to now, whatever date range is picked on the page, so use it as a sanity check, not as the count for your range. A referrer or error rule shows no count when the app's data has no referrer or error message column yet. When a **URL parameter** rule matches nothing in those 7 days, the line reads **No view in the past 7 days carries this parameter** and an **Open in Logs** link next to it opens `_rumdata` in Logs with the same condition, so you can read the raw URLs. That link appears only for URL-parameter rules, never for click, page or error rules, and it is locked when Logs is not available to you.
+6. Check the line under the rules, for example **Matched 135 sessions in range**. It counts the sessions the definition matched in the last 7 days up to now, whatever date range is picked on the page, so use it as a sanity check, not as the count for your range. A referrer or error rule shows no count when the app's data has no referrer or error message column yet. When a **URL parameter** rule matches nothing in those 7 days, the line reads **No view in the past 7 days carries this parameter** and an **Open in Logs** link next to it opens `_rumdata` in Logs with the same condition, so you can read the raw URLs.
 7. Select **Create named event**.
 
 ![Named event editor with the Added to cart event defined as a click rule and the matched-sessions preview](images/product-analytics-named-event-editor.png)
@@ -268,7 +266,7 @@ Switch **View as** to **Trend**. Choose the pair of steps to chart in **Conversi
 
 ![Funnel Trend view with conversion from the first step to the last step per day, with the date range and time zone under the chart](images/product-analytics-funnel-trend.png)
 
-The line under the chart shows the date range and the time zone the days are cut in, which is the time zone currently set in the app (UTC when none is set). The screenshot shows `America/Sao_Paulo` because that was the time zone set when it was taken.
+The line under the chart shows the date range and the time zone the days are cut in, which is the time zone currently set in the app (UTC when none is set).
 
 #### Compare to an earlier period
 
@@ -307,13 +305,9 @@ The **Paths** tab shows what people did after, or before, a starting point. It a
 6. Read the **Top paths** table under the diagram. It lists each full path, most common first, with its sessions and its **Share of anchor**, the part of the anchor sessions that took it. The caption says how many sessions reached the anchor.
 7. Select a path to open its sessions in a side panel, and from there a replay. Select **Build funnel from this path** to turn the path into the steps of a new funnel.
 
-For example, anchored on **Added to cart** and looking at the **next** 3 steps, a result such as `/checkout` > `Place order` > `/checkout/success` with a **Share of anchor** of 31% would mean that 31 percent of the sessions that added to cart went on to place an order in those three steps. The numbers in this example are made up to show the layout, not taken from a run.
+For example, anchored on **Added to cart** and looking at the **next** 3 steps, a result such as `/checkout` > `Place order` > `/checkout/success` with a **Share of anchor** of 31% would mean that 31 percent of the sessions that added to cart went on to place an order in those three steps.
 
 Pages you hide with app filters drop out of paths, and a footnote lists them. If the anchor itself is a hidden page, the tab says so and asks you to pick another.
-
-:::note
-**Paths** was not run in the test app while this page was written: the tab opened and listed the named events as anchors, but no result loaded in that environment. The steps above are described from the product code.
-:::
 
 ### Retention
 
@@ -341,7 +335,7 @@ Check the heatmap prerequisites in [Before you start](#before-you-start). In sho
 
 1. Open the **Heatmaps** tab. The page picker lists the pages with clicks in the range, by number of clicks and sessions. Choose one, or search by URL.
 2. Choose a **Device type** (the buttons next to the page picker): **All**, **Desktop**, **Tablet** or **Phone**. Devices are told apart by the viewport width recorded with each click: under 768 pixels is a phone, 768 to 1,023 is a tablet, and 1,024 or more is a desktop. Clicks with no width are counted under **All** only.
-3. Read the totals above the picture: **Clicks**, **Sessions** and **Frustrated clicks**. A frustrated click is one flagged by the SDK as a rage click (rapid repeated clicks on the same element; in the current browser SDK source, three clicks within one second and within 100 pixels of each other, with no text selection or scrolling in between), a dead click (the click produced no response) or an error click (the click triggered a JavaScript error).
+3. Read the totals above the picture: **Clicks**, **Sessions** and **Frustrated clicks**. A frustrated click is one flagged by the SDK as a rage click (rapid repeated clicks on the same element), a dead click (the click produced no response) or an error click (the click triggered a JavaScript error).
 4. Pick an **Overlay**:
 
     | Overlay | What it draws |
@@ -363,7 +357,7 @@ The panel next to the picture lists each element by its CSS selector and click n
 - **Possibly never clicked** lists buttons, links and inputs on the snapshot that received no clicks. It is available when at least 90 percent of the clicks can be placed on the snapshot.
 - A note such as **Top 50 pages and 500 elements by clicks** appears when a list is cut off, and **N of M elements drawn** says how many were placed.
 
-You can also open a heatmap from a session. On a session row of the **Sessions** list the control is an icon-only button, and its tooltip reads **Opens the heatmap for the page this session started on**. In the session viewer header it is a **View heatmap** button with text. Both open the heatmap for the page that session started on. See [Session Tracking](sessions.md).
+You can also open a heatmap from a session: use the heatmap icon on a session row of the **Sessions** list, or **View heatmap** in the session viewer header. Both open the heatmap for the page that session started on. See [Session Tracking](sessions.md).
 
 ## Evaluate and check results
 
@@ -422,7 +416,7 @@ Each row is a cohort, the people who first showed the start event in that day, w
 
 For example, a row for a Monday cohort of 200 users with 30 percent in **Day 1** means 60 of them were active on Tuesday under **On**. Under **On or after**, **Day 1** counts users active on Tuesday or any later day in the range, so it is never lower than **On**. For week-4 retention, set **Per** to **week** and read the **Week 4** column. Hatched cells are periods still running and are left out of the **All cohorts, weighted** row. A cohort is the first period in the range with the start event, so people who were active before the range count in their first period here. Turn on **New users only** to keep them out.
 
-A small sample grid shows the arithmetic. It is made up to show how the cells are worked out, not taken from a run. A Monday cohort of 200 users, with **Per** set to **day**:
+A small sample grid shows the arithmetic. A Monday cohort of 200 users, with **Per** set to **day**:
 
 | Column | Users active (**On**) | **On** | Users active that day or later (**On or after**) | **On or after** |
 |---|---|---|---|---|
@@ -575,20 +569,9 @@ The message **Results may be incomplete for this range. Narrow the range for com
     - **Compare** scans the earlier period as well, so it roughly doubles the data read, which is why it stops at 31 days.
     - A **dashboard panel** built from a funnel runs its own query each time the dashboard loads or refreshes, so ten panels are ten queries.
 
-    As a starting point, work on 7 days, which is also the default, and widen the range only when you need more history or more sessions for a stable rate. Narrow it again if a funnel is slow. To see how much search load Product Analytics causes, look at the search usage records for `_rumdata`: the app sends these searches with the search type `rum`, which the usage record keeps in its `search_type` field, so they can be told apart from searches run in Logs (`ui`). This comes from the product code and was not checked in a live usage report.
+    As a starting point, work on 7 days, which is also the default, and widen the range only when you need more history or more sessions for a stable rate. Narrow it again if a funnel is slow. To see how much search load Product Analytics causes, look at the search usage records for `_rumdata`: the app sends these searches with the search type `rum`, which the usage record keeps in its `search_type` field, so they can be told apart from searches run in Logs (`ui`).
 - **Editing together.** If two people edit the same named event or funnel, the second save sees a version conflict and offers **Reload** or **Overwrite**.
-- **Several regions.** In a super cluster, named events, saved funnels and app filters are replicated to the other regions. A replicated change that is not newer than what a region holds is ignored, and when two regions create the same name, one is renamed. This is described from the product code and was not run in a multi-region setup.
-
-The screenshots on this page come from sample data in a test app, covering the Overview, the named event editor, funnel steps, breakdown, trend, compare, saved funnels, app filters and heatmap. These parts were **not run in the app** and are described from the product code:
-
-- **Paths**: the tab opened, but no result loaded in the test environment.
-- **Retention**: the options, the grid and the cohort rules.
-- **Comparing several apps** with the **App** picker.
-- **The 7-day window** of the **Matched N sessions** line in the named event editor. The screenshot shows the line, and the window comes from the code.
-- **The Why N? breakdown** of how the first-step count was reached.
-- Also the heatmap overlay hover behavior, the 90 percent rule for **Possibly never clicked**, the stale-version dialog, the per-list read-only states, the multi-region behavior and the hand-computed intervals in the examples.
-
-If you see a difference, please report it.
+- **Several regions.** In a super cluster, named events, saved funnels and app filters are replicated to the other regions. A replicated change that is not newer than what a region holds is ignored, and when two regions create the same name, one is renamed.
 
 ## FAQ
 
@@ -610,24 +593,22 @@ If you see a difference, please report it.
 
 ## API reference
 
-Named events and saved funnels can be managed over the REST API under `/api/{org_id}/rum/analytics`, and the app filters can be read. Saving app filters (`PUT /settings`) is used by the app and is not part of the supported public API. Calls take the RUM application name in an `app` query parameter (1 to 256 characters). Send JSON with a `Content-Type: application/json` header and your usual API credentials. On Enterprise and Cloud the [permissions](#permissions) apply to each call: reads need read access to `_rumdata`, a `POST` needs **Create**, a `PUT` needs **Update** and a `DELETE` needs **Delete**.
+Named events and saved funnels can be managed over the REST API under `/api/{org_id}/rum/analytics`, and the app filters can be read. Calls take the RUM application name in an `app` query parameter (1 to 256 characters). Send JSON with a `Content-Type: application/json` header and your usual API credentials. On Enterprise and Cloud the [permissions](#permissions) apply to each call: reads need read access to `_rumdata`, a `POST` needs **Create**, a `PUT` needs **Update** and a `DELETE` needs **Delete**.
 
 | Method and path | What it does |
 |---|---|
 | `GET` and `POST /named_events` | List or create the named events of an app. |
 | `GET`, `PUT` and `DELETE /named_events/{id}` | Read, update or delete one event. A delete of an event that saved funnels use is refused with `event_in_use` unless you add `force=true`. |
 | `GET /named_events/{id}/funnels` | List the saved funnels that use an event. |
-| `GET /named_events/deleted_names?ids=id1,id2` | Look up the last known names of deleted events, for up to 100 comma-separated ids. The app uses it to show the old name of a deleted event in dashboard panels built from a funnel. It takes no `app` parameter. An id that was never deleted is left out. |
 | `GET` and `POST /funnels` | List or create saved funnels. |
 | `GET`, `PUT` and `DELETE /funnels/{id}` | Read, update or delete one funnel. |
-| `GET /settings` | Read the app filters of an app. It returns the built-in default when nothing is saved. |
-| `PUT /settings` | Save the app filters of an app. The app uses it, but it is not part of the supported public API and is left out of the published API reference, so it can change without notice. |
+| `GET /settings` | Read the app filters of an app. It returns the built-in default when nothing is saved. App filters are saved from the UI. |
 
-An update (`PUT`) of a named event or a funnel carries the `version` you read, and a stale version is rejected with `version_conflict` and the current row, so two people never overwrite each other silently. A create (`POST`) sends no `version`. The app filters `PUT /settings` always carries `version`, and a first save uses `0`.
+An update (`PUT`) of a named event or a funnel carries the `version` you read, and a stale version is rejected with `version_conflict` and the current row, so two people never overwrite each other silently. A create (`POST`) sends no `version`.
 
 ### Request bodies
 
-The shapes below come from the request structures in the product code. They reject unknown fields.
+Request bodies reject unknown fields.
 
 Create a named event with `POST /named_events?app=shop-web`. An update (`PUT`) takes the same body plus `version`. A rule has a type `t` of `view`, `action` or `error`.
 
@@ -668,20 +649,6 @@ Save a funnel with `POST /funnels?app=shop-web`. An update takes the same body p
 - Optional `def` fields: `b` (breakdown) with `bs` (the step it is read from), `x` (exclusion steps) and `f` (filters on all steps).
 - `sql` is the snapshot of the funnel SQL that the app compiles when you save, up to 65,536 bytes. The server stores it and never runs it, so building one by hand is rarely useful. Copy it from a funnel you read with `GET`.
 - A funnel that uses a named event that does not exist is refused with `unknown_event`.
-
-Save app filters with `PUT /settings?app=shop-web`. This shape is what the app sends. The endpoint is not part of the supported public API, so do not build integrations on it:
-
-```json
-{
-  "bots": true,
-  "sessions": [{ "field": "geo_info_country", "op": "in", "values": ["XX"] }],
-  "pages": [{ "op": "prefix", "value": "/internal" }],
-  "version": 0
-}
-```
-
-- `field` is one of `user_agent_user_agent_family`, `user_agent_os_family`, `user_agent_device_family`, `geo_info_country`, `geo_info_city`, `usr_id`, `usr_email`, `usr_anonymous_id`, `env` or `version`.
-- A session rule `op` is `eq`, `in`, `prefix`, `suffix`, `contains` or `regex`. A page rule `op` is `eq`, `prefix` or `regex`.
 
 Errors come back as JSON with a `code` such as `invalid_app`, `not_found`, `duplicate_name`, `limit_reached`, `version_conflict`, `event_in_use` or `unknown_event`, and a `message`.
 

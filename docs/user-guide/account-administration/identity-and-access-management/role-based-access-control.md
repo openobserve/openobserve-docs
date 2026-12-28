@@ -128,7 +128,7 @@ Product Analytics has one module of its own in the custom role editor, **RUM Pro
 | Open Product Analytics and view named events, saved funnels and app filters | Read access to the `_rumdata` stream. |
 | Open a heatmap with its page picture | Read access to the `_rumdata` and `_sessionreplay` streams. The **RUM Viewer** preset includes both. Without `_sessionreplay` the clicks are ranked but the page picture is missing. |
 | Create a named event or a saved funnel | **Create** on the **RUM Product Analytics** module, for the whole organization. |
-| Edit or rename a named event or a saved funnel, and save app filters | **Update** on the module. App filters are saved with a `PUT`, so they need **Update** only. |
+| Edit or rename a named event or a saved funnel, and save app filters | **Update** on the module. |
 | Delete a named event or a saved funnel | **Delete** on the module. |
 
 The module has no **List** or **Get** permission, because reading these definitions is checked against the `_rumdata` stream instead. The module permission applies to the organization as a whole, not to a single named event or funnel.

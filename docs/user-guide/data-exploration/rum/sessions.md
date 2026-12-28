@@ -64,7 +64,7 @@ See [Session Replay](./session-replay.md) for more details.
 
 #### View Heatmap Button
 
-Sessions that have a replay also show an icon-only button on their row, with the tooltip **Opens the heatmap for the page this session started on** (its accessible name is **View heatmap**). It opens the click heatmap of the page the session started on, so you can see where all users click on that page, not only this session. The session viewer header has the same action as a **View heatmap** button with text. Heatmaps are part of [Product Analytics](./product-analytics.md#heatmaps), which is available in every edition.
+Sessions that have a replay also show an icon-only button on their row, with the tooltip **Opens the heatmap for the page this session started on**. It opens the click heatmap of the page the session started on, so you can see where all users click on that page, not only this session. The session viewer header has the same action as a **View heatmap** button with text. Heatmaps are part of [Product Analytics](./product-analytics.md#heatmaps), which is available in every edition.
 
 ## Session Details View
 
