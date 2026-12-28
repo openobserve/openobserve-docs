@@ -133,6 +133,16 @@ A create from a file that still holds the placeholder is refused: put the real v
 
 The operator never fills placeholders in: it refuses a spec or Secret that still holds `REDACTED_BY_O2_EXPORT` with reason `UnresolvedCredentials`. Replace them before you apply an exported file with `kubectl`. See [Operator security](../o2-k8s-operator/security.md#exported-placeholders-are-refused).
 
+### Query validation
+
+Since CLI v2.5.0, `o2 apply` and `o2 diff` check Alert and SLO queries (SQL, PromQL and time-slice PromQL) with OpenObserve's parse-only checks before any write, as the operator's webhook does:
+
+- **A query OpenObserve reports invalid** is refused under its field path (`spec.queryCondition.sql: <message>`); `apply` writes nothing for that document and `diff` exits 2.
+- **A blank query** that is present is refused; a query a raw file leaves out is not.
+- **When the check cannot get an answer** (an outage, a 5xx, a 403 or 404, or a stream with no data yet), the CLI warns and continues. After a document's first check gets no answer, the rest of the run is not checked.
+- **Not checked again:** unchanged queries, documents `diff` reports as unchanged, and runs in `--read-only` mode, which warn.
+- **Copying alerts to another organization:** an alert whose SQL names a stream that organization lacks is refused. Pass `--skip-query-validation` to apply it anyway.
+
 ### DryRun documents
 
 A CRD document with `spec.managementPolicy: DryRun` (operator v2.4.0 and CLI v2.4.0 and later) is planned but never written by `o2 apply`: apply prints that document's plan, marked `(managementPolicy DryRun, nothing written)`, and still applies the other documents. A DryRun `IncidentIntegration` is not read, because listing integrations creates the organization's default one. `o2 diff` never compares the field. A `null`, empty or misspelled `managementPolicy` stops the run before any request.

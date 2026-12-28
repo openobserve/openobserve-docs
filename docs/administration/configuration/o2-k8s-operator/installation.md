@@ -100,7 +100,7 @@ kubectl -n o2operator logs deployment/o2-k8s-operator
 Each operator release on GitHub attaches `install.yaml` (everything) and `crds.yaml` (CRDs only), with the operator image set to that release's tag. `install.yaml` includes a cert-manager `Issuer` and `Certificate`, so install [cert-manager](https://cert-manager.io) first.
 
 ```bash
-kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.4.0/install.yaml
+kubectl apply -f https://github.com/openobserve/o2-k8s-operator/releases/download/v2.5.0/install.yaml
 kubectl -n o2operator patch configmap openobserve-operator-config --type merge \
   -p '{"data":{"O2_ALLOWED_ENDPOINTS":"https://openobserve.example.com"}}'
 kubectl -n o2operator rollout restart deployment/openobserve-operator
@@ -126,6 +126,11 @@ kubectl -n o2operator rollout status deployment -l app.kubernetes.io/instance=o2
 - The image follows the chart's `appVersion` unless you set `image.tag` or `image.digest`, so upgrading the chart upgrades the operator.
 - The CRDs are upgraded in the same step (`crds.install=true`).
 - Chart versions that need a manual step are listed in the chart repository's [UPGRADING.md](https://github.com/openobserve/openobserve-helm-chart/blob/main/UPGRADING.md).
+
+:::warning[Operator v2.5.0 and chart 0.6.0]
+- **Live status and `Healthy` need the chart 0.6.0 CRDs.** An older CRD drops the new status fields. Upgrade with `helm repo update` and `helm upgrade ... --version 0.6.0`, and move a pinned `image.tag` to `v2.5.0` in the same step.
+- **Query validation can refuse a query OpenObserve accepted before.** The server used to check only the SQL syntax when an alert was created, so an alert whose SQL names a missing stream or column was stored and never evaluated. Such a change is now refused. To admit queries as before, set `webhook.validateQueries: false`. See [Live status and query validation](o2-operator-features.md#live-status-and-query-validation).
+:::
 
 :::warning[Operator v2.4.0 and chart 0.5.0]
 - **`managementPolicy: DryRun` needs both operator v2.4.0 and the chart 0.5.0 CRDs.** With only one of them a DryRun resource is written as if it were `Enforce`: an older operator ignores the field, and an older CRD drops it. Upgrade with `helm repo update` and `helm upgrade ... --version 0.5.0`, and if you pin `image.tag`, move it to `v2.4.0` in the same step. See [Preview changes with DryRun](o2-operator-features.md#preview-changes-with-dryrun).
