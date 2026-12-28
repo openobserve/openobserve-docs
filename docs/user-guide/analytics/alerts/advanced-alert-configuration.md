@@ -15,7 +15,7 @@ For scheduled alerts, you can define a **warning** threshold in addition to the 
 
 ### Count-based alerts
 
-In count-based alerts (the default "total events" mode), click **Add warning** to add an optional **Warning if** threshold below the **Critical if** threshold. The operator is shared between warning and critical — the warning value must be strictly less severe than the critical value:
+In count-based alerts (the default "total events" mode), open **When should we alert you? > Optional Settings** and add a **Warning Level** next to **Alert when**. The **Warning Level** value sits below the critical value you typed in **Alert when**, and the operator is shared between them — the warning value must be strictly less severe than the critical value. Older versions of the form called these **Critical if** and **Warning if**, with an **Add warning** button:
 
 - For `>=` / `>`: warning must be **smaller** (e.g. critical=100, warning=50)
 - For `<=` / `<`: warning must be **larger** (e.g. critical=10, warning=25)
@@ -23,35 +23,47 @@ In count-based alerts (the default "total events" mode), click **Add warning** t
 
 When the evaluation exceeds the critical threshold, the alert fires at `critical`. When it crosses only the warning threshold, it fires at `warning`. The alert's `notify_on_warning` field controls whether a warning-level match sends a notification. It defaults to `true`, and the form has no control for it. Set it to `false` through the API. **Edit Alert JSON** also works, but the next save from the alert form drops the field, so warnings notify again. When it is `false`, warnings still update state and appear in the UI but do not page anyone.
 
-![Count alert with Critical if >= 5 and Warning if >= 2](images/alerts-4-0-1-v2.png)
+![When should we alert you with Warning Level set to at least 10 and the critical value at least 20](images/add-alert-when-to-alert-v1.png)
+
+### Send warnings to their own destinations
+
+By default every level notifies the alert's **Destination**. To send warning-level firings somewhere else, such as a chat channel while critical pages the on-call rotation, add **Warning destinations** under **Who should hear about it? > Optional Settings** (scheduled alerts only).
+
+- A warning-level firing goes to **Warning destinations** when the list has any, and to **Destination** when it is empty.
+- A critical firing always goes to **Destination**.
+- An alert that was at warning and then reached critical may have notified both lists, so follow-ups that update earlier messages, such as the **Recovered** reply on a Slack app destination, look at both.
+- Each name must be an existing destination. Saving an unknown name fails with `Alert destination <name> not found`.
+- In the API the field is `warning_destinations`, a list of destination names. A real-time alert has no warning level, so leave it empty there.
+
+To see it work before you save, run **Test it**. It does not look at destinations, so it cannot show which list a firing would reach: it counts the notifications that **Notify At Most Every** allows (`sent 5 notifications`) and the firings it held back (`N more firings were held`). **Send Real Test Message** posts one `[TEST]` message to **Destination** only, never to **Warning destinations**. See [Create your first alert](create-your-first-alert.md#step-5-add-a-warning-level-a-destination-and-a-runbook).
 
 ### Aggregation alerts
 
-Aggregation alerts (measure mode with avg, sum, min, max, etc.) take the same optional **Warning if** threshold through **Add warning**. The **Critical if** value remains the critical threshold; the warning value must be strictly less severe and shares the same operator and column.
+Aggregation alerts (the **Percentile** starter, or a **Watch** row with avg, sum, min, max and so on) take the same optional **Warning Level**, set under **When should we alert you? > Optional Settings**. The **Alert when** value remains the critical threshold; the warning value must be strictly less severe and shares the same operator and field. Older versions of the form called these rows **Critical if** and **Warning if**, and the button **Add warning**.
 
 The SQL `HAVING` clause widens to admit the warning band, then OpenObserve classifies each group in Rust so the two bands stay independent. A group at warning does not inflate the critical count.
 
-The **Having groups** count in the **Conditions** section also accepts an optional warning count — for example, "critical when at least 5 groups cross the critical value, warning when at least 2 groups cross the warning value."
+With **How Many Alerts** set to **One alert**, the row `when at least N of these groups match` (called **Having groups** in older versions) sets how many groups must cross the threshold. It also accepts an optional warning count — for example, "critical when at least 5 groups cross the critical value, warning when at least 2 groups cross the warning value."
 
-![Aggregation alert: avg of took with Critical if >= 2000, Warning if >= 1500, Group by service_name and Having groups >= 2](images/alerts-4-0-2-v2.png)
+![Aggregation alert in the earlier form: avg of took with Critical if >= 2000, Warning if >= 1500, Group by service_name and Having groups >= 2. In the current form these are Alert when, Warning Level, Per and the groups row](images/alerts-4-0-2-v2.png)
 
 ### PromQL alerts
 
-PromQL alerts take the same optional **Warning if** threshold through **Add warning**. The operator is shared. The PromQL expression widens to evaluate at the less severe threshold, then each series is re-classified against both bands in Rust. Under **Alert aggregation**, choose **Multi alert (per series)** (`promql_multi_alert`) to evaluate each series independently, using the series' full label set as the group key — the PromQL counterpart to aggregation multi-alerts.
+PromQL alerts (choose **Write PromQL** under **What to know** on a metrics stream) take the same optional **Warning Level**. The operator is shared. The PromQL expression widens to evaluate at the less severe threshold, then each series is re-classified against both bands in Rust. Under **How Many Alerts**, choose one alert per series (`promql_multi_alert`) to evaluate each series independently, using the series' full label set as the group key — the PromQL counterpart to aggregation multi-alerts.
 
-![PromQL alert with Critical if >= 0.8, Warning if >= 0.5 and Alert aggregation set to Multi alert (per series)](images/alerts-4-0-3-v2.png)
+![PromQL alert in the earlier form with Critical if >= 0.8, Warning if >= 0.5 and Alert aggregation set to Multi alert (per series)](images/alerts-4-0-3-v2.png)
 
 ## Multi-alerts (per-group evaluation)
 
-When an aggregation alert uses **Group by**, you can opt into per-group evaluation by choosing **Multi alert** under **Alert aggregation**. Each unique group-by combination gets its own level, state row, and notification path, instead of the alert collapsing every group into a single verdict. **SQL** query-type alerts support the same per-group evaluation, deriving their groups from the query's own `GROUP BY` clause (see [SQL multi-alerts](#sql-multi-alerts) below).
+When an aggregation alert uses **Per** (called **Group by** in older versions), you can opt into per-group evaluation by setting **How Many Alerts** to **One per** the grouped field (called **Multi alert** under **Alert aggregation** in older versions). Each unique group-by combination gets its own level, state row, and notification path, instead of the alert collapsing every group into a single verdict. **SQL** query-type alerts support the same per-group evaluation, deriving their groups from the query's own `GROUP BY` clause (see [SQL multi-alerts](#sql-multi-alerts) below).
 
 ### Enabling multi-alert
 
-Once **Group by** has at least one field, the **Alert aggregation** choice appears with **Simple alert** and **Multi alert**. Choose **Multi alert**. The operator must be orderable (`>=`, `>`, `<=`, `<` — not `=` or `!=`).
+Once **Per** has at least one field, **How Many Alerts** appears in **When should we alert you?** with **One alert** and **One per <field>**. Choose **One per <field>**. Older versions called these **Simple alert** and **Multi alert** under **Alert aggregation**. The operator must be orderable (`>=`, `>`, `<=`, `<` — not `=` or `!=`).
 
 When enabled, the alert evaluates the condition per group. Each group's aggregate value is classified against critical and warning thresholds independently, and each group alerts, recovers, and notifies on its own.
 
-![Aggregation alert grouped by service_name with Alert aggregation set to Multi alert](images/alerts-4-0-4-v2.png)
+![Aggregation alert in the earlier form grouped by service_name with Alert aggregation set to Multi alert](images/alerts-4-0-4-v2.png)
 
 ### Group state and lifecycle
 
@@ -59,7 +71,7 @@ When a group's level changes (e.g. from `ok` to `critical`), OpenObserve records
 
 Groups that disappear from evaluation results do not immediately resolve. A group must be unseen for `K` times the alert's evaluation frequency (`ZO_ALERT_GROUP_DISAPPEARANCE_K`, default 3) before it is resolved to `ok`. After resolution, the state row is retained for a grace period (`ZO_ALERT_GROUP_REAP_GRACE_SECS`, default 3600 seconds) and then deleted. Transition history is kept regardless.
 
-With **Notify on recovery** turned on in the **Settings** section, each group sends its own resolved message when it recovers, while other groups keep firing. A group recovers when its value clears the threshold or when it disappears as described above, and **Keep firing for** applies per group. In the recovery template, `{recovery_reason}` is `cleared` or `disappeared`, and `{group.*}` variables name the group.
+With **Recovery message** turned on in **Who should hear about it? > Optional Settings** (**Notify on recovery** in older versions), each group sends its own resolved message when it recovers, while other groups keep firing. A group recovers when its value clears the threshold or when it disappears as described above, and **Keep firing for** applies per group. In the recovery template, `{recovery_reason}` is `cleared` or `disappeared`, and `{group.*}` variables name the group.
 
 ![Groups table of a multi-alert with each group's level, group value, since, last outcome and last notified level](images/alerts-4-0-5-v2.png)
 
@@ -73,23 +85,23 @@ From a group row, open its history and switch between the **Evaluations** and **
 
 ### SQL multi-alerts
 
-**SQL** query-type alerts can opt into per-group evaluation too. Unlike the builder — where you pick the **Group by** fields yourself — a SQL multi-alert derives its groups from the query's own `GROUP BY` clause, and compares a single aggregate value column from the query's output.
+**SQL** query-type alerts can opt into per-group evaluation too. Unlike the builder — where you pick the **Per** fields yourself — a SQL multi-alert derives its groups from the query's own `GROUP BY` clause, and compares a single aggregate value column from the query's output.
 
 #### Enabling SQL multi-alert
 
-In SQL mode, the **Alert aggregation** choice always appears above the condition row. Leave it on **Simple alert** to alert on the total number of returned rows (**Alert if No. of events**), or switch to **Multi alert** to classify each group independently.
+In SQL mode, **How Many Alerts** always appears. Leave it on **One alert** to alert on the number of returned rows (**Alert when** `at least N rows`), or switch to **One per row** to classify each group independently. Older versions called these **Simple alert** and **Multi alert** and labelled the row **Alert if No. of events**.
 
-When you choose **Multi alert**, the condition row becomes **Alert if [column]**:
+When you choose **One per row**, the condition row compares one column of the query's output:
 
 - **Column**: a dropdown listing the query's resolved output columns (the columns your SQL actually projects). Select the aggregate value column the alert should compare.
-- **Critical if**: the operator and threshold applied to that column.
-- **Warning if** (optional): a less-severe threshold that shares the critical operator.
+- **Alert when** (**Critical if** in older versions): the operator and threshold applied to that column.
+- **Warning Level** (optional; **Warning if** in older versions): a less-severe threshold that shares the critical operator.
 
 ![SQL multi-alert condition row with value column dropdown and threshold](images/sql-multi-alert-1.png)
 
 #### Grouping and validation
 
-A SQL multi-alert does not expose a **Group by** picker — the groups are the fields in your query's `GROUP BY` clause. On save, OpenObserve verifies that:
+A SQL multi-alert does not expose a **Per** picker — the groups are the fields in your query's `GROUP BY` clause. On save, OpenObserve verifies that:
 
 - the query has at least one `GROUP BY` field;
 - every group-by field is present in the projections, without an alias; and
@@ -109,7 +121,7 @@ As with builder multi-alerts, the group-count gate is pinned to **at least 1 gro
 
 ## Alert priority
 
-Assign a **Priority** (P1 through P5, P1 = most urgent) to any scheduled, real-time, or anomaly detection alert. Priority is display-and-propagation metadata — it does not influence evaluation, silence, delivery, or incident severity.
+Assign a **Priority** (P1 through P5, P1 = most urgent) to any scheduled, real-time, or anomaly detection alert. Priority does not influence evaluation, silence, or incident severity. With On-call, it selects which escalation ladder pages the team (P1 to P3 page, P4 and P5 do not, and an alert with no priority pages as P2).
 
 ### Setting priority
 
@@ -131,13 +143,13 @@ The list API can also filter by priority (OR semantics — `?priority=1&priority
 
 ### Adding tags
 
-On the alert form's **Advanced** tab, add one or more **Tags**. Tags are case-normalized automatically — `PROD` and `prod` resolve to the same tag. Invalid characters are rejected at save time with a validation error.
+On the alert form's **Advanced** tab, under **Organize**, type a tag in **Tags** and press Enter. Add as many as you need, up to 64. Tags are case-normalized automatically — `PROD` and `prod` resolve to the same tag. Invalid characters are rejected at save time with a validation error.
 
 ![Tags input on the Advanced tab with two tags and a third being typed](images/alerts-4-0-9-v2.png)
 
 ### Filtering by tags
 
-On the alerts list, the **Tags** column shows each alert's tags. The list API accepts `?tags=prod,service:checkout` to return only alerts that carry **every** listed tag (AND semantics). An invalid tag token is retained rather than silently dropped — a request for a tag that no alert carries returns an empty result, not every alert.
+On the alerts list, the **Tags** column shows each alert's tags, and the **Filter by tag** box above the table keeps only the alerts that carry all the tags you pick. See [The alerts list](alerts-list.md#filter-by-tag). The list API accepts `?tags=prod,service:checkout` to return only alerts that carry **every** listed tag (AND semantics). An invalid tag token is retained rather than silently dropped — a request for a tag that no alert carries returns an empty result, not every alert.
 
 ### Tags facet
 
@@ -147,22 +159,20 @@ The tags facet endpoint (`GET /v2/{org}/alerts/tags`) returns distinct tags with
 
 ## Pending period (hold before firing)
 
-The **Hold for** setting adds a pending period to scheduled and composite alerts. When a condition first matches, the alert does not fire immediately. Instead it enters a **pending** state, and the condition must keep matching for the configured period before the alert transitions to **firing** and sends a notification.
+The **Must Last** setting (named **Hold for** in earlier versions and on the alert's **Configuration** tab) adds a pending period to scheduled and composite alerts. When a condition first matches, the alert does not fire immediately. Instead it enters a **pending** state, and the condition must keep matching for the configured period before the alert transitions to **firing** and sends a notification.
 
 This prevents flapping: a condition that trips on one bad interval and then recovers never pages anyone, because the alert only fires after the condition has held for the full pending period.
 
 ### Configure the pending period
 
-In the **Settings** section of the alert form (on the **Alert Rules** tab for scheduled alerts), set **Hold for** to a number and pick a unit, **Minutes** or **Hours**:
+In **When should we alert you?** on the **Alert Rules** tab, expand **Optional Settings** and set **Must Last** to a number of minutes or hours (the form reads `at least [Off] minutes`):
 
-- Leave it blank or `0` to fire immediately (the default).
+- Leave it **Off**, blank or `0` to fire immediately (the default).
 - A value greater than `0` means the condition must hold that long before the alert fires.
 
-The tooltip on the info icon next to the label reads: *"Wait this long before firing, so a condition has to hold rather than trip on one bad interval."*
+The help text under **Must Last** reads: *"Fires only if the condition still holds on every check for this long."* **Would Have Fired** and **Test it** both honour it: a window that matched but not for long enough is reported as `It matched in N checks, but never for as long as Must last.`
 
-![Settings section of the alert form with Hold for set to 3 Minutes](images/alert-pending-period-hold-for.png)
-
-For scheduled alerts, if the pending period is not a multiple of **Check every**, OpenObserve shows a warning that the alert may wait up to one extra evaluation interval before firing. This is only a hint; it does not block saving.
+For scheduled alerts, if the pending period is not a multiple of **Check Every**, OpenObserve shows a warning that the alert may wait up to one extra evaluation interval before firing. This is only a hint; it does not block saving.
 
 In the API, the value is the alert's `pending_period_sec` field, in seconds.
 
@@ -176,11 +186,8 @@ When a condition matches and the pending period has not yet elapsed:
 
 ### Where the pending period appears
 
-- **Alert form summary**: the summary panel in the alert form adds a **Hold for** line (for example "Hold for: 10 minutes before firing"), and the plain-English sentence ends with ", after holding for 10 minutes". A value of `0` reads as "Fires immediately".
-- **Alert detail page**: the **Configuration** tab lists **Hold for** next to **Check every** and the cooldown period.
-
-![Alert form summary ending in after holding for 3 minutes, with a Hold for: 3 minutes before firing line](images/alert-pending-period-summary.png)
-
+- **Would Have Fired and Test it**: a check that matched but not for as long as **Must Last** is reported as held back, for example `It matched, but never for as long as Must last, so Must last held every match back.`
+- **Alert detail page**: the **Configuration** tab lists **Hold for** next to **Check every** and the cooldown period (**Notify At Most Every** in the form).
 - **Alert history**: on the alert's detail page, the **Alert History** tab marks each pending evaluation with a blue **Pending** status. In the example below, the condition matched for three minutes of **Pending** evaluations before the alert started **Firing**. Alert history timelines also count pending evaluations in their own blue **Pending** bucket, separate from firing, OK, error, and skipped evaluations.
 
 ![Alert History tab with four Pending evaluations followed by Firing evaluations once the 3-minute hold elapsed](images/alert-pending-period-history.png)
