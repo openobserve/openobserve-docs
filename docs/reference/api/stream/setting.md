@@ -110,6 +110,19 @@ Use the `UpdateStreamSettings` schema. Only the fields you send are changed.
 }
 ```
 
+### What `data_retention` accepts
+This is the stream's own value, set on the stream and not through the organization defaults (which need `0` or at least 3 days).
+
+| Value | Result |
+| --- | --- |
+| `0` or unset | No value of its own: the stream inherits the organization row or Default (Enterprise), then the global value. |
+| `1` or more | Accepted. There is no 3-day minimum on the stream's own value, so `1` or `2` days is allowed. |
+| Negative | Not rejected by the API; it counts as no value of its own, like `0`. The UI refuses it. |
+| Below `30` on a stream whose `storage_type` is `compliance` | `400`: `data_retention must be at least 30 days when storage_type is compliance`. |
+| Below `100` on the two Telemetry Advisor streams (`_o2_advisor_facts`, `_o2_advisor_findings`), counting an inherited value | `400`. |
+
+A value that is not a whole number is not accepted.
+
 ## Field Description
 ### StreamSettings Field Reference
 
@@ -119,7 +132,7 @@ Use the `UpdateStreamSettings` schema. Only the fields you send are changed.
 | `index_fields`            | Fields to create secondary indexes for exact-match filters. Improves query performance on `field = value`.                                                                        |
 | `full_text_search_keys`   | Fields tokenized for full-text search. Required for substring or `match_all` queries. Defaults to common log fields if not set.                                                   |
 | `bloom_filter_fields`     | Fields with high-cardinality values to optimize rare value searches. Improves performance by skipping non-matching data blocks.                                                   |
-| `data_retention`          | Number of days to retain data in the stream. Overrides the global retention setting (`ZO_COMPACT_DATA_RETENTION_DAYS`). Compliance streams require a 30-day minimum.                              |
+| `data_retention`          | Number of days to retain data in the stream. Overrides the organization's data retention defaults (Enterprise) and the global setting (`ZO_COMPACT_DATA_RETENTION_DAYS`); `0` or unset inherits them (to make a stream that has its own value inherit again, send `"data_retention": 0` with `PUT /api/{org_id}/streams/{stream_name}/settings`; the old number is not kept). Compliance streams require a 30-day minimum when you set `data_retention` on the stream; a value inherited from an organization default or the global setting is not checked against that minimum. In Enterprise, set organization-wide defaults with the `data_retention` field of `POST /api/{org_id}/settings`. That field replaces all stored defaults, and a key you leave out is reset to `0`, which can shorten other types and delete their data, so read the settings first and send every key you want to keep; see [Data retention defaults](../../../user-guide/account-administration/management/general-settings.md#data-retention-defaults).                              |
 | `flatten_level`           | Maximum depth for flattening nested JSON objects into fields. Helps expose nested keys for querying.                                                                              |
 | `defined_schema_fields`   | Fields to retain in the user-defined schema. Others are excluded or stored as raw if `store_original_data` is true.                                                               |
 | `max_query_range`         | Maximum time range in hours for a single query. Prevents resource-heavy long-range queries.                                                                                       |

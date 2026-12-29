@@ -72,7 +72,7 @@ The share URL carries the full panel state as a versioned base64 blob in the `me
 
 - **Downsampling**: Automatic data [downsampling](../user-guide/data-exploration/metrics/downsampling-metrics.md) for long-term storage optimization.
 
-- **Retention Policies**: Set [data retention per stream](../user-guide/data-processing/streams/stream-details.md#data-retention-in-days) in the **Configuration** tab of the **Stream Detail** panel to balance storage costs and data availability, and use [Extended Retention](../user-guide/data-processing/streams/extended-retention.md) to keep selected data longer.
+- **Retention Policies**: Set [data retention per stream](../user-guide/data-processing/streams/stream-details.md#data-retention-days) in the **Configuration** tab of the **Stream Detail** panel to balance storage costs and data availability, and use [Extended Retention](../user-guide/data-processing/streams/extended-retention.md) to keep selected data longer.
 
 ![Metrics Retention](../images/features/metrics-retention-v2.png)
 
