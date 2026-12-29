@@ -9,7 +9,7 @@ description: "Connect AI agents and IDEs to OpenObserve over the Model Context P
 The [Model Context Protocol](https://modelcontextprotocol.io/) is an open standard introduced by Anthropic that defines how AI applications connect to external tools and data sources. It's analogous to LSP for editors: one protocol, many clients, many servers.
 
 :::info[Availability]
-The MCP server is available in Open Source, Enterprise Edition, and Cloud, and is on by default (`ZO_MCP_ENABLED=true`). OAuth 2.0 sign-in for MCP is available in Enterprise Edition with Dex enabled.
+The MCP server is available in Open Source, Enterprise Edition, and Cloud, and is on by default (`ZO_MCP_ENABLED=true`). OAuth 2.0 sign-in for MCP is available in Enterprise Edition and Cloud. OpenObserve runs its own OAuth server, which is on by default (`O2_MCP_OAUTH_ENABLED=true`). It does not need Dex.
 :::
 
 You can connect your AI agents and IDEs to your OpenObserve instance to query logs, metrics, and traces in natural language; create and manage alerts; and explore stream metadata directly from your editor or agent runtime. MCP enables:
@@ -38,9 +38,9 @@ The MCP server supports two authentication methods:
     echo -n "your-email@example.com:your-password" | base64
     ```
 
-    You'll use this token in every client below.
+    You'll use this token in every client below. When OAuth sign-in is on, a person's password or token gets a `401` on the MCP endpoint, and only service accounts keep using a token. To let people use a password or token again, set `O2_MCP_ALLOW_BASIC_AUTH=true`. This applies only when SSO is not enabled.
 
-- **OAuth 2.0 sign-in** is available in Enterprise Edition with Dex enabled. The client signs in through the browser, so you do not create or store a token.
+- **OAuth 2.0 sign-in** is available in Enterprise Edition and Cloud. The client signs in through the browser, so you do not create or store a token.
 
 ### OAuth 2.0 sign-in
 
@@ -53,14 +53,24 @@ claude mcp add o2 https://your-instance/api/default/mcp -t http
 The client completes the sign-in on its own:
 
 1. The client calls `https://your-instance/api/{org_id}/mcp` and receives a `401` response with a `WWW-Authenticate` header that points to the server's OAuth protected resource metadata (RFC 9728).
-2. From that metadata the client discovers the Dex authorization server, registers itself through dynamic client registration, and opens a browser window for sign-in.
-3. After you sign in, the client sends a bearer token in the `Authorization` header on every request.
+2. From that metadata the client discovers OpenObserve's own authorization server, registers itself, and opens a browser window for sign-in.
+3. The **Connect an app** page asks for **Access**: **What your role allows** (the default) or **Read only**. Click **Allow**.
+4. The client sends a bearer token in the `Authorization` header on every request. The token lasts one hour, and the client refreshes it.
+
+An app can do at most what your role allows. A connection ends when you revoke it, or after 90 days without use.
 
 Server requirements for OAuth sign-in:
 
-- Dex is enabled, and the Dex URL is reachable from the machine that runs the MCP client.
-- `ZO_WEB_URL` and `ZO_BASE_URI` are set to the externally visible address of your instance. The server uses them to build the metadata URLs that the client follows.
-- The Dex configuration permits dynamic client registration and the scopes `openid`, `email`, `groups`, `profile`, and `offline_access`.
+- `O2_MCP_OAUTH_ENABLED` is `true` (the default). Set it to `false` to turn OAuth sign-in off.
+- `ZO_WEB_URL` and `ZO_BASE_URI` are set to the externally visible address of your instance. The server uses them to build the metadata URLs that the client follows. `ZO_WEB_URL` must use `https`, or `http` on `localhost`.
+
+### Connected apps
+
+Each OAuth connection is listed under **Connected apps**:
+
+- Your apps: Open the account menu and click **Connected apps**. Click **Revoke** to end a connection, or **Make read-only** to narrow it.
+- All apps in an organization: Admins go to **IAM** > **MCP Server** > **Connected apps**. They can revoke a connection, make a person's apps read-only, or click **Revoke all connections**.
+- Policy: On **IAM** > **MCP Server** > **Policy**, admins turn off **MCP access**, **Apps on people's computers**, or **Web apps** for the organization.
 
 ## Connect to OpenObserve's MCP server
 

@@ -41,21 +41,21 @@ The Dashboard toolbar provides several options for managing your Dashboard’s b
 
 ![dashboard toolbar](../../../images/dashboard-manage-2-v2.png)
 
-1. **Add Panel:** Use the **Add Panel** button to add a new Panel to the selected Dashboard.  
+1. **Add panel:** Use the **Add panel** button to add a new Panel to the selected Dashboard.  
 2. **Time Range Selection**: You can adjust the time range for which you want to visualize the data on your Dashboard by selecting an **Absolute** or **Relative** time range based on your timezone.   
 3. **Auto refresh**: Set the auto-refresh interval for your Dashboard. This is useful when you want the data to update automatically at specified intervals, such as every 5 minutes. Click it to open a popover with an **Auto refresh** switch and intervals grouped into **Seconds** (5s, 10s, 15s, 30s), **Minutes** (1m, 5m, 15m, 30m), and **Hours** (1h, 2h, 1d). Switch off to pause and remember the last interval; switch on to resume it. Intervals below the server's minimum are disabled.  
 4. **Refresh**: Use the **Refresh** button to manually update the Dashboard and all its Panels with the latest data. Its dropdown offers **Refresh cache & reload** and, when available, **Turn on Auto Run** / **Turn off Auto Run**.  
 5. **Edit**: Unlock the layout to move, resize, and reorder Panels and Tabs. See [Edit Dashboard Layout](#edit-dashboard-layout).
-6. **Export Dashboard**: Export your Dashboard as a JSON file. This is useful for sharing or backing up the Dashboard configuration.   
-7. **Share**: Copy a link to the Dashboard to share it with others.  
-8. **Publish publicly (beta)**: Create a public, read-only link to the Dashboard. Shown only when public dashboards are enabled. See [Public Dashboards](public-dashboards.md).  
-9. **Dashboard Settings**: Use the [**Dashboard Settings**](#dashboard-settings) to adjust **General** settings, and manage **Variables**, **Tabs**, and **Annotations**.  
-10. **Print Dashboard**: Use the **Print** button to print the Dashboard or export it as a PDF.  
-11. **Go Fullscreen:** Use this button to turn on the fullscreen mode.   
-12. **TV mode**: Show the Dashboard on a wall screen. See [TV Mode](tv-mode.md).  
-13. **Scheduled Dashboards**: Use the Scheduled Dashboards option to configure Scheduled and Cached Dashboards.  
-14. **Edit Dashboard JSON**: This option allows you to directly edit the JSON configuration of your Dashboard, giving you advanced control over its structure and settings.
-15. **Pin to home page**: Show this Dashboard on the home page for everyone in the organization. Click it again to unpin.
+6. **Share Link**: Copy a link to the Dashboard to share it with others. When public dashboards are enabled, the arrow next to it opens **Publish publicly (beta)**, which creates a public, read-only link. See [Public Dashboards](public-dashboards.md).  
+7. **Go Fullscreen:** Use this button to turn on the fullscreen mode.   
+8. **More**: Open this menu for the remaining Dashboard actions:
+    - **TV mode**: Show the Dashboard on a wall screen. See [TV Mode](tv-mode.md).  
+    - **Print Dashboard**: Print the Dashboard or export it as a PDF.  
+    - **Export Dashboard**: Export your Dashboard as a JSON file. This is useful for sharing or backing up the Dashboard configuration.   
+    - **Scheduled Dashboards**: Configure Scheduled and Cached Dashboards.  
+    - **Dashboard Settings**: Use the [**Dashboard Settings**](#dashboard-settings) to adjust **General** settings, and manage **Variables**, **Tabs**, and **Annotations**.  
+    - **Edit Dashboard JSON**: Directly edit the JSON configuration of your Dashboard, giving you advanced control over its structure and settings.
+    - **Pin to home page**: Show this Dashboard on the home page for everyone in the organization. Select **Unpin from home page** to remove it.
 
 ## Dashboard Settings 
 
@@ -91,7 +91,7 @@ In the Annotations section, you can add query-driven annotation sources that dra
 
 ## Edit Dashboard Layout
 
-Dashboards open with the layout locked. Click **Edit** in the toolbar to drag and resize Panels, reorder Tabs, or set a Panel's height from its **Edit Layout** menu item. Changes stay local until you click **Save**.
+Dashboards open with the layout locked. Click **Edit** in the toolbar to drag and resize Panels, reorder Tabs, or set a Panel's height from its **Edit layout** menu item. Changes stay local until you click **Save**.
 
 ![A Dashboard in layout edit mode, with the Editing badge and the Undo, Redo, 2 changes, Discard, and Save controls in the toolbar](images/dashboard-layout-edit-mode.png)
 

@@ -48,7 +48,7 @@ When `ZO_AUTO_QUERY_ENABLED` is enabled, the **Run query** dropdown also shows *
 2. Open the folder containing your dashboard.
 3. Select the desired dashboard.
 4. Locate the panel for which you want to refresh the cache.
-5. Open the panel configuration dropdown and select **Refresh Cache & Reload**.
+5. Open the panel configuration dropdown and select **Refresh cache & reload**.
 
 This removes any cached data for the query in that panel and re-executes the underlying query to fetch updated results.
 ::::

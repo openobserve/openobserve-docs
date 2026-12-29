@@ -34,7 +34,7 @@ Displays the timestamp of when the panel’s data was last updated. <br>
 
 ### Refresh  
 Reloads the panel to display the most recent data.  <br>
-**How to Use:** Click the **Refresh Panel** icon in the panel toolbar to reload the data. To bypass the cache, select **Refresh Cache & Reload** from the panel's dropdown menu.   <br>
+**How to Use:** Click the **Refresh Panel** icon in the panel toolbar to reload the data. To bypass the cache, select **Refresh cache & reload** from the panel's dropdown menu.   <br>
 
 ### Cached Data Warning
 Alerts the user that the displayed data is not up-to-date with the selected time range, and the data may need to be refreshed for accuracy. <br>
@@ -47,11 +47,11 @@ To view the most up-to-date data, click **Refresh** to reload the panel.
 ### Edit Panel  
 Allows you to modify the panel’s data, configuration settings, filters, query, and the chart.
 ### Edit Layout  
-Allows you to modify the height of the panel. The **Edit Layout** menu item appears only while the dashboard layout is unlocked: click **Edit** in the dashboard toolbar first (see [Edit Dashboard Layout](../manage-dashboards.md#edit-dashboard-layout)). <br>  
+Allows you to modify the height of the panel. The **Edit layout** menu item appears only while the dashboard layout is unlocked: click **Edit** in the dashboard toolbar first (see [Edit Dashboard Layout](../manage-dashboards.md#edit-dashboard-layout)). <br>  
 **How to Use:**   
 ![Layout dialog with the Panel Height field and the Apply button](../../../../images/manage-panels-edit-layout-v2.png)
 
-1. Click **Edit Layout** to open the layout configuration option.  
+1. Click **Edit layout** to open the layout configuration option.  
 2. Adjust the **Panel Height** as required.  
 3. Click **Apply**, then click **Save** in the dashboard toolbar to keep the layout.
 
@@ -140,7 +140,7 @@ Removes the panel from your dashboard.
 
 ### Move To Another Tab  
 Moves the panel to a different tab.  
-**How to Use:** Click **Move To Another Tab**, select or create a new tab for the panel, and click **Move**.  
+**How to Use:** Click **Move to another tab**, select or create a new tab for the panel, and click **Move**.  
 ![Move Panel to Another Tab dialog with the Errors tab selected](../../../../images/manage-panels-move-panel-to-another-tab-v2.png)  
 
 ## Data Analysis and Export   

@@ -15,7 +15,7 @@ This section walks you through migrating logs from Datadog to OpenObserve. You w
 3. Update configs so logs flow into OpenObserve
 4. Validate that logs are flowing correctly
 
-OpenObserve accepts logs via OTLP, the Loki Push API, Fluent Bit's HTTP output, Vector's HTTP sink, or plain JSON over HTTP. You can keep your existing log shipper. Only the destination changes.
+OpenObserve accepts logs from the Datadog Agent, via OTLP, the Loki Push API, Fluent Bit's HTTP output, Vector's HTTP sink, or plain JSON over HTTP. You can keep your existing log shipper. Only the destination changes.
 
 ## Step 1: Assess Your Current Log Sources
 
@@ -32,7 +32,7 @@ Common ways logs reach Datadog:
 
 | Source Type | Migration Path |
 |---|---|
-| **Datadog Agent log collection** | [Repoint Agent at OTel Collector or replace with Fluent Bit](#from-datadog-agent) |
+| **Datadog Agent log collection** | [Repoint the Agent at OpenObserve](#from-datadog-agent) |
 | **Fluent Bit with `datadog` output** | [Switch output to `http` (or `loki`)](#from-fluent-bit) |
 | **Vector with `datadog_logs` sink** | [Switch sink to `http` (or `loki`)](#from-vector) |
 | **OTel Collector with `datadog` exporter** | [Swap exporter to `otlphttp`](#from-otel-collector) |
@@ -45,11 +45,47 @@ Common ways logs reach Datadog:
 
 ### From Datadog Agent
 
-If the Datadog Agent is collecting logs (`logs_enabled: true` in `datadog.yaml`, with `logs:` blocks defined per-integration), the Agent will need to be replaced for logs. The Datadog Agent's logs forwarder speaks a proprietary TCP framed protocol that the upstream OTel `datadog` receiver does not accept, so simply repointing `logs_dd_url` at the Collector will not work.
+You can keep the Datadog Agent (7.70.0 or later) and its `logs:` configs. Only the destination changes. OpenObserve accepts the Agent's logs, metrics, and traces at `https://<your-openobserve-host>/datadog/<org_id>`.
 
-The recommended replacement is **Fluent Bit** (or the [OpenObserve Collector](https://github.com/openobserve/openobserve-helm-chart/blob/main/charts/openobserve-collector/README.md)) tailing the same files that the Agent was tailing. The `logs:` configs from `datadog.yaml` map cleanly to Fluent Bit `INPUT tail` sections — same paths, same parsing rules. See the Fluent Bit section below for the output config that ships to OpenObserve.
+1. Create an [ingestion token](../../user-guide/account-administration/identity-and-access-management/ingestion-tokens.md) under **IAM > Ingestion Tokens**, or use the default one. The Agent's API key must be this token, which starts with `o2oi_`. Any other key gets a `403`.
+2. Set these environment variables on the Agent and restart it. To get them filled in with your URL and token, open **Data > Data sources > Custom > Logs > Datadog Agent**.
 
-You can keep the Datadog Agent running for metrics and APM (as described in the [metrics](metrics.md) and [traces](traces.md) sections) while Fluent Bit handles logs in parallel. Once logs are flowing to OpenObserve, set `logs_enabled: false` in `datadog.yaml` to stop the Agent's log collector.
+```bash
+DD_API_KEY=<o2oi_token>
+DD_DD_URL=https://<your-openobserve-host>/datadog/<org_id>
+DD_APM_DD_URL=https://<your-openobserve-host>/datadog/<org_id>
+DD_LOGS_CONFIG_LOGS_DD_URL=https://<your-openobserve-host>/datadog/<org_id>
+DD_INVENTORIES_DIAGNOSTICS_ENABLED=false
+DD_REMOTE_CONFIGURATION_ENABLED=false
+DD_DISCOVERY_ENABLED=false
+DD_PROCESS_CONFIG_CONTAINER_COLLECTION_ENABLED=false
+DD_PROCESS_CONFIG_PROCESS_DISCOVERY_ENABLED=false
+DD_CONTAINER_LIFECYCLE_ENABLED=false
+DD_CONTAINER_IMAGE_ENABLED=false
+DD_ORCHESTRATOR_EXPLORER_ENABLED=false
+DD_AGENT_TELEMETRY_ENABLED=false
+DD_APM_TELEMETRY_ENABLED=false
+DD_DATA_PLANE_ENABLED=false
+```
+
+The lines after the URLs turn off Agent features that send to Datadog's own servers with the same key.
+
+3. Log collection is off by default in the Agent. Set `DD_LOGS_ENABLED=true` and configure your log sources.
+
+To send to OpenObserve and Datadog at the same time, keep your current URLs and key, and add this to `datadog.yaml`. Logs need `force_use_http: true`, because additional log endpoints use TCP otherwise.
+
+```yaml
+logs_config:
+  force_use_http: true
+  additional_endpoints:
+    - host: "<your-openobserve-host>"
+      port: 443
+      use_ssl: true
+      path_prefix: /datadog/<org_id>
+      api_key: <o2oi_token>
+```
+
+The Agent's logs land in the `default` stream. The same URL carries metrics and traces, described in the [metrics](metrics.md) and [traces](traces.md) sections.
 
 
 ### From Fluent Bit
@@ -221,6 +257,7 @@ You can normalize these with an OpenObserve **Pipeline** (VRL) at ingest time so
 - **Fields not parsed:** If logs aren't JSON, add a parser before the exporter (Fluent Bit `parsers.conf`, Vector `remap` transform, OTel `logstransform` processor).
 - **`_timestamp` is wrong:** Map your timestamp field to `_timestamp` explicitly (`Json_date_key _timestamp` in Fluent Bit; or a Pipeline `vrl` step in OpenObserve).
 - **Auth errors:** Regenerate the Base64 credential string; whitespace in the original input will break it.
+- **Datadog Agent gets `403`:** The API key must be an `o2oi_` ingestion token that is enabled, for the org in the URL.
 
 ## Next Steps
 
