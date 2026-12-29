@@ -19,8 +19,11 @@ OpenObserve sends usage events in the Segment format to the endpoint set by `ZO_
 | num_org                   | Total count of organizations          | 3                     |
 | num_streams               | Total count of all streams            | 10                    |
 | num_users                 | Total count of all users              | 10                    |
+| num_service_accounts      | Count of service accounts             | 2                     |
 | num_logs_streams          | Count of logs streams                 | 6                     |
 | num_metrics_streams       | Count of metrics streams              | 4                     |
+| num_traces_streams        | Count of traces streams               | 1                     |
+| num_user_streams          | Count of streams, without the ones OpenObserve creates for itself | 8 |
 | num_dashboards            | Count of dashboards                   | 5                     |
 | streams_total_size_mb     | Storage size of all streams (in MB)   | 6000                  |
 | streams_compressed_size_mb | Compressed size of all streams (in MB) | 60                  |
@@ -33,6 +36,7 @@ OpenObserve sends usage events in the Segment format to the endpoint set by `ZO_
 | local_mode_storage        | Storage type used for local mode      | disk/s3               |
 | is_HA_mode                | Is Highly available deployment        | true/false            |
 | number_of_nodes           | Count of nodes in HA deployment       | 4                     |
+| node_role                 | Role of the node that sent the event  | querier               |
 | querier_nodes, ingester_nodes | Count of querier and ingester nodes | 2                  |
 | os                        | Running operating system              | Linux                 |
 | os_release                | OS release                            | 5.10.161+             |
@@ -40,9 +44,8 @@ OpenObserve sends usage events in the Segment format to the endpoint set by `ZO_
 | deployment_type           | Open source or enterprise build       | open_source           |
 | meta_store                | Metadata store in use                 | sqlite                |
 | cluster_coordinator       | Cluster coordinator in use            | nats                  |
-| cpu_count                 | Total count of CPUs                   | 4                     |
-| total_memory              | Total memory                          | 32882744              |
-| free_memory               | Free memory                           | 26867176              |
+| cpu_count                 | CPUs available to OpenObserve (the container limit, if one is set) | 4 |
+| total_memory              | Memory available to OpenObserve, in bytes (the container limit, if one is set) | 8589934592 |
 | time_zone                 | UTC offset of timezone                | 0                     |
 | host_name                 | Instance name (`ZO_INSTANCE_NAME`)    | ziox-router-6f9c6c549f|
 
