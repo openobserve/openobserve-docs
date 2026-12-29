@@ -1,5 +1,7 @@
 {
   "pages": [
+    "ai-observability-journey",
+    "ai-observability-journey-evaluate",
     "llm-applications",
     "llm-monitoring",
     "llm-evaluations",

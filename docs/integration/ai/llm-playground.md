@@ -22,7 +22,7 @@ The Playground doesn't save to the server as you work, so drafts never affect yo
 
 ## Open the Playground
 
-Navigate to **AI Observability > Experiment > Playground**, or start from something you already have:
+Open **AI Observability** and click **Playground** at the bottom of the menu, or start from something you already have:
 
 - **From a prompt**: on a prompt in [Prompts](llm-prompts.md), click **Open in Playground**. The column loads that prompt version, and a chip such as `support-answer@v3` shows where it came from.
 - **From a trace**: open an LLM span in trace details and click **Open in Playground**. The span's messages load into a column marked **From trace span**.
