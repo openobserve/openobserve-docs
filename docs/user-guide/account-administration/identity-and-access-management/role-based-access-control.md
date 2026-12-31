@@ -69,10 +69,12 @@ Admins can create custom user roles in OpenObserve to define more granular acces
 1. Go to the **IAM** panel and select the **Roles** section.
 2. Click the **New role** button.
 3. Enter the custom role name. Use only alphanumeric characters (A-Z, a-z, 0-9) and underscores (_). Spaces are not allowed. **Custom role names must not match predefined roles such as Admin, Editor, Viewer, or User**.
-4. Optionally, pick a preset in **Start from**, such as **Read-only (view access to all resources)**, to pre-select permissions. The default is **Custom (empty role)**.
+4. Optionally, pick a preset in **Start from**, such as **Read-only (view access to all resources)** or a job preset such as **Alert Manager**, to pre-select permissions. The default is **Custom (empty role)**. See [Role Presets and Companion Grants](role-presets.md) for what each preset grants.
 5. Click **Save**.
 6. Click the edit icon on the custom role. Use the **Permissions** tab to grant access per module, and the **Users** and **Service Accounts** tabs to assign members.
-7. Click **Review Changes** to check pending changes, then click **Save**.
+7. Click **Review Changes** to check pending changes, then click **Save**. The editor warns when a permission needs another one to work, for example alert folders need streams and destinations. See [Role Presets and Companion Grants](role-presets.md#companion-grants).
+
+The roles list shows how many users and how many service accounts each role has. Click a count to open that tab.
 
 ![IAM Roles list with the docs_viewer and docs_editor custom roles](../../../images/rbac1-custom_roles-v2.png)
 
@@ -92,7 +94,7 @@ These rules apply to custom roles. Admin and Editor have full access to alerts, 
 
 A permission on a folder covers every alert in it, wherever the request comes from. A permission granted on a single alert is checked against the folder named by the `folder` query parameter, for example `?folder=<folder_id>`; without it, OpenObserve assumes the `default` folder. Pass the alert's folder in API calls when the role grants single alerts.
 
-For example, to let a service account used by Terraform create, update and delete every alert, grant **All** on **All Alert Folders**, and **Get** on every stream its alerts query: saving an alert is refused if the account cannot read those streams. Users who edit alerts in the UI also need **List** on streams and **List** and **Get** on destinations to fill in the alert form. When you grant write access to alert folders, the role editor offers to add the destination permissions and stream **List**; pick stream **Get** per stream.
+For example, to let a service account used by Terraform create, update and delete every alert, grant **All** on **All Alert Folders**, and **Get** on every stream its alerts query: saving an alert is refused if the account cannot read those streams. Users who edit alerts in the UI also need **List** on streams and **List** and **Get** on destinations to fill in the alert form. When you grant write access to alert folders, the role editor offers to add the destination permissions and stream **List**; pick stream **Get** per stream. The **Alert Manager** [preset](role-presets.md#job-presets) adds all of it at once, with stream access on every stream.
 
 ## LLM Evaluations (AI Observability) Permissions
 

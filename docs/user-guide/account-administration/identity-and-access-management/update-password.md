@@ -33,6 +33,15 @@ Use the OpenObserve UI to manage users easily.
 > **Tip:** You can also update user roles at the same time to enforce correct permissions.
 
 
+## Password Requirements
+
+A new password must meet the rules of your edition:
+
+- **Open source**: 8 to 128 characters with a lowercase letter, an uppercase letter, a digit and a special character.
+- **Enterprise**: the instance [password policy](password-policy.md). With nothing configured, that is 15 to 128 characters with every character class. An administrator can change the length, rotation, reuse and lockout rules, and can unlock a user who entered a wrong password too often.
+
+If a password is refused, the message lists every requirement it fails, for example `Password must be at least 15 characters, contain an uppercase letter.` On Enterprise, if the policy has changed or your password has expired, OpenObserve asks you for a new one the next time you use it. See [Password Policy](password-policy.md#what-your-users-experience).
+
 ## Resetting the Root Password via CLI
 
 If you are locked out of the root account, you can reset the root password from the CLI.
@@ -66,4 +75,5 @@ If you are locked out of the root account, you can reset the root password from 
 ## Next Steps
 
 * Set up [alerts](../../analytics/alerts/index.md) for failed logins to detect potential security issues.
+* Set the [password policy](password-policy.md) for your instance (Enterprise).
 * Review [RBAC and role assignments](../identity-and-access-management/enable-rbac-in-openobserve-enterprise.md) to ensure least-privilege access.

@@ -3,13 +3,16 @@
     "index",
     "role-based-access-control",
     "enable-rbac-in-openobserve-enterprise",
+    "role-presets",
     "service-accounts",
     "sso",
     "keycloak-sso",
     "organizations",
     "organization-deletion",
+    "block-organization",
     "ingestion-tokens",
     "quotas",
-    "update-password"
+    "update-password",
+    "password-policy"
   ]
 }

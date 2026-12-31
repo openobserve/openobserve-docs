@@ -36,7 +36,7 @@ Service accounts created before this naming scheme keep their original email as 
 
 Service accounts are principals just like users, so you grant them access the same way:
 
-- **Assign a role** — go to **IAM > Roles**, open a role, and add the service account from its **Service Accounts** tab.
+- **Assign a role** — go to **IAM > Roles**, open a role, and add the service account from its **Service Accounts** tab. The roles list shows a **Service Accounts** count per role; click it to jump to that tab. See [Role Presets and Companion Grants](role-presets.md#see-who-is-in-each-role).
 - **Add to a user group** — go to **IAM > User Groups**, open a group, and add the service account from its **Service Accounts** tab. The account inherits every role attached to that group.
 
 Grant only the minimum access the integration needs.
