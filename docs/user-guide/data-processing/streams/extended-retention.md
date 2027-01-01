@@ -3,7 +3,9 @@ title: Extended Retention
 description: Retain key stream data beyond default limits with Extended Retention in OpenObserve. Preserve specific time ranges in streams for up to 10 years.
 ---
 
-The **Extended Retention** feature in **Stream Details** allows you to retain specific segments of your stream data beyond the configured stream-level or global retention period. 
+The **Extended Retention** feature in **Stream Details** allows you to retain specific segments of your stream data beyond the configured stream-level, organization-level, or global retention period. 
+
+A stream uses the first retention value that is set, in this order: its own value, the organization value for its stream type, the organization default, the global value for its stream type, and the global default. Set the global values with `ZO_COMPACT_DATA_RETENTION_DAYS`, which also accepts per-type values such as `30,logs:21,metrics:180`. On Enterprise, set the organization values under **Data retention defaults** in **Settings** > **Organization Parameters**.
 
 ## When to use extended retention
 This feature is helpful when you want to preserve logs, metrics, or traces related to specific incidents or investigations.  
