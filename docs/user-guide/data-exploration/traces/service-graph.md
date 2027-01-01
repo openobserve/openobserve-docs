@@ -154,7 +154,7 @@ Tree view arranges services in a structured hierarchy. It is useful when you wan
 Graph view arranges services as a network. It uses a physics based simulation to maintain stable spacing between services and groups related services together.
 
 ## Interaction
-You can drag services to reposition them. You can zoom and pan to explore specific areas, or use **Zoom in**, **Zoom out**, and **Fit to screen**. Hovering over a service displays a summary of request and error behaviour. Click a service to open its side panel, with its operations, metrics, and links to **View Traces** and related logs. Filters and layouts can be combined to focus on specific sections of the topology.
+You can drag services to reposition them. You can zoom and pan to explore specific areas, or use **Zoom in**, **Zoom out**, and **Fit to screen**. Hovering over a service displays a summary of request and error behaviour. Click a service to open its side panel, with its **Operations**, **Dependencies**, and **Metrics** tabs and links to **View Traces** and related logs. Chips under the title show its callers and callees, such as "← 2 callers" and "3 callees →". Click a chip, or open **Dependencies**, to list the services in "Called by" and "Calls" groups, with **Requests**, **Errors**, and **P95** for each. If there are none, the panel shows "No dependencies in this time range". Filters and layouts can be combined to focus on specific sections of the topology.
 ::::
 ::::tab[How-to]
 ## Filter the graph by service
