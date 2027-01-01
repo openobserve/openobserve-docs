@@ -523,6 +523,7 @@ curl -u "username:password" https://your-instance/api/{org_id}/streams
 ## Next steps
 
 - [Claude Code MCP setup](claude.md): step-by-step walkthrough for the Claude Code CLI.
+- [Automatio MCP setup](automatio.md): connect the hosted Automatio agent with a user name and password.
 - [Building autonomous agents](#building-autonomous-agents): call the MCP server directly from your own agent runtime.
 - [MCP Protocol Specification](https://modelcontextprotocol.io/): the open standard behind every client and server.
 - [GitHub Issues](https://github.com/openobserve/openobserve/issues): file bugs or feature requests.
