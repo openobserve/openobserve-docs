@@ -48,4 +48,25 @@ When a feature is not included in your license:
 
 To add a feature, an administrator updates the license key.
 
+#### Online License Refresh
+
+Self-hosted installations with an online license can fetch the current license key from the OpenObserve license server instead of pasting a renewed key by hand. Refresh runs only when an administrator starts it.
+
+1. Go to **Settings** > **License**.
+2. In the **Online refresh** section, click **Refresh now**.
+
+The first refresh registers the installation with OpenObserve, and **Status** then shows **Registered**. A refresh applies a renewed key and any new waivers. Waivers are exceptions that OpenObserve adds to your license. They are listed under **Waivers from OpenObserve**. Besides restoring search or raising the ingestion limit, a waiver can:
+
+- Allow extra over-limit days in a month, shown as "Allow N extra over-limit days in <month>".
+- Set a reporting grace period, shown as "Reporting grace until <date>". While it lasts, failed usage reports do not pause search.
+
+OpenObserve refuses to roll back to an older key. If you paste a key that is older than the one already applied, the page says "A newer key for this license is already applied". If a refresh fetches an older key, OpenObserve ignores it.
+
+Two settings control online refresh:
+
+- `O2_LICENSE_ONLINE_REFRESH`: turns online refresh on or off. Default: `true`.
+- `O2_LICENSE_REFRESH_URL`: the license server address. It must be an absolute `https` URL. Default: `https://license.openobserve.ai`.
+
+An on-premises license validator must use HTTPS unless you set `O2_LICENSE_VALIDATOR_ALLOW_HTTP` to `true`. The OpenObserve-hosted validator always needs HTTPS.
+
 For full terms and conditions, visit the [Enterprise License page](https://openobserve.ai/legal/enterprise-license/).

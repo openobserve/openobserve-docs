@@ -38,6 +38,8 @@ Filter the map with:
 
 The switches are kept in the URL, so you can share the view.
 
+To see the map on its own, click **Go Full Screen** in the zoom controls, below **Fit to view**. The map, its namespace chips and the connection side panel go full screen together. Click **Exit full screen** or press Esc to leave. Opening a workload's details panel also leaves full screen. The button shows only on the Kubernetes map, and only in browsers that allow full screen.
+
 ## Linux hosts
 
 Go to **Infra** > **Hosts** and select the **Dependencies** tab next to **Table**.

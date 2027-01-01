@@ -60,6 +60,8 @@ The main area shows the reconstructed view of what the user saw. This includes:
 - Form interactions.
 - Dynamic content changes.
 
+Session replay does not record canvas pixels. Each canvas replays as a shaded box labelled "Canvas content not recorded", so charts, maps, and document viewers look empty by design.
+
 #### Timeline
 A visual timeline at the bottom shows:
 
@@ -102,6 +104,12 @@ A visual timeline at the bottom shows:
 - Saves time when watching long sessions with idle periods.
 - Inactivity threshold: typically 2-3 seconds of no events.
 
+**Full Screen Button**:
+
+- Click **Full screen** at the right end of the control bar to fill the screen with the replay frame, seek bar, and controls.
+- Click **Exit full screen** or press Esc to return.
+- The button is hidden in browsers that do not allow full screen.
+
 ### Side Panels
 
 The right side of the player contains three tabs: **Breadcrumbs**, **Tags**, and **Traces**.
@@ -137,6 +145,14 @@ The Breadcrumbs tab shows a chronological event timeline with timestamps and eve
 - Shows button or element text.
 - Helps understand user intent.
 
+**4. Failed Request Events** (error badge):
+
+- Format: `404 GET https://...`, or `No response GET https://...` when the browser got no reply (blocked by CORS, aborted, or offline).
+- Lists `fetch` and `xhr` requests that failed with a 4xx or 5xx status or got no response.
+- Click one to open **Failed request details**: browser status, server status, service, method, URL, duration, timing, size, and what initiated it.
+- If the request has a backend trace, use **View Trace** to open it. For a request with no response, OpenObserve looks up the status the server returned and shows it in the row.
+- Not shown for mobile streams or streams without resource data.
+
 Each event in the Breadcrumbs list is clickable:
 
 - Click any event to jump to that moment in the replay.
@@ -153,6 +169,7 @@ Above the list, two controls narrow the events shown:
 - **Action**: User interaction events only.
 - **View**: Page view events only.
 - **Frustration**: Rage, dead, and error clicks.
+- **Failed requests**: Failed `fetch` and `xhr` requests.
 
 #### Tags Tab
 

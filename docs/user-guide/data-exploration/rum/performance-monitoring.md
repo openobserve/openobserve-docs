@@ -20,7 +20,7 @@ Click a tab in the Performance view to open that section. The dashboards adapt t
 
 ## Overview Tab
 
-The Overview tab provides a high-level view of your application's performance, including:
+The Overview tab shows, for browser sessions, whether your application is healthy, what changed, and where. Filters and the selected percentile are kept in the page URL.
 
 ### Web Vitals Summary
 
@@ -30,17 +30,25 @@ View the three Core Web Vitals at a glance:
 - **Interaction to Next Paint (INP)**.
 - **Cumulative Layout Shift (CLS)**.
 
-These metrics help you understand the user experience quality of your application.
+Each vital shows its p75 value, a **Good**, **Needs work**, or **Poor** band, and the change against the previous period. A verdict reads **Core Web Vitals pass** or **Core Web Vitals need attention**. Use **Percentile** to switch the displayed values between p50, p75, and p95. The verdict always uses p75. Under 100 page views, the verdict is hidden because percentiles are unreliable.
 
-### Error Statistics
+### Key Indicators
 
-- **Total Errors**: Total number of errors across all sessions.
-- **Session with Errors**: Number of sessions that encountered at least one error.
-- **Total Unhandled Errors**: Errors that weren't caught by error handlers.
+Tiles show the change against the previous period and a trend line for **Sessions**, **Error-free sessions**, **Total errors**, and **Unhandled errors**. The **Sessions and errors** chart marks the latest release.
 
-### Session Statistics
+### Pages to Fix First
 
-- **Total Sessions**: Number of user sessions in the selected time range.
+Ranks pages by impact: traffic weighted by the share of views with a vital past its threshold or an error. Columns include **Page**, **Views**, **Errors**, and **Impact**.
+
+- Click a page to open its sessions.
+- Click an error count to open Error Tracking.
+- Click **All pages** to open Product Analytics.
+
+### Where and What Changed
+
+- **Biggest difference**: A browser, device, OS, country, or connection segment where INP p75 stands out. It is a correlation, not a proven cause. Click **View affected sessions** to open them.
+- **Release comparison**: Compares the two latest versions seen in the time range, whatever the **Version** filter says.
+- **User frustration**: Counts **Rage clicks** and **Dead clicks**. Click **Watch a replay** to open the frustrated sessions.
 
 ## Vitals Tab
 

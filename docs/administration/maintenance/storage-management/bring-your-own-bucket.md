@@ -11,7 +11,7 @@ OpenObserve is built around object storage. **Bring Your Own Bucket (BYOB)** let
 
 Instead of using OpenObserve-managed storage, you can connect your own **AWS S3 bucket**, **Azure Blob container**, or **Google Cloud Storage (GCS) bucket** directly. Your data stays in your account, in your region, and under your own security policies and access controls. OpenObserve handles ingestion, compaction, and queries against it.
 
-For AWS, you can authenticate using either **access keys** (access key ID and secret access key) or an **IAM Role ARN** (STS assume-role with an External ID). Azure and GCS use their respective account credentials.
+For AWS, you can authenticate using either **access keys** (**Access key** and **Secret key**) or an **IAM Role ARN** (STS assume-role with an **External ID**). Azure and GCS use their respective account credentials.
 
 :::tip[Get it enabled!]
 If you're interested in enabling this capability for your organization, please contact us through [OpenObserve Contact Us](https://openobserve.ai/contact-us/).
@@ -53,16 +53,17 @@ Your storage bucket **must reside in the same region and use the same cloud prov
 
 ## Configure Storage (Self-Service)
 
-You can configure your own bucket directly from the OpenObserve UI under **Settings → Storage Settings**, without contacting support.
+You can configure your own bucket directly from the OpenObserve UI under **Settings** → **Bring your own bucket**, without contacting support.
 
-In the **Storage Settings** tab:
+On the **Bring your own bucket** page, click **Configure bucket**, then:
 
-1. **Pick a provider**: choose **AWS S3**, **Azure Blob**, or **Google Cloud Storage (GCS)**.
-2. **Enter the bucket name**: the name of the bucket or container in your account.
-3. **Enter the region**: must match the installation's configured region. See [Regional and provider constraints](#regional-and-provider-constraints).
+1. **Pick a provider**: in **Storage provider**, choose a card such as **AWS credentials**, **Azure credentials**, or **AWS role ARN**, then click **Continue**.
+2. **Enter the bucket name** in **Bucket name**: the name of the bucket or container in your account.
+3. **Enter the region** in **Region**: must match the installation's configured region. See [Regional and provider constraints](#regional-and-provider-constraints).
 4. **Enter credentials**:
-    - **AWS S3**: either an **access key ID** and **secret access key**, or a **Role ARN** plus **External ID** for STS assume-role authentication.
-    - **Azure Blob**: your Azure storage account credentials.
+    - **AWS credentials**: **Access key** and **Secret key**.
+    - **AWS role ARN**: **Role ARN** plus **External ID** for STS assume-role authentication.
+    - **Azure credentials**: **Storage account name** and **Secret key**.
     - **Google Cloud Storage**: your GCS account credentials.
 
 Remember that the provider type is fixed after the initial setup; only the bucket name, region, and credentials can be updated afterward.
@@ -97,7 +98,7 @@ BYOB applies to data written *after* the bucket is connected. If you need histor
 
 :::accordion[Can I rotate or revoke the credentials?]
 
-Yes. Update the credentials under **Settings → Storage Settings** (or via the `PUT /api/{org_id}/storage` endpoint) whenever you rotate the underlying IAM role, access key, Role ARN/External ID, SAS token, or GCS credentials. Revoking access at the cloud-provider level stops OpenObserve from being able to write or read new data.
+Yes. Update the credentials under **Settings** → **Bring your own bucket** (or via the `PUT /api/{org_id}/storage` endpoint) whenever you rotate the underlying IAM role, access key, Role ARN/External ID, SAS token, or GCS credentials. Revoking access at the cloud-provider level stops OpenObserve from being able to write or read new data.
 :::
 
 :::accordion[What happens to my data if I leave OpenObserve?]

@@ -115,12 +115,14 @@ AI credit activity is recorded in the `_usage` stream, so you can build your own
 
 Administrators of the `_meta` organization can view every organization's AI credit consumption and set each organization's credit allowance from **Settings > Organization Management** (under **Account**) in the `_meta` organization.
 
-The organization list shows **AI Credits Used** and **AI Credits Total** columns. To change an organization's allowance:
+The organization list shows the AI credit columns **Used** and **Limit**. To change an organization's allowance:
 
 1. Switch to the `_meta` organization.
 2. Open **Settings > Organization Management** and find the organization in the list.
 3. Click **Set Usage Limits** in the organization's row.
 4. On the **AI Credits** tab, enter the **Total AI Credits** (the organization's lifetime AI credit allowance) and click **Save Credits**.
+
+If you enter a limit below the organization's current usage, the button changes to **Set limit anyway** and OpenObserve asks **Set a limit below current usage?** Click **Set limit** to confirm. The organization is blocked immediately.
 
 Raising an organization's limit resets its notification checkpoints, so administrators are notified again as usage approaches the new limit.
 

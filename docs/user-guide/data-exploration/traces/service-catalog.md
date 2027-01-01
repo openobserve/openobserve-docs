@@ -47,6 +47,26 @@ The table includes the following columns.
 
 You can sort the table by any column. By default, services are sorted by health status, with the least healthy services first.
 
+### Version columns
+On Enterprise and Cloud, the table also shows version columns when `ZO_SERVICE_VERSIONS_ENABLED` is `true`. It defaults to `false`, which pauses version tracking.
+
+| Column | Description |
+|--------|-------------|
+| **Env** | The environment the service version runs in. |
+| **Where** | The Kubernetes cluster and namespace, or **Outside Kubernetes**. |
+| **Version** | The version the service reports. |
+| **Deploy verdict** | The verdict for the latest deploy: **OK**, **Possible regression**, or **Regressed**. A service that sends no version gets no verdict. |
+| **Deployed** | When the version was deployed. |
+
+Use the **Env** and **Deploy verdict** filters to narrow the services shown.
+
+### Compare versions
+1. Click a service row to open the side panel, then select the **Versions** tab.
+2. Select two versions and click **Compare**.
+3. In the compare drawer, use **Compare with** to choose **Previous version**, **Canary**, **Automatic baseline**, or **Pick version**.
+
+The drawer compares traces and RUM metrics for the two versions and shows what changed. A section that times out shows **Comparison unavailable** with **Retry**.
+
 :::note[Operations]
 Per-operation metrics are not shown as a column in the table. To see operations for a service, open the service detail side panel by clicking a row, then use the **Operations** tab.
 :::
