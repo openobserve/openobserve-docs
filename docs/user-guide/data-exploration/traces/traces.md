@@ -290,6 +290,26 @@ Use the **Spans | Traces | Service Graph | Service Catalog** toggle in the searc
 A **Flame Graph** tab is also available for inspecting a trace. Selecting a span in the flame graph opens that span's details in a resizable bottom panel.
 :::
 
+## Act on results from the explorer
+
+From the explorer you can turn a search into an alert or dashboard panels, compare spans, and ask the AI assistant about a trace.
+
+- **Add alert**: Select **More actions** in the toolbar, then **Add alert**, to create an SQL alert from the current search. The **Rate**, **Errors**, and **Duration** charts each have a ⋮ menu with **Create alert**. The alert form opens prefilled. It counts distinct traces in the **Traces** view and spans in the **Spans** view. It is not available in SQL Mode.
+- **Add to dashboard**: Select **More actions** > **Add RED charts to dashboard**, or use **Add to dashboard** in a chart's ⋮ menu. The charts keep the bar size shown on the page.
+- **Drill down**: Select **Drill down** in the toolbar toggle to compare selected spans with a baseline. With nothing selected, pick a preset: **Errors vs the rest**, **Slowest 10% vs the rest**, or **Recent vs earlier**. Switch the baseline between **Rest of range** and **Before selection**.
+- **Heatmap selection**: Draw a box on the **Duration** heatmap. A menu offers **Filter to selection**, **Compare selection**, **Ask Autobot**, and **Clear selection**.
+- AI assistant: **Explain trace** in the waterfall toolbar and **Ask Autobot about this span** in the span toolbar open the AI assistant with that trace or span as context. They appear only when the AI assistant is available.
+
+## Use SQL Mode, Scope, and Group by in Spans
+
+In the **Spans** view you can run SQL, narrow spans by scope, and group them by a field.
+
+- **SQL Mode**: Turn on **SQL Mode** in the **More** menu of the toolbar, then write a `SELECT` statement for the trace stream. It runs as written. Turning SQL Mode off returns to the filter and keeps your SQL for next time. The **Traces** view takes a filter only. Select **Open in Spans view** to run SQL there.
+- **Scope**: Choose **All spans**, **Root spans** (spans with no parent), or **Entry-point spans** (server or consumer spans, plus any root span). The scope applies to the list, the count, and the charts. **Root spans** is unavailable when the stream has no `reference_parent_span_id` field.
+- **Group by**: Choose a field to replace the span list with that field's top values. Each row shows **Spans**, **Errors**, **Error %**, p50, p95, p99, and **Rate**. Click a row to filter on its value, or select **Open traces**. In the field sidebar, use **Group by this field**.
+
+**Scope** and **Group by** are hidden in SQL Mode and in the **Traces** view.
+
 
 ## Use the Waterfall and Trace Graph tabs
 Use the **Waterfall** and **Trace Graph** tabs to inspect performance and find slow spans:
