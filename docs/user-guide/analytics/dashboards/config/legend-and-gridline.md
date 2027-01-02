@@ -11,6 +11,10 @@ Dashboard panels include configuration options for controlling legend display an
 ## Legend configuration options
 The following options are available in the panel **Config** sidebar under the **Legend** section. None of them, including **Show Legends**, appear while a **Trellis Layout** is set, and the other options also need **Show Legends** to be on.
 
+### Legend values
+
+Pie and donut charts add a **Legend values** control to the **Legend** section. Select **Value**, **Percent** or both to print each slice's number and share beside its name. The control appears only while **Show Legends** is on. The percentage uses the panel's **Decimals** setting. See [Chart display options](../panels/chart-options.md#legend-values-on-pie-and-donut-charts) for a worked example.
+
 ### Legends positions
 
 Controls the placement of the legend relative to the chart.

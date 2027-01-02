@@ -14,4 +14,5 @@ Learn more:
 - [Legend and Gridline](legend-and-gridline.md)
 - [Pivot Table](pivot-table.md)
 - [Show Field as JSON](show-field-as-json.md)
+- [Chart Display Options](../panels/chart-options.md): stack totals, legend values, gauge range and area fill
 

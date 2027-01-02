@@ -2,6 +2,7 @@
   "pages": [
     "index",
     "trellis-layout",
+    "legend-and-gridline",
     "show-symbol",
     "show-field-as-json",
     "pivot-table"
